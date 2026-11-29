@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phylorug</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,6 +38,22 @@
 <h3 id="bug-fixes-0-1-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-1-1"></a></h3>
 <ul><li>
 <code><a href="../reference/node_presence_matrix.html">node_presence_matrix()</a></code> now prunes comparison-tree taxa that are not in the backbone before comparing clades. Previously, an extra taxon inside a clade caused that clade, and every clade above it, to be scored as absent.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-features-0-1-1">New features<a class="anchor" aria-label="anchor" href="#new-features-0-1-1"></a></h3>
+<ul><li>
+<code><a href="../reference/plot_phylorug.html">plot_phylorug()</a></code> gains a <code>palette</code> argument with ten presets: <code>"grey"</code> (default), <code>"classic"</code>, <code>"brewer_set1"</code>, <code>"brewer_paired"</code>, <code>"brewer_dark2"</code>, <code>"okabe_ito"</code>, <code>"npg"</code>, <code>"lancet"</code>, <code>"nejm"</code> and <code>"ggplot2_hue"</code>, or a named vector of custom colours.</li>
+<li>
+<code>rug_position = "centre"</code> (or <code>"center"</code>) centres the rug on the node. Backbone support labels are then placed beside the rug, at the first spot that covers no rug.</li>
+<li>
+<code>legend_cex</code> scales both legends.</li>
+<li>
+<code>scale_bar</code> draws a branch-length scale bar in tree units, e.g. <code>scale_bar = 0.02</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changes-in-display-0-1-1">Changes in display<a class="anchor" aria-label="anchor" href="#changes-in-display-0-1-1"></a></h3>
+<ul><li>Support is now shown in three tiers: High (SH-aLRT &gt;= 80, UFBoot2 &gt;= 95, LPP &gt;= 0.95), Moderate (e.g. SH-aLRT 50-79) and Low (&lt; 50). The four internal bins and the <code>thresholds</code> argument are unchanged: the high and moderate bins share one colour and the legend shows three rows. This changes the shading of existing greyscale plots.</li>
+<li>Backbone support labels are formatted one by one (“100”, not “100.0” next to “93.5”).</li>
 </ul></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

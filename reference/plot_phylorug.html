@@ -15,7 +15,7 @@ font scaling automatically."><meta property="og:image" content="https://mdrifath
 
     <a class="navbar-brand me-2" href="../index.html">phylorug</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@ font scaling automatically.</p>
 <span>  cell_scale <span class="op">=</span> <span class="fl">0.45</span>,</span>
 <span>  x_offset <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  y_offset <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  rug_position <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"inside"</span>, <span class="st">"outside"</span><span class="op">)</span>,</span>
+<span>  rug_position <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"inside"</span>, <span class="st">"outside"</span>, <span class="st">"centre"</span><span class="op">)</span>,</span>
 <span>  dot_identical <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  dot_col <span class="op">=</span> <span class="st">"black"</span>,</span>
 <span>  dot_cex <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -78,6 +78,9 @@ font scaling automatically.</p>
 <span>  support_label_col <span class="op">=</span> <span class="st">"red"</span>,</span>
 <span>  dot_on_very_high <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  hide_unsupported <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  palette <span class="op">=</span> <span class="st">"grey"</span>,</span>
+<span>  legend_cex <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  scale_bar <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -213,10 +216,12 @@ with a message explaining the shape it accepts.</p></li>
 
 
 <dt id="arg-rug-position">rug_position<a class="anchor" aria-label="anchor" href="#arg-rug-position"></a></dt>
-<dd><p>One of <code>"inside"</code> (default) or <code>"outside"</code>. Controls
-where the node rug grid is placed relative to the backbone node: <code>"inside"</code>
-tucks the grid into the crook above-left (toward the root), while
-<code>"outside"</code> places the grid to the right of the node (toward the tips).</p></dd>
+<dd><p>One of <code>"inside"</code> (default), <code>"outside"</code> or
+<code>"centre"</code> (<code>"center"</code> is also accepted). Controls where the node rug grid
+is placed relative to the backbone node: <code>"inside"</code> tucks the grid into
+the crook above-left (toward the root), <code>"outside"</code> places the grid to the
+right of the node (toward the tips), and <code>"centre"</code> puts the middle of the
+grid on the node.</p></dd>
 
 
 <dt id="arg-dot-identical">dot_identical<a class="anchor" aria-label="anchor" href="#arg-dot-identical"></a></dt>
@@ -262,6 +267,36 @@ rug signals that the clade is unique to the backbone topology. Set to
 <code>FALSE</code> to draw all-white rugs at these nodes, which can be useful when
 you want every internal node to carry a visible grid for annotation or
 figure editing.</p></dd>
+
+
+<dt id="arg-palette">palette<a class="anchor" aria-label="anchor" href="#arg-palette"></a></dt>
+<dd><p>Colours of the rug cells. phylorug sorts support into four
+bins and every preset shows them as three tiers: <strong>High</strong> (the very-high
+bin: SH-aLRT &gt;= 80, UFBoot2 &gt;= 95, LPP &gt;= 0.95), <strong>Moderate</strong> (the high
+and moderate bins together, e.g. SH-aLRT 50-79) and <strong>Low</strong> (below 50 or
+0.50). Not recovered is always white. Presets (High / Moderate / Low /
+not computed):</p><ul><li><p><code>"grey"</code> (default): black / grey / light grey / red.</p></li>
+<li><p><code>"classic"</code>: green / blue / light grey / yellow.</p></li>
+<li><p><code>"brewer_set1"</code>, <code>"brewer_paired"</code>, <code>"brewer_dark2"</code>: from
+RColorBrewer (Set1, Paired, Dark2).</p></li>
+<li><p><code>"okabe_ito"</code>: the colour-blind-safe Okabe-Ito colours.</p></li>
+<li><p><code>"npg"</code>, <code>"lancet"</code>, <code>"nejm"</code>: journal palettes from the ggsci
+package (Nature Publishing Group, The Lancet, NEJM).</p></li>
+<li><p><code>"ggplot2_hue"</code>: the ggplot2 default colours.</p></li>
+</ul><p>A named character vector with all of <code>very_high</code>, <code>high</code>, <code>moderate</code>,
+<code>low</code>, <code>absent</code> and <code>not_computed</code> gives custom colours. Give <code>high</code> and
+<code>moderate</code> different colours to show all four bins.</p></dd>
+
+
+<dt id="arg-legend-cex">legend_cex<a class="anchor" aria-label="anchor" href="#arg-legend-cex"></a></dt>
+<dd><p>Numeric. Multiplies the size of both legends (squares
+and text). Default <code>1</code> keeps the automatic size; <code>2</code> doubles it.</p></dd>
+
+
+<dt id="arg-scale-bar">scale_bar<a class="anchor" aria-label="anchor" href="#arg-scale-bar"></a></dt>
+<dd><p>Numeric or <code>NULL</code> (default). Length of a branch-length
+scale bar in tree units, e.g. <code>0.02</code>, drawn at the bottom left. <code>NULL</code>
+draws no scale bar. Ignored for trees without branch lengths.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

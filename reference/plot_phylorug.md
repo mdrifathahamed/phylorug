@@ -28,7 +28,7 @@ plot_phylorug(
   cell_scale = 0.45,
   x_offset = 0,
   y_offset = 0,
-  rug_position = c("inside", "outside"),
+  rug_position = c("inside", "outside", "centre"),
   dot_identical = TRUE,
   dot_col = "black",
   dot_cex = NULL,
@@ -36,6 +36,9 @@ plot_phylorug(
   support_label_col = "red",
   dot_on_very_high = TRUE,
   hide_unsupported = TRUE,
+  palette = "grey",
+  legend_cex = 1,
+  scale_bar = NULL,
   ...
 )
 ```
@@ -185,10 +188,12 @@ plot_phylorug(
 
 - rug_position:
 
-  One of `"inside"` (default) or `"outside"`. Controls where the node
-  rug grid is placed relative to the backbone node: `"inside"` tucks the
-  grid into the crook above-left (toward the root), while `"outside"`
-  places the grid to the right of the node (toward the tips).
+  One of `"inside"` (default), `"outside"` or `"centre"` (`"center"` is
+  also accepted). Controls where the node rug grid is placed relative to
+  the backbone node: `"inside"` tucks the grid into the crook above-left
+  (toward the root), `"outside"` places the grid to the right of the
+  node (toward the tips), and `"centre"` puts the middle of the grid on
+  the node.
 
 - dot_identical:
 
@@ -233,6 +238,44 @@ plot_phylorug(
   all-white rugs at these nodes, which can be useful when you want every
   internal node to carry a visible grid for annotation or figure
   editing.
+
+- palette:
+
+  Colours of the rug cells. phylorug sorts support into four bins and
+  every preset shows them as three tiers: **High** (the very-high bin:
+  SH-aLRT \>= 80, UFBoot2 \>= 95, LPP \>= 0.95), **Moderate** (the high
+  and moderate bins together, e.g. SH-aLRT 50-79) and **Low** (below 50
+  or 0.50). Not recovered is always white. Presets (High / Moderate /
+  Low / not computed):
+
+  - `"grey"` (default): black / grey / light grey / red.
+
+  - `"classic"`: green / blue / light grey / yellow.
+
+  - `"brewer_set1"`, `"brewer_paired"`, `"brewer_dark2"`: from
+    RColorBrewer (Set1, Paired, Dark2).
+
+  - `"okabe_ito"`: the colour-blind-safe Okabe-Ito colours.
+
+  - `"npg"`, `"lancet"`, `"nejm"`: journal palettes from the ggsci
+    package (Nature Publishing Group, The Lancet, NEJM).
+
+  - `"ggplot2_hue"`: the ggplot2 default colours.
+
+  A named character vector with all of `very_high`, `high`, `moderate`,
+  `low`, `absent` and `not_computed` gives custom colours. Give `high`
+  and `moderate` different colours to show all four bins.
+
+- legend_cex:
+
+  Numeric. Multiplies the size of both legends (squares and text).
+  Default `1` keeps the automatic size; `2` doubles it.
+
+- scale_bar:
+
+  Numeric or `NULL` (default). Length of a branch-length scale bar in
+  tree units, e.g. `0.02`, drawn at the bottom left. `NULL` draws no
+  scale bar. Ignored for trees without branch lengths.
 
 - ...:
 

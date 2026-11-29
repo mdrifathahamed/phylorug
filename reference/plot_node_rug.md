@@ -39,8 +39,9 @@ plot_node_rug(
   n_cols,
   x_offset = 0,
   y_offset = 0,
-  rug_position = c("inside", "outside"),
+  rug_position = c("inside", "outside", "centre"),
   border_lwd = 0.2,
+  palette = "grey",
   last_pp = NULL
 )
 ```
@@ -89,7 +90,8 @@ plot_node_rug(
 
 - rug_position:
 
-  One of `"outside"` or `"inside"` (default).
+  One of `"inside"` (default), `"outside"` or `"centre"` (`"center"` is
+  also accepted). `"centre"` puts the middle of the grid on the node.
 
 - border_lwd:
 
@@ -100,6 +102,12 @@ plot_node_rug(
   cell (via `par("pin")` / `par("usr")`), so the border stays visible on
   tiny cells and doesn't overpower big ones. The default matters only
   for direct calls to `plot_node_rug()`, e.g. in tests.
+
+- palette:
+
+  Cell colours: a preset name or a named character vector of colours.
+  See the `palette` argument of
+  [`plot_phylorug()`](https://mdrifathahamed.github.io/phylorug/reference/plot_phylorug.md).
 
 - last_pp:
 
