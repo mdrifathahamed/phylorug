@@ -125,10 +125,39 @@
 #'
 #' @param x_offset,y_offset Numeric grid shift. Default 0.
 #'
-#' @param rug_position One of `"inside"` (default) or `"outside"`. Controls
-#'  where the node rug grid is placed relative to the backbone node: `"inside"`
-#'  tucks the grid into the crook above-left (toward the root), while
-#'  `"outside"` places the grid to the right of the node (toward the tips).
+#' @param rug_position One of `"inside"` (default), `"outside"` or
+#'  `"centre"` (`"center"` is also accepted). Controls where the node rug grid
+#'  is placed relative to the backbone node: `"inside"` tucks the grid into
+#'  the crook above-left (toward the root), `"outside"` places the grid to the
+#'  right of the node (toward the tips), and `"centre"` puts the middle of the
+#'  grid on the node.
+#'
+#' @param palette Colours of the rug cells. phylorug sorts support into four
+#'  bins and every preset shows them as three tiers: **High** (the very-high
+#'  bin: SH-aLRT >= 80, UFBoot2 >= 95, LPP >= 0.95), **Moderate** (the high
+#'  and moderate bins together, e.g. SH-aLRT 50-79) and **Low** (below 50 or
+#'  0.50). Not recovered is always white. Presets (High / Moderate / Low /
+#'  not computed):
+#'  \itemize{
+#'    \item `"grey"` (default): black / grey / light grey / red.
+#'    \item `"classic"`: green / blue / light grey / yellow.
+#'    \item `"brewer_set1"`, `"brewer_paired"`, `"brewer_dark2"`: from
+#'      RColorBrewer (Set1, Paired, Dark2).
+#'    \item `"okabe_ito"`: the colour-blind-safe Okabe-Ito colours.
+#'    \item `"npg"`, `"lancet"`, `"nejm"`: journal palettes from the ggsci
+#'      package (Nature Publishing Group, The Lancet, NEJM).
+#'    \item `"ggplot2_hue"`: the ggplot2 default colours.
+#'  }
+#'  A named character vector with all of `very_high`, `high`, `moderate`,
+#'  `low`, `absent` and `not_computed` gives custom colours. Give `high` and
+#'  `moderate` different colours to show all four bins.
+#'
+#' @param legend_cex Numeric. Multiplies the size of both legends (squares
+#'  and text). Default `1` keeps the automatic size; `2` doubles it.
+#'
+#' @param scale_bar Numeric or `NULL` (default). Length of a branch-length
+#'  scale bar in tree units, e.g. `0.02`, drawn at the bottom left. `NULL`
+#'  draws no scale bar. Ignored for trees without branch lengths.
 #'
 #' @param dot_identical Logical. Default `TRUE`. **Presence mode only.** draws
 #'  a small dot on backbone nodes where every comparison tree is identical in
@@ -239,7 +268,7 @@ plot_phylorug <- function(backbone, npm,
                           cell_scale       = 0.45,
                           x_offset         = 0,
                           y_offset         = 0,
-                          rug_position     = c("inside", "outside"),
+                          rug_position     = c("inside", "outside", "centre"),
                           dot_identical    = TRUE,
                           dot_col          = "black",
                           dot_cex           = NULL,
@@ -247,6 +276,9 @@ plot_phylorug <- function(backbone, npm,
                           support_label_col = "red",
                           dot_on_very_high = TRUE,
                           hide_unsupported = TRUE,
+                          palette          = "grey",
+                          legend_cex       = 1,
+                          scale_bar        = NULL,
                           ...) {
   # --- 1. Validate -----------------------------------------------------------
   if (!inherits(backbone, "phylo"))
@@ -255,8 +287,16 @@ plot_phylorug <- function(backbone, npm,
     stop("`npm` must be a valid node presence matrix.", call. = FALSE)
 
   mode         <- match.arg(mode)
+  if (identical(rug_position, "center")) rug_position <- "centre"
   rug_position <- match.arg(rug_position)
   validate_thresholds(thresholds)
+  pal <- rug_palette(palette)
+  if (!is.numeric(legend_cex) || length(legend_cex) != 1L || legend_cex <= 0)
+    stop("`legend_cex` must be a single positive number.", call. = FALSE)
+  if (!is.null(scale_bar) &&
+      (!is.numeric(scale_bar) || length(scale_bar) != 1L || scale_bar <= 0))
+    stop("`scale_bar` must be NULL or a single positive number.",
+         call. = FALSE)
   # --- Resolve include_backbone --
   bb_support_metric <- NULL
   if (is.character(include_backbone)) {
@@ -514,6 +554,9 @@ plot_phylorug <- function(backbone, npm,
   r_th_sq <- 0.008                                            #  RATIO 5
   r_leg_text <- 0.045                                             #  RATIO 6
   r_th_text  <- 0.041                                             #  RATIO 7
+  # legend_cex scales the legend squares (text is scaled where it is set).
+  r_leg_cell <- r_leg_cell * legend_cex
+  r_th_sq    <- r_th_sq    * legend_cex
 
   # --- Margins ---
   if (is.null(dots$mar)) dots$mar <- c(0.5, 0.5, 0.5, 2.5)
@@ -567,8 +610,8 @@ plot_phylorug <- function(backbone, npm,
 
     # Estimate legend text cex from canvas width
     w_ref <- din[1]
-    est_pos_cex  <- min(0.55, max(0.20, w_ref * r_leg_text))
-    est_th_cex   <- min(0.50, max(0.18, w_ref * r_th_text))
+    est_pos_cex  <- min(0.55, max(0.20, w_ref * r_leg_text)) * legend_cex
+    est_th_cex   <- min(0.50, max(0.18, w_ref * r_th_text))  * legend_cex
 
     pos_line_h <- 0.2 * est_pos_cex
     th_line_h  <- 0.2 * est_th_cex
@@ -617,6 +660,8 @@ plot_phylorug <- function(backbone, npm,
   #   - slot: NULL (use whole label) or integer (which slash-separated slot)
   backbone_support_line <- NULL
   backbone_value_str    <- NULL
+  label_txt             <- NULL   # labels drawn later for centred rugs
+  label_nodes           <- NULL
 
   if (show_support && !is.null(backbone$node.label)) {
     labs <- backbone$node.label
@@ -705,12 +750,19 @@ plot_phylorug <- function(backbone, npm,
     if (length(show) > 0) {
       node_ids <- show + ntip
       num <- suppressWarnings(as.numeric(labs[show]))
-      txt <- ifelse(is.na(num), labs[show],
-                    format(round(num, 2), trim = TRUE))
-      ape::nodelabels(text = txt, node = node_ids, frame = "none",
-                      cex = support_cex, col = support_label_col,
-                      adj = c(1.1, 1.4))
-
+      # as.character() formats each value on its own: format() would give
+      # every label the same number of decimals ("100.0" next to "93.5").
+      txt <- ifelse(is.na(num), labs[show], as.character(round(num, 2)))
+      if (rug_position == "centre") {
+        # A centred rug sits on the node, where the label would go. Keep the
+        # labels and draw them after the rugs (Section 9b).
+        label_txt   <- txt
+        label_nodes <- node_ids
+      } else {
+        ape::nodelabels(text = txt, node = node_ids, frame = "none",
+                        cex = support_cex, col = support_label_col,
+                        adj = c(1.1, 1.4))
+      }
       # Pick a real numeric example from what was actually drawn on the tree.
       # Accept "100", "63.8", "100/95" etc. -- anything that's digits, dots
       # and slashes only. Skip anything like "Root" or "NodeA". If nothing
@@ -817,8 +869,35 @@ plot_phylorug <- function(backbone, npm,
       y_offset     = y_offset,
       rug_position = rug_position,
       border_lwd   = border_lwd,
+      palette      = pal,
       last_pp      = last_pp
     )
+  }
+
+  # --- 9b. Support labels beside centred rugs --------------------------------
+  if (!is.null(label_txt)) {
+    rug_ids <- as.integer(rownames(presence))[variable]
+    half_w  <- n_cols * cell_w / 2
+    half_h  <- n_rows * cell_h / 2
+    rug_box <- cbind(last_pp$xx[rug_ids] - half_w,
+                     last_pp$xx[rug_ids] + half_w,
+                     last_pp$yy[rug_ids] - half_h,
+                     last_pp$yy[rug_ids] + half_h)
+    place_support_labels(label_txt, label_nodes, rug_ids, rug_box,
+                         half_w, half_h, last_pp,
+                         cex = support_cex, col = support_label_col)
+  }
+
+  # --- 9c. Scale bar -----------------------------------------------------------
+  # Drawn here, while the tree's coordinates are still active: after
+  # plot_phylorug() returns, par() is restored and a bar added by the user
+  # would no longer be in branch-length units.
+  if (!is.null(scale_bar) && !is.null(backbone$edge.length)) {
+    y_bar <- min(last_pp$yy) - 0.6 * dy
+    graphics::segments(0, y_bar, scale_bar, y_bar, lwd = 1.5 * legend_cex)
+    # Label (the length) left-aligned under the bar, starting at the root.
+    graphics::text(0, y_bar, labels = format(scale_bar), adj = c(0, 1.6),
+                   cex = taxa_cex * legend_cex, family = "sans")
   }
 
   # --- 10. Legends -----------------------------------------------------------
@@ -836,8 +915,8 @@ plot_phylorug <- function(backbone, npm,
 
     leg_cell_in  <- w_ref * r_leg_cell
     th_sq_in     <- w_ref * r_th_sq
-    pos_text_cex <- min(0.55, max(0.20, w_ref * r_leg_text))
-    th_text_cex  <- min(0.50, max(0.18, w_ref * r_th_text))
+    pos_text_cex <- min(0.55, max(0.20, w_ref * r_leg_text)) * legend_cex
+    th_text_cex  <- min(0.50, max(0.18, w_ref * r_th_text))  * legend_cex
 
     # --- Tree-size adjustment ---
     # On large trees, shrink the legend squares and enlarge the legend text
@@ -888,7 +967,7 @@ plot_phylorug <- function(backbone, npm,
     # a rule that isn't the one in effect.
     # backbone_support_line is built in Section 7; NULL means no red row.
     dot_label <- if (mode == "support") {
-      "Recovered with very high support by all compared analyses"
+      "Recovered with high support by all compared analyses"
     } else {
       "Recovered by all compared analyses"
     }
@@ -906,7 +985,8 @@ plot_phylorug <- function(backbone, npm,
       backbone_support_line = backbone_support_line,
       backbone_value_str    = backbone_value_str,
       support_label_col     = support_label_col,
-      dot_label             = dot_label
+      dot_label             = dot_label,
+      pal                   = pal
     )
 
     # --- Threshold legend (topright, support mode only) ---
@@ -931,12 +1011,63 @@ plot_phylorug <- function(backbone, npm,
         text_cex     = th_text_cex,
         universal    = is.null(support_type),
         support_type = support_type,
-        thresholds   = thresholds
+        thresholds   = thresholds,
+        pal          = pal
       )
     }
   }
 
   invisible(if (!is.null(file)) file else NULL)
+}
+
+#' Place backbone support labels so they do not cover any rug cell
+#'
+#' Used when `rug_position = "centre"`. For each label, four spots are tried
+#' in order: (1) left of the rug, below the branch; (2) left of the rug,
+#' above the branch; (3) below the rug; (4) above the rug. The first spot
+#' whose box overlaps no rug is used; if none is free, spot 1 is used. Two
+#' boxes overlap only if they overlap in x and in y.
+#'
+#' @param txt Character vector of labels.
+#' @param nodes Integer node ids, one per label.
+#' @param rug_ids Integer node ids that carry a rug.
+#' @param rug_box Matrix with one row per rug: xmin, xmax, ymin, ymax.
+#' @param half_w,half_h Half the width and height of one rug.
+#' @param last_pp Plot coordinates from [ape::plot.phylo()].
+#' @param cex,col Size and colour of the labels.
+#' @return Invisibly, a matrix with the chosen box (xmin, xmax, ymin, ymax)
+#'   of each label.
+#' @noRd
+place_support_labels <- function(txt, nodes, rug_ids, rug_box,
+                                 half_w, half_h, last_pp, cex, col) {
+  hits_rug <- function(b) {
+    nrow(rug_box) > 0L &&
+      any(b[1] < rug_box[, 2] & b[2] > rug_box[, 1] &
+            b[3] < rug_box[, 4] & b[4] > rug_box[, 3])
+  }
+  chosen <- matrix(NA_real_, nrow = length(txt), ncol = 4)
+  for (i in seq_along(txt)) {
+    nd  <- nodes[i]
+    x   <- last_pp$xx[nd]
+    y   <- last_pp$yy[nd]
+    w   <- graphics::strwidth(txt[i], cex = cex) * 1.1
+    h   <- graphics::strheight(txt[i], cex = cex) * 1.3
+    hw  <- if (nd %in% rug_ids) half_w else 0   # a dot node has no rug
+    hh  <- if (nd %in% rug_ids) half_h else 0
+    pad <- w * 0.08
+    cands <- list(
+      c(x - hw - pad - w, x - hw - pad, y - h * 1.1, y - h * 0.1),  # 1
+      c(x - hw - pad - w, x - hw - pad, y + h * 0.1, y + h * 1.1),  # 2
+      c(x - w / 2, x + w / 2, y - hh - pad - h, y - hh - pad),      # 3
+      c(x - w / 2, x + w / 2, y + hh + pad, y + hh + pad + h)       # 4
+    )
+    ok <- which(!vapply(cands, hits_rug, logical(1)))
+    b  <- cands[[if (length(ok) > 0L) ok[1L] else 1L]]
+    chosen[i, ] <- b
+    graphics::text(mean(b[1:2]), mean(b[3:4]), txt[i], cex = cex, col = col,
+                   family = "sans")
+  }
+  invisible(chosen)
 }
 
 # auto_canvas -----------------------------------------------------------------
@@ -1078,7 +1209,8 @@ draw_position_legend <- function(analyses, n_cols, cell_w, cell_h,
                                  backbone_support_line = NULL,
                                  backbone_value_str = NULL,
                                  support_label_col,
-                                 dot_label = "Recovered by all compared analyses") {
+                                 dot_label = "Recovered by all compared analyses",
+                                 pal = rug_palette("grey")) {
   n_an        <- length(analyses)
   n_grid_rows <- ceiling(n_an / n_cols)
   grid_lwd    <- 0.7
@@ -1089,7 +1221,7 @@ draw_position_legend <- function(analyses, n_cols, cell_w, cell_h,
   g_scale <- n_an / n_grid_rows
   g_w     <- cell_w * g_scale
   g_h     <- cell_h * g_scale
-  support_fills <- c("#000000", "#5F5E5A", "#B4B2A9", "#D6D4C9")
+  support_fills <- unname(pal[c("very_high", "high", "moderate", "low")])
 
   for (k in seq_len(n_an)) {
     row_idx <- ceiling(k / n_cols)
@@ -1102,7 +1234,7 @@ draw_position_legend <- function(analyses, n_cols, cell_w, cell_h,
       text_col  <- if (cell_fill == "black") "white" else "black"
     } else {
       cell_fill <- support_fills[((k - 1) %% 4) + 1]
-      text_col  <- if (k %% 4 %in% c(1, 2)) "white" else "black"
+      text_col  <- if (k %% 4 %in% c(1, 2, 3)) "white" else "black"
     }
 
     graphics::rect(xleft, ytop - g_h, xleft + g_w, ytop,
@@ -1212,14 +1344,23 @@ draw_threshold_legend <- function(x0, y0,
                                   text_cex = 0.5,
                                   universal = FALSE,
                                   support_type = NULL,
-                                  thresholds = NULL) {
+                                  thresholds = NULL,
+                                  pal = rug_palette("grey")) {
   gap      <- sq_h * 0.4
   text_gap <- sq_w * 0.3
   xright   <- x0 + sq_w
 
   bin_words <- c("Very high", "High", "Moderate", "Low")
-  fills     <- c("#000000",   "#5F5E5A", "#B4B2A9", "#D6D4C9")
+  fills     <- unname(pal[c("very_high", "high", "moderate", "low")])
   tiers     <- c("very_high", "high",    "moderate", "low")
+  # Three tiers: when the high and moderate bins share a colour (every
+  # preset), the legend shows High / Moderate / Low.
+  three_tier <- identical(pal[["high"]], pal[["moderate"]])
+  if (three_tier) {
+    bin_words <- c("High", "Moderate", "Low")
+    fills     <- fills[c(1, 2, 4)]
+    tiers     <- tiers[1:3]
+  }
 
   # -- Build column headers and their four values ---------------------------
   # Numbers come from whatever bin_support() is actually using: user-passed
@@ -1257,12 +1398,20 @@ draw_threshold_legend <- function(x0, y0,
     } else {
       function(x) sprintf("%.2f", x)
     }
-    c(
+    vals <- c(
       paste0(">=", fmt(th[["very_high"]])),
       paste0(fmt(th[["high"]]),     "-", fmt(th[["very_high"]] - step)),
       paste0(fmt(th[["moderate"]]), "-", fmt(th[["high"]]      - step)),
       paste0("<",  fmt(th[["moderate"]]))
     )
+    if (three_tier) {
+      # Moderate runs from the moderate cut-off up to just below very high.
+      vals <- c(vals[1],
+                paste0(fmt(th[["moderate"]]), "-",
+                       fmt(th[["very_high"]] - step)),
+                vals[4])
+    }
+    vals
   }
 
   if (universal) {
@@ -1357,8 +1506,8 @@ draw_threshold_legend <- function(x0, y0,
 
   # ---- Two note rows (swatch + label, no cell borders) -----------------
   note_rows <- list(
-    list(fill = "white",   label = "Clade not recovered"),
-    list(fill = "#D64545", label = "Not computed")
+    list(fill = pal[["absent"]],       label = "Clade not recovered"),
+    list(fill = pal[["not_computed"]], label = "Not computed")
   )
   notes_top <- y_bot_h - length(tiers) * sq_h
   for (i in seq_along(note_rows)) {

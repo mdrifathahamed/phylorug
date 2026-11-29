@@ -14,8 +14,9 @@ plot_node_rug(
   n_cols,
   x_offset = 0,
   y_offset = 0,
-  rug_position = c("inside", "outside"),
+  rug_position = c("inside", "outside", "centre"),
   border_lwd = 0.2,
+  palette = "grey",
   last_pp = NULL
 )
 }
@@ -44,7 +45,9 @@ plotting coordinates.}
 \item{x_offset, y_offset}{Numeric. Shift the whole grid away from the node, as
 a fraction of the tree's width and height.}
 
-\item{rug_position}{One of \code{"outside"} or \code{"inside"} (default).}
+\item{rug_position}{One of \code{"inside"} (default), \code{"outside"} or \code{"centre"}
+(\code{"center"} is also accepted). \code{"centre"} puts the middle of the grid on
+the node.}
 
 \item{border_lwd}{Line width of the neutral grey border drawn around every
 cell. Default \code{0.2}. \code{\link[=plot_phylorug]{plot_phylorug()}} overrides this with a value scaled
@@ -52,6 +55,9 @@ to the actual rendered size of the cell (via \code{par("pin")} / \code{par("usr"
 so the border stays visible on tiny cells and doesn't overpower big ones.
 The default matters only for direct calls to \code{plot_node_rug()}, e.g. in
 tests.}
+
+\item{palette}{Cell colours: a preset name or a named character vector of
+colours. See the \code{palette} argument of \code{\link[=plot_phylorug]{plot_phylorug()}}.}
 
 \item{last_pp}{Plot coordinates from \code{\link[ape:plot.phylo]{ape::plot.phylo()}} giving the x/y
 position of every node and tip, used to place each rug grid at its node.

@@ -180,14 +180,16 @@ test_that("bin_fill returns a list with fill and pattern", {
   expect_named(result, c("fill", "pattern"))
 })
 
-test_that("bin_fill maps each bin to a distinct fill colour", {
+test_that("bin_fill maps the four bins to three tiers", {
+  # High (bin 4), Moderate (bins 3 and 2, same colour), Low (bin 1).
   fills <- vapply(1:4, function(b) bin_fill(b)$fill, character(1))
-  expect_length(unique(fills), 4L)
+  expect_length(unique(fills), 3L)
+  expect_identical(fills[2], fills[3])
 })
 
 test_that("bin_fill returns black for NA (present but unquantified)", {
   result <- bin_fill(NA_integer_)
-  expect_equal(result$fill, "black")
+  expect_equal(result$fill, rug_palette("grey")[["very_high"]])
   expect_equal(result$pattern, "none")
 })
 
@@ -195,12 +197,9 @@ test_that("bin 4 (very high) is black", {
   expect_equal(bin_fill(4L)$fill, "#000000")
 })
 
-test_that("bin 3 (high) is dark grey", {
-  expect_equal(bin_fill(3L)$fill, "#5F5E5A")
-})
-
-test_that("bin 2 (moderate) is light grey", {
-  expect_equal(bin_fill(2L)$fill, "#B4B2A9")
+test_that("bins 3 and 2 share the Moderate grey", {
+  expect_equal(bin_fill(3L)$fill, "#8C8A82")
+  expect_equal(bin_fill(2L)$fill, "#8C8A82")
 })
 
 test_that("bin 1 (low) is lightest grey", {
@@ -542,6 +541,6 @@ test_that("bin_support uses custom universal when support_type is NA", {
 # ---- bin_fill: unrecognized bin falls back to black -------------------------
 test_that("bin_fill returns black for unrecognized bin number", {
   result <- bin_fill(99L)
-  expect_equal(result$fill, "black")
+  expect_equal(result$fill, rug_palette("grey")[["very_high"]])
   expect_equal(result$pattern, "none")
 })

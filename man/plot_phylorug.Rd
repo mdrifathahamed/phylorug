@@ -23,7 +23,7 @@ plot_phylorug(
   cell_scale = 0.45,
   x_offset = 0,
   y_offset = 0,
-  rug_position = c("inside", "outside"),
+  rug_position = c("inside", "outside", "centre"),
   dot_identical = TRUE,
   dot_col = "black",
   dot_cex = NULL,
@@ -31,6 +31,9 @@ plot_phylorug(
   support_label_col = "red",
   dot_on_very_high = TRUE,
   hide_unsupported = TRUE,
+  palette = "grey",
+  legend_cex = 1,
+  scale_bar = NULL,
   ...
 )
 }
@@ -137,10 +140,12 @@ Recognised metric keys for named-integer form: \code{"ufboot"}, \code{"sh_alrt"}
 
 \item{x_offset, y_offset}{Numeric grid shift. Default 0.}
 
-\item{rug_position}{One of \code{"inside"} (default) or \code{"outside"}. Controls
-where the node rug grid is placed relative to the backbone node: \code{"inside"}
-tucks the grid into the crook above-left (toward the root), while
-\code{"outside"} places the grid to the right of the node (toward the tips).}
+\item{rug_position}{One of \code{"inside"} (default), \code{"outside"} or
+\code{"centre"} (\code{"center"} is also accepted). Controls where the node rug grid
+is placed relative to the backbone node: \code{"inside"} tucks the grid into
+the crook above-left (toward the root), \code{"outside"} places the grid to the
+right of the node (toward the tips), and \code{"centre"} puts the middle of the
+grid on the node.}
 
 \item{dot_identical}{Logical. Default \code{TRUE}. \strong{Presence mode only.} draws
 a small dot on backbone nodes where every comparison tree is identical in
@@ -174,6 +179,33 @@ rug signals that the clade is unique to the backbone topology. Set to
 \code{FALSE} to draw all-white rugs at these nodes, which can be useful when
 you want every internal node to carry a visible grid for annotation or
 figure editing.}
+
+\item{palette}{Colours of the rug cells. phylorug sorts support into four
+bins and every preset shows them as three tiers: \strong{High} (the very-high
+bin: SH-aLRT >= 80, UFBoot2 >= 95, LPP >= 0.95), \strong{Moderate} (the high
+and moderate bins together, e.g. SH-aLRT 50-79) and \strong{Low} (below 50 or
+0.50). Not recovered is always white. Presets (High / Moderate / Low /
+not computed):
+\itemize{
+\item \code{"grey"} (default): black / grey / light grey / red.
+\item \code{"classic"}: green / blue / light grey / yellow.
+\item \code{"brewer_set1"}, \code{"brewer_paired"}, \code{"brewer_dark2"}: from
+RColorBrewer (Set1, Paired, Dark2).
+\item \code{"okabe_ito"}: the colour-blind-safe Okabe-Ito colours.
+\item \code{"npg"}, \code{"lancet"}, \code{"nejm"}: journal palettes from the ggsci
+package (Nature Publishing Group, The Lancet, NEJM).
+\item \code{"ggplot2_hue"}: the ggplot2 default colours.
+}
+A named character vector with all of \code{very_high}, \code{high}, \code{moderate},
+\code{low}, \code{absent} and \code{not_computed} gives custom colours. Give \code{high} and
+\code{moderate} different colours to show all four bins.}
+
+\item{legend_cex}{Numeric. Multiplies the size of both legends (squares
+and text). Default \code{1} keeps the automatic size; \code{2} doubles it.}
+
+\item{scale_bar}{Numeric or \code{NULL} (default). Length of a branch-length
+scale bar in tree units, e.g. \code{0.02}, drawn at the bottom left. \code{NULL}
+draws no scale bar. Ignored for trees without branch lengths.}
 
 \item{...}{Additional arguments passed to \code{\link[ape:plot.phylo]{ape::plot.phylo()}}, such as
 \code{cex}, \code{edge.width}, \code{font}, \code{label.offset}, or \code{align.tip.label}.

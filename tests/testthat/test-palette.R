@@ -1,0 +1,174 @@
+# Tests for rug_palette() and the palette argument (three-tier presets)
+
+pal_backbone <- function() ape::read.tree(text = "(((A,B),C),(D,E));")
+
+pal_npm <- function() {
+  nodes <- as.character(6:9)
+  cols  <- c("iqtree", "astral")
+  presence  <- matrix(c(1, 0, 1, 1,  1, 1, 0, 1), nrow = 4,
+                      dimnames = list(nodes, cols))
+  support_1 <- matrix(c(99, NA, 85, 70,  0.99, 0.60, NA, 0.97), nrow = 4,
+                      dimnames = list(nodes, cols))
+  out <- list(presence = presence, support_1 = support_1)
+  attr(out, "node_id")      <- 6:9
+  attr(out, "pool_sizes")   <- c(iqtree = 1L, astral = 1L)
+  attr(out, "support_type") <- c(iqtree = "sh_alrt", astral = "lpp")
+  out
+}
+
+presets <- c("grey", "classic", "brewer_set1", "brewer_paired",
+             "brewer_dark2", "okabe_ito", "npg", "lancet", "nejm",
+             "ggplot2_hue")
+
+test_that("grey is the default preset", {
+  expect_identical(rug_palette(), rug_palette("grey"))
+  expect_identical(rug_palette()[["very_high"]], "#000000")
+})
+test_that("legend_cex and scale_bar are validated", {
+  tmp <- tempfile(fileext = ".pdf")
+  expect_error(plot_phylorug(pal_backbone(), pal_npm(), legend_cex = 0,
+                             file = tmp), "legend_cex")
+  expect_error(plot_phylorug(pal_backbone(), pal_npm(), scale_bar = "a",
+                             file = tmp), "scale_bar")
+  unlink(tmp)
+})
+
+test_that("legend_cex and scale_bar draw without error", {
+  bb <- ape::read.tree(text = "(((A:1,B:1)90:1,C:2)80:1,(D:2,E:2)70:1);")
+  tmp <- tempfile(fileext = ".pdf")
+  expect_error(plot_phylorug(bb, pal_npm(), mode = "support",
+                             palette = "classic", legend_cex = 2,
+                             scale_bar = 1,
+                             dot_on_very_high = FALSE, file = tmp), NA)
+  expect_true(file.exists(tmp))
+  unlink(tmp)
+})
+test_that("a support label moves when its first spot covers another rug", {
+  tmp <- tempfile(fileext = ".pdf")
+  grDevices::pdf(tmp)
+  on.exit({ grDevices::dev.off(); unlink(tmp) })
+  graphics::plot.new()
+  graphics::plot.window(xlim = c(0, 10), ylim = c(0, 10))
+  # Node 1 at (5, 5) carries a rug; a second rug sits just left-below it,
+  # exactly where spot 1 (left, below the branch) would put the label.
+  lp      <- list(xx = c(5, 4), yy = c(5, 4.6))
+  half_w  <- 0.3
+  half_h  <- 0.3
+  rug_box <- rbind(c(4.7, 5.3, 4.7, 5.3),    # rug of node 1
+                   c(3.7, 4.4, 4.3, 4.9))    # neighbouring rug
+  chosen <- place_support_labels("93.5", nodes = 1L, rug_ids = c(1L, 2L),
+                                 rug_box = rug_box, half_w = half_w,
+                                 half_h = half_h, last_pp = lp,
+                                 cex = 1, col = "black")
+  expect_gt(mean(chosen[1, 3:4]), 5)           # moved above the branch
+  expect_lt(chosen[1, 2], 4.7)                  # still left of its own rug
+})
+
+test_that("a support label stays in spot 1 when nothing is there", {
+  tmp <- tempfile(fileext = ".pdf")
+  grDevices::pdf(tmp)
+  on.exit({ grDevices::dev.off(); unlink(tmp) })
+  graphics::plot.new()
+  graphics::plot.window(xlim = c(0, 10), ylim = c(0, 10))
+  lp      <- list(xx = 5, yy = 5)
+  rug_box <- rbind(c(4.7, 5.3, 4.7, 5.3))
+  chosen <- place_support_labels("100", nodes = 1L, rug_ids = 1L,
+                                 rug_box = rug_box, half_w = 0.3,
+                                 half_h = 0.3, last_pp = lp,
+                                 cex = 1, col = "black")
+  expect_lt(mean(chosen[1, 3:4]), 5)           # below the branch
+  expect_lt(chosen[1, 2], 4.7)                  # left of the rug
+})
+
+test_that("centred rugs with support labels draw without error", {
+  bb <- ape::read.tree(text = "(((A:1,B:1)90:1,C:2)80:1,(D:2,E:2)70:1);")
+  tmp <- tempfile(fileext = ".pdf")
+  expect_error(plot_phylorug(bb, pal_npm(), mode = "support",
+                             palette = "classic", rug_position = "centre",
+                             dot_on_very_high = FALSE, file = tmp), NA)
+  unlink(tmp)
+})
+test_that("every preset has the six named colours and three tiers", {
+  for (p in presets) {
+    pal <- rug_palette(p)
+    expect_identical(names(pal), c("very_high", "high", "moderate", "low",
+                                   "absent", "not_computed"))
+    expect_identical(pal[["high"]], pal[["moderate"]])      # one Moderate tier
+    expect_false(identical(pal[["moderate"]], pal[["low"]]))
+    expect_identical(pal[["absent"]], "white")
+  }
+})
+
+test_that("classic is green / blue / light grey / yellow", {
+  pal <- rug_palette("classic")
+  expect_identical(unname(pal[c("very_high", "high", "low", "not_computed")]),
+                   c("#1B9E77", "#3B7DC9", "#D3D3D3", "#D9A93A"))
+})
+
+test_that("unknown or incomplete palettes give clear errors", {
+  expect_error(rug_palette("rainbow"), "okabe_ito")
+  expect_error(rug_palette(c(very_high = "red")), "Missing")
+})
+
+test_that("cells take their colours from the palette", {
+  pal <- rug_palette("classic")
+  expect_identical(bin_fill(4L, pal)$fill, pal[["very_high"]])
+  expect_identical(bin_fill(3L, pal)$fill, bin_fill(2L, pal)$fill)
+  expect_identical(bin_fill(1L, pal)$fill, pal[["low"]])
+  expect_identical(resolve_cell(NA, NA, NA, NULL, 1L, pal)$fill,
+                   pal[["not_computed"]])
+  expect_identical(resolve_cell(0, NA, NA, NULL, 2L, pal)$fill, "white")
+})
+
+test_that("presence mode is unchanged by the palette", {
+  expect_identical(resolve_cell(0.5, NA, NA, NULL, 1L)$fill,
+                   grDevices::rgb(0.5, 0.5, 0.5))
+})
+
+test_that("plot_phylorug() draws with every preset", {
+  for (p in presets) {
+    tmp <- tempfile(fileext = ".pdf")
+    expect_error(plot_phylorug(pal_backbone(), pal_npm(), mode = "support",
+                               palette = p, dot_on_very_high = FALSE,
+                               file = tmp), NA)
+    expect_true(file.exists(tmp))
+    unlink(tmp)
+  }
+})
+
+test_that("plot_phylorug() rejects an unknown palette", {
+  tmp <- tempfile(fileext = ".pdf")
+  expect_error(plot_phylorug(pal_backbone(), pal_npm(), palette = "rainbow",
+                             file = tmp), "must be one of")
+  unlink(tmp)
+})
+test_that("rug_position = 'centre' (and 'center') draws", {
+  for (pos in c("centre", "center")) {
+    tmp <- tempfile(fileext = ".pdf")
+    expect_error(plot_phylorug(pal_backbone(), pal_npm(), mode = "support",
+                               rug_position = pos, dot_on_very_high = FALSE,
+                               file = tmp), NA)
+    expect_true(file.exists(tmp))
+    unlink(tmp)
+  }
+})
+
+test_that("a centred rug has the node in its middle", {
+  tmp <- tempfile(fileext = ".pdf")
+  grDevices::pdf(tmp)
+  on.exit({ grDevices::dev.off(); unlink(tmp) })
+  tr <- ape::read.tree(text = "((A:1,B:1):1,C:2);")
+  ape::plot.phylo(tr)
+  lp  <- get("last_plot.phylo", envir = ape::.PlotPhyloEnv)
+  npm <- matrix(1, nrow = 1, ncol = 4, dimnames = list("5", paste0("t", 1:4)))
+  rects <- list()
+  local_mocked_bindings(draw_cell = function(xleft, ybottom, xright, ytop,
+                                             cell, lwd = 0.2) {
+    rects[[length(rects) + 1L]] <<- c(xleft, ybottom, xright, ytop)
+  })
+  plot_node_rug(npm, cell_h = 0.2, cell_w = 0.1, n_cols = 2,
+                rug_position = "centre", last_pp = lp)
+  r <- do.call(rbind, rects)
+  expect_equal(mean(range(r[, c(1, 3)])), lp$xx[5])   # x centre = node
+  expect_equal(mean(range(r[, c(2, 4)])), lp$yy[5])   # y centre = node
+})

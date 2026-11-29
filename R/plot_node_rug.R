@@ -48,7 +48,12 @@
 #' @param x_offset,y_offset Numeric. Shift the whole grid away from the node, as
 #'   a fraction of the tree's width and height.
 #'
-#' @param rug_position One of `"outside"` or `"inside"` (default).
+#' @param rug_position One of `"inside"` (default), `"outside"` or `"centre"`
+#'   (`"center"` is also accepted). `"centre"` puts the middle of the grid on
+#'   the node.
+#'
+#' @param palette Cell colours: a preset name or a named character vector of
+#'   colours. See the `palette` argument of [plot_phylorug()].
 #'
 #' @param border_lwd Line width of the neutral grey border drawn around every
 #'   cell. Default `0.2`. [plot_phylorug()] overrides this with a value scaled
@@ -75,8 +80,9 @@ plot_node_rug <- function(npm,
                           n_cols,
                           x_offset     = 0,
                           y_offset     = 0,
-                          rug_position = c("inside", "outside"),
+                          rug_position = c("inside", "outside", "centre"),
                           border_lwd   = 0.2,
+                          palette      = "grey",
                           last_pp      = NULL) {
 
   if (!is.matrix(npm)) {
@@ -85,7 +91,9 @@ plot_node_rug <- function(npm,
   if (!is.null(support) && !identical(dim(support), dim(npm))) {
     stop("`support` must have the same dimensions as `npm`.", call. = FALSE)
   }
+  if (identical(rug_position, "center")) rug_position <- "centre"
   rug_position <- match.arg(rug_position)
+  pal <- rug_palette(palette)
 
   if (is.null(last_pp)) {
     last_pp <- get("last_plot.phylo", envir = ape::.PlotPhyloEnv)
@@ -127,6 +135,9 @@ plot_node_rug <- function(npm,
       gap_y <- cell_h * 0.23
       x0    <- x_center - total_w - gap_x
       y0    <- y_center + total_h + gap_y
+    } else if (rug_position == "centre") {
+      x0 <- x_center - total_w / 2
+      y0 <- y_center + total_h / 2
     } else {
       x0 <- x_center + cell_w * 0.25
       y0 <- y_center + total_h / 2
@@ -152,7 +163,8 @@ plot_node_rug <- function(npm,
         s            = s_vals[k],
         support_type = st,
         thresholds   = thresholds,
-        tier         = tier
+        tier         = tier,
+        pal          = pal
       )
 
       draw_cell(xleft, ybottom, xright, ytop, cell, lwd = border_lwd)
@@ -184,14 +196,16 @@ resolve_tier <- function(support, support_type) {
 #'  not computed (presence NA)  ->  not recovered (presence 0)  ->  present.
 #'
 #' @noRd
-resolve_cell <- function(p, s, support_type, thresholds, tier) {
-  # Not computed: red.
+resolve_cell <- function(p, s, support_type, thresholds, tier,
+                         pal = rug_palette("grey")) {
+  # Not computed.
   if (is.na(p)) {
-    return(list(fill = "#D64545", pattern = "none", border = "grey40"))
+    return(list(fill = pal[["not_computed"]], pattern = "none",
+                border = "grey40"))
   }
-  # Not recovered: white.
+  # Not recovered.
   if (p == 0) {
-    return(list(fill = "white", pattern = "none", border = "grey40"))
+    return(list(fill = pal[["absent"]], pattern = "none", border = "grey40"))
   }
   # Tier 1 (presence): greyscale by recovery proportion.
   if (tier == 1L) {
@@ -201,11 +215,12 @@ resolve_cell <- function(p, s, support_type, thresholds, tier) {
   }
   # Tier 2 (support): recovered but no support value -> treat as not-computed.
   if (is.na(s)) {
-    return(list(fill = "#D64545", pattern = "none", border = "grey40"))
+    return(list(fill = pal[["not_computed"]], pattern = "none",
+                border = "grey40"))
   }
   # Tier 2 (support): bin the value.
   bin  <- bin_support(s, support_type, thresholds)
-  spec <- bin_fill(bin)
+  spec <- bin_fill(bin, pal)
   list(fill = spec$fill, pattern = spec$pattern, border = "grey40")
 }
 
@@ -338,18 +353,75 @@ validate_thresholds <- function(thresholds) {
 #' not here.
 #'
 #' @noRd
-bin_fill <- function(bin) {
+bin_fill <- function(bin, pal = rug_palette("grey")) {
   if (is.na(bin)) {
-    return(list(fill = "black", pattern = "none"))
+    return(list(fill = pal[["very_high"]], pattern = "none"))
   }
   switch(
     as.character(bin),
-    "4" = list(fill = "#000000", pattern = "none"),   # very high
-    "3" = list(fill = "#5F5E5A", pattern = "none"),   # high
-    "2" = list(fill = "#B4B2A9", pattern = "none"),   # moderate
-    "1" = list(fill = "#D6D4C9", pattern = "none"),   # low (<50) -- lightest grey, not yellow # nolint: line_length_linter.
-    list(fill = "black", pattern = "none")
+    "4" = list(fill = pal[["very_high"]], pattern = "none"),
+    "3" = list(fill = pal[["high"]],      pattern = "none"),
+    "2" = list(fill = pal[["moderate"]],  pattern = "none"),
+    "1" = list(fill = pal[["low"]],       pattern = "none"),
+    list(fill = pal[["very_high"]], pattern = "none")
   )
+}
+
+#' Colour palettes for rug cells
+#'
+#' Returns the named colours used for rug cells and legends. phylorug still
+#' sorts support into four bins (very high, high, moderate, low); every preset
+#' shows them as three tiers: High (very-high bin), Moderate (high and
+#' moderate bins, one colour) and Low (low bin).
+#'
+#' @param palette A preset name (see the `palette` argument of
+#'   [plot_phylorug()]) or a named character vector with all of `very_high`,
+#'   `high`, `moderate`, `low`, `absent` and `not_computed`.
+#'
+#' @return A named character vector of colours.
+#' @noRd
+rug_palette <- function(palette = "grey") {
+  # Three-tier preset: the high and moderate bins share one colour.
+  mk3 <- function(high, moderate, low, not_computed) {
+    c(very_high = high, high = moderate, moderate = moderate, low = low,
+      absent = "white", not_computed = not_computed)
+  }
+  presets <- list(
+    #                    High       Moderate   Low        Not computed
+    grey          = mk3("#000000", "#8C8A82", "#D6D4C9", "#D64545"),
+    classic       = mk3("#1B9E77", "#3B7DC9", "#D3D3D3", "#D9A93A"),
+    # RColorBrewer::brewer.pal(): Set1, Paired, Dark2
+    brewer_set1   = mk3("#377EB8", "#4DAF4A", "#D3D3D3", "#FF7F00"),
+    brewer_paired = mk3("#1F78B4", "#A6CEE3", "#D3D3D3", "#FF7F00"),
+    brewer_dark2  = mk3("#1B9E77", "#7570B3", "#D3D3D3", "#E6AB02"),
+    # grDevices::palette.colors(palette = "Okabe-Ito"), colour-blind safe
+    okabe_ito     = mk3("#0072B2", "#56B4E9", "#D3D3D3", "#E69F00"),
+    # ggsci::pal_npg(), pal_lancet(), pal_nejm()
+    npg           = mk3("#3C5488", "#4DBBD5", "#D3D3D3", "#E64B35"),
+    lancet        = mk3("#00468B", "#0099B4", "#D3D3D3", "#ED0000"),
+    nejm          = mk3("#20854E", "#0072B5", "#D3D3D3", "#E18727"),
+    # scales::hue_pal()(4), the ggplot2 default colours
+    ggplot2_hue   = mk3("#00BFC4", "#C77CFF", "#D3D3D3", "#F8766D")
+  )
+  required <- names(presets$grey)
+
+  if (is.character(palette) && length(palette) == 1L &&
+      is.null(names(palette))) {
+    if (!palette %in% names(presets)) {
+      stop("`palette` must be one of ",
+           paste0("\"", names(presets), "\"", collapse = ", "),
+           ", or a named character vector of colours.", call. = FALSE)
+    }
+    return(presets[[palette]])
+  }
+
+  missing <- setdiff(required, names(palette))
+  if (!is.character(palette) || length(missing) > 0L) {
+    stop("A custom `palette` must be a named character vector with all of: ",
+         paste(required, collapse = ", "), ". Missing: ",
+         paste(missing, collapse = ", "), ".", call. = FALSE)
+  }
+  palette[required]
 }
 
 #' Infix operator: return `x` if non-NULL, otherwise `y`
