@@ -1215,7 +1215,7 @@ choose_grid <- function(n_cells) {
 #' @param support_label_col Colour of the backbone row text.
 #' @param dot_label Character. Text of the dot row. Default
 #'   `"Recovered by all compared analyses"`; the caller passes a stricter
-#'   sentence in support mode when `dot_on_very_high = TRUE`, since a dot
+#'   sentence in support mode when `dot_on_high = TRUE`, since a dot
 #'   means something more specific there.
 #'
 #' @return Invisibly, the y-coordinate below the last table row.
@@ -1240,7 +1240,7 @@ draw_position_legend <- function(analyses, n_cols, cell_w, cell_h,
   g_scale <- n_an / n_grid_rows
   g_w     <- cell_w * g_scale
   g_h     <- cell_h * g_scale
-  support_fills <- unname(pal[c("very_high", "high", "moderate", "low")])
+  support_fills <- unname(pal[c("high", "moderate", "low")])
 
   for (k in seq_len(n_an)) {
     row_idx <- ceiling(k / n_cols)
@@ -1252,8 +1252,8 @@ draw_position_legend <- function(analyses, n_cols, cell_w, cell_h,
       cell_fill <- if ((row_idx + col_idx) %% 2 == 0) "black" else "white"
       text_col  <- if (cell_fill == "black") "white" else "black"
     } else {
-      cell_fill <- support_fills[((k - 1) %% 4) + 1]
-      text_col  <- if (k %% 4 %in% c(1, 2, 3)) "white" else "black"
+      cell_fill <- support_fills[((k - 1) %% 3) + 1]
+      text_col  <- if (k %% 3 %in% c(1, 2)) "white" else "black"
     }
 
     graphics::rect(xleft, ytop - g_h, xleft + g_w, ytop,
@@ -1325,18 +1325,13 @@ draw_position_legend <- function(analyses, n_cols, cell_w, cell_h,
 #' Draw the support-threshold colour key
 #'
 #' Draws the top-right legend of [plot_phylorug()] in support mode: the colour
-#' key explaining what each cell fill means. Black is very high support, greys
-#' are high and moderate, yellow is low, white means the clade was not
-#' recovered, and red means the clade was recovered but carries no support
-#' value (not computed). Called only when `mode = "support"`.
+#' key explaining what each cell fill means: the three tiers (High,
+#' Moderate, Low), white for not recovered, and the not-computed colour.
+#' Called only when `mode = "support"`.
 #'
 #' @details
-#' The colour scheme here must stay in sync with `resolve_cell()` in
-#' `plot_node_rug.R`. If a fill colour changes in one place it must change in
-#' the other, or the legend will misdescribe the cells. The current scheme is
-#' `#000000` very high, `#5F5E5A` high, `#B4B2A9` moderate, `#D6D4C9` low
-#' (four greyscale steps, no yellow), white not recovered, and `#D64545` not
-#' computed.
+#' Colours come from the same palette as the cells (`rug_palette()`), so
+#' the legend always matches the rug plots.
 #'
 #' Rows stack downward from `y0`: row `i` sits `(i - 1) * (sq_h + gap)` below
 #' the top, where `gap` is 40 percent of a square's height. Each row is a filled
@@ -1369,17 +1364,9 @@ draw_threshold_legend <- function(x0, y0,
   text_gap <- sq_w * 0.3
   xright   <- x0 + sq_w
 
-  bin_words <- c("Very high", "High", "Moderate", "Low")
-  fills     <- unname(pal[c("very_high", "high", "moderate", "low")])
-  tiers     <- c("very_high", "high",    "moderate", "low")
-  # Three tiers: when the high and moderate bins share a colour (every
-  # preset), the legend shows High / Moderate / Low.
-  three_tier <- identical(pal[["high"]], pal[["moderate"]])
-  if (three_tier) {
-    bin_words <- c("High", "Moderate", "Low")
-    fills     <- fills[c(1, 2, 4)]
-    tiers     <- tiers[1:3]
-  }
+  bin_words <- c("High", "Moderate", "Low")
+  fills     <- unname(pal[c("high", "moderate", "low")])
+  tiers     <- c("high", "moderate", "low")
 
   # -- Build column headers and their four values ---------------------------
   # Numbers come from whatever bin_support() is actually using: user-passed

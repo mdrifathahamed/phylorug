@@ -166,7 +166,7 @@ plot_phylorug(backbone,
 
 ### Core functions
 
-**phylorug** provides seven functions that cover the full workflow from
+**phylorug** provides eight functions that cover the full workflow from
 raw tree files to publication-ready figures:
 
 - `read_trees()` reads all Newick and Nexus tree files from a directory.
@@ -176,7 +176,7 @@ raw tree files to publication-ready figures:
   values.
 - `plot_phylorug()` draws the rug plot on a reference tree.
 
-That is the basic pipeline: read -\> matrix -\> plot. Four additional
+That is the basic pipeline: read -\> matrix -\> plot. Five additional
 helpers are available when your data needs them:
 
 - `check_taxa()` Validates that the backbone and comparison trees share
@@ -237,8 +237,8 @@ external dependencies are required.
   `show_support`
 - Unanimous nodes are collapsed to dots by default. In presence mode,
   `dot_identical = FALSE` shows rug plots on every node. In support
-  mode, `dot_on_very_high = FALSE` does the same, revealing support
-  variation even at unanimous nodes
+  mode, `dot_on_high = FALSE` does the same, revealing support variation
+  even at unanimous nodes.
 - *phylorug* draws rug plot visualizations directly on the nodes of a
   reference phylogenetic tree, and lets users choose which nodes to
   visualize.
