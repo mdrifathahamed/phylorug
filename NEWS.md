@@ -12,9 +12,15 @@
   (default), `"classic"`, `"brewer_set1"`, `"brewer_paired"`,
   `"brewer_dark2"`, `"okabe_ito"`, `"npg"`, `"lancet"`, `"nejm"` and
   `"ggplot2_hue"`, or a named vector of custom colours.
-* `rug_position = "centre"` (or `"center"`) centres the rug on the node.
-  Backbone support labels are then placed beside the rug, at the first spot
-  that covers no rug.
+* `rug_position = "centre"` (or `"center"`) centres the rug plot on the
+  node. Backbone support labels are then placed beside the rug plot, at the
+  first spot that covers no rug plot.
+* New `add_rug_plots()` draws the rug plots (and dots) on a tree that is
+  already plotted, for example with `ape::plot.phylo()` or the phytools
+  functions `plotTree()`, `plotSimmap()` and `contMap()`. This keeps branch
+  colours, painted regimes and mapped traits from those functions.
+* New vignette, "phylorug with ape and phytools", shows branch colours in
+  `plot_phylorug()` and `add_rug_plots()` on phytools plots.
 * `legend_cex` scales both legends.
 * `scale_bar` draws a branch-length scale bar in tree units, e.g.
   `scale_bar = 0.02`.

@@ -1,0 +1,152 @@
+---
+title: "phylorug with ape and phytools"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{phylorug with ape and phytools}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse   = TRUE,
+  comment    = "#>",
+  fig.width  = 8,
+  fig.height = 8
+)
+has_phytools <- requireNamespace("phytools", quietly = TRUE)
+```
+
+`plot_phylorug()` draws the tree, the rug plots and the legends in one call. Many
+users already draw their trees with other tools, for example to colour
+branches, to show regimes painted on the tree or to map a continuous trait.
+This tutorial shows two ways to combine those plots with phylorug rug plots:
+
+1. pass branch colours (and other `ape::plot.phylo()` options) straight to
+   `plot_phylorug()`;
+2. draw the tree with ape or phytools, then add the rug plots with `add_rug_plots()`.
+
+## The data
+
+We use the dung beetle trees that come with phylorug: one IQ-TREE backbone
+and four comparison analyses (two IQ-TREE, two ASTRAL).
+
+```{r data}
+library(phylorug)
+library(ape)
+
+trees <- read_trees(system.file("extdata", "beetles_70p", package = "phylorug"))
+
+outgroup <- c("NicorbUCE", "NicvesUCE")
+trees <- lapply(trees, function(tr) {
+  tr <- root(tr, outgroup = outgroup, resolve.root = TRUE)
+  drop.tip(tr, outgroup)
+})
+
+backbone <- trees[["70p_uce"]]
+others   <- trees[names(trees) != "70p_uce"]
+
+npm <- node_presence_matrix(backbone, others,
+  support_col  = 1,
+  support_type = c("70p_ASTRAL_partition_entropy" = "lpp",
+                   "70p_ASTRAL_uce"               = "lpp",
+                   "70p_ghost"                    = "sh_alrt",
+                   "70p_partition_entropy"        = "sh_alrt"))
+```
+
+The IQ-TREE node labels hold two values, "SH-aLRT/UFBoot2". With
+`support_col = 1` the first value, SH-aLRT, is read, so the IQ-TREE analyses
+are declared as `"sh_alrt"`.
+
+## 1. Branch colours inside plot_phylorug()
+
+Every argument that `plot_phylorug()` does not know is passed on to
+`ape::plot.phylo()`. `edge.color` takes one colour per branch, so a clade can
+be highlighted. `ape::which.edge()` finds the branches of a clade from its
+tips.
+
+```{r colour-clade}
+clade <- extract.clade(backbone,
+                       getMRCA(backbone, c("STL10302Laevis", "STL10298Muell")))
+cols  <- rep("black", nrow(backbone$edge))
+cols[which.edge(backbone, clade$tip.label)] <- "darkorange"
+
+plot_phylorug(backbone, npm,
+              mode         = "support",
+              palette      = "classic",
+              rug_position = "centre",
+              edge.color   = cols,
+              edge.width   = 2)
+```
+
+The same way works for `edge.width`, `edge.lty` and `tip.color`.
+
+## 2. Draw with another tool, then add_rug_plots()
+
+`add_rug_plots()` draws the rug plots on the tree that is already plotted. It reads the
+node positions that ape and phytools store after every plot, so the plotted
+tree must be the backbone used in `node_presence_matrix()`. It stops with a
+clear message if it is not.
+
+### ape
+
+```{r ape-layer}
+plot.phylo(backbone, edge.color = cols, edge.width = 2, cex = 0.6,
+           y.lim = c(0, Ntip(backbone) + 8))      # room for the legends
+add_rug_plots(npm, backbone, palette = "classic", cell_scale = 0.6,
+         legend = TRUE)
+```
+
+### phytools: plotTree()
+
+```{r plottree, eval = has_phytools}
+library(phytools)
+
+plotTree(backbone, fsize = 0.6, ftype = "i", lwd = 2,
+         ylim = c(-1, Ntip(backbone) + 8))
+add_rug_plots(npm, backbone, palette = "okabe_ito", cell_scale = 0.6,
+         legend = TRUE)
+```
+
+### phytools: a painted clade with plotSimmap()
+
+`paintSubTree()` paints a regime on part of the tree. The painted tree keeps
+the backbone's node numbers, so the rug plots land on the right nodes.
+
+```{r simmap, eval = has_phytools}
+node    <- getMRCA(backbone, c("STL10302Laevis", "STL10298Muell"))
+painted <- paintSubTree(backbone, node = node, state = "B", anc.state = "A")
+
+plotSimmap(painted, colors = c(A = "grey30", B = "darkorange"),
+           fsize = 0.6, ftype = "i", lwd = 3,
+           ylim = c(-1, Ntip(backbone) + 8))
+add_rug_plots(npm, backbone, palette = "classic", cell_scale = 0.6,
+         legend = TRUE)
+```
+
+### phytools: a continuous trait with contMap()
+
+Here the trait values are simulated only to show the plot.
+
+```{r contmap, eval = has_phytools}
+set.seed(1)
+trait <- fastBM(backbone)
+cmap  <- contMap(backbone, trait, plot = FALSE)
+
+plot(cmap, fsize = c(0.6, 0.8), ftype = "i", lwd = 4, legend = 0.02)
+add_rug_plots(npm, backbone, palette = "grey", cell_scale = 0.6)
+```
+
+## Which to use
+
+| You want | Use |
+|---|---|
+| The standard phylorug figure, with legends placed for you | `plot_phylorug()` |
+| Branch colours, widths or line types | `plot_phylorug(..., edge.color = )` |
+| Painted regimes, mapped traits or any phytools plot | the phytools function, then `add_rug_plots()` |
+
+`add_rug_plots()` uses the same colours, tiers and dot rules as
+`plot_phylorug()`. Its legends are optional (`legend = TRUE`); leave room for
+them at the top of the plot, for example with `ylim`.
