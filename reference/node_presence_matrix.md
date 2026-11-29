@@ -54,6 +54,14 @@ node_presence_matrix(
   when `mode = "support"`. If omitted,
   [`plot_phylorug()`](https://mdrifathahamed.github.io/phylorug/reference/plot_phylorug.md)
   will auto-normalize support values and apply universal thresholds.
+  Name the metric of the value that will be plotted: for IQ-TREE labels
+  such as `"98.9/98"` (SH-aLRT/UFBoot2), the first value is SH-aLRT, so
+  use `"sh_alrt"` when plotting `support_idx = 1`.
+
+  If you reroot trees before calling this function, use
+  `ape::root(tree, outgroup, resolve.root = TRUE, edgelabel = TRUE)`.
+  Without `edgelabel = TRUE`, ape moves support values to the wrong
+  nodes.
 
 - pool_threshold:
 
@@ -230,8 +238,8 @@ rugmt$support_2       # second metric (UFBoot2)
 support_type <- c(
   "70p_ASTRAL_partition_entropy" = "lpp",
   "70p_ASTRAL_uce"               = "lpp",
-  "70p_ghost"                    = "ufboot",
-  "70p_partition_entropy"        = "ufboot"
+  "70p_ghost"                    = "sh_alrt",
+  "70p_partition_entropy"        = "sh_alrt"
 )
 npm_typed <- node_presence_matrix(backbone, others,
                                   support_type = support_type)
@@ -239,5 +247,5 @@ attr(npm_typed, "support_type")   # stored as an attribute
 #> 70p_ASTRAL_partition_entropy               70p_ASTRAL_uce 
 #>                        "lpp"                        "lpp" 
 #>                    70p_ghost        70p_partition_entropy 
-#>                     "ufboot"                     "ufboot" 
+#>                    "sh_alrt"                    "sh_alrt" 
 ```

@@ -26,8 +26,9 @@ font scaling automatically."><meta property="og:image" content="https://mdrifath
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/phylorug.html">Get started</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/phylorug-phytools.html">phylorug with ape and phytools</a></li>
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><a class="dropdown-item" href="../articles/phylorug.html">Introduction to phylorug</a></li>
+    <li><a class="dropdown-item" href="../articles/phylorug-phytools.html">phylorug with ape and phytools</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -80,7 +81,7 @@ font scaling automatically.</p>
 <span>  dot_cex <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  support_label_cex <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  support_label_col <span class="op">=</span> <span class="st">"red"</span>,</span>
-<span>  dot_on_very_high <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  dot_on_high <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  hide_unsupported <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  palette <span class="op">=</span> <span class="st">"grey"</span>,</span>
 <span>  legend_cex <span class="op">=</span> <span class="fl">1</span>,</span>
@@ -131,18 +132,18 @@ metric (stored in your list as <code>support_2</code>).</p></dd>
 
 
 <dt id="arg-thresholds">thresholds<a class="anchor" aria-label="anchor" href="#arg-thresholds"></a></dt>
-<dd><p>Optional list overriding the built-in bin thresholds
-used in support mode. Support values are binned into four levels: very
-high, high, moderate, and low. Each entry supplies the lower bounds for
-the top three levels as a named numeric vector with exactly three names:
-<code>very_high</code>, <code>high</code>, and <code>moderate</code>. Any value below <code>moderate</code> is
-automatically binned as low, so no fourth cutpoint is needed. Key each
-entry by metric name when <code>support_type</code> was declared in
-<code><a href="node_presence_matrix.html">node_presence_matrix()</a></code>, or by <code>"universal"</code> when it was not. Examples:
-<code>thresholds = list(ufboot = c(very_high = 97, high = 85, moderate = 50))</code>
-means UFBoot2 values &gt;= 97 are very high, 85–96 are high, 50–84 are
-moderate, and &lt; 50 are low.
-<code>thresholds = list(universal = c(very_high = 0.90, high = 0.70, moderate = 0.50))</code> applies a single scale to all trees. If <code>NULL</code>
+<dd><p>Optional list overriding the built-in support cutoffs
+used in support mode. Each entry is a named numeric vector with two
+cutoffs, <code>high</code> and <code>moderate</code>, giving three tiers: values at or above
+<code>high</code> are <strong>High</strong>, values from <code>moderate</code> up to <code>high</code> are
+<strong>Moderate</strong>, and values below <code>moderate</code> are <strong>Low</strong>. Key each entry
+by metric name when <code>support_type</code> was declared in
+<code><a href="node_presence_matrix.html">node_presence_matrix()</a></code>, or by <code>"universal"</code> when it was not.
+Examples:
+<code>thresholds = list(ufboot = c(high = 97, moderate = 50))</code> means UFBoot2
+values &gt;= 97 are High, 50–96 are Moderate, and &lt; 50 are Low.
+<code>thresholds = list(universal = c(high = 0.90, moderate = 0.50))</code>
+applies a single scale to all trees. If <code>NULL</code>
 (default) and <code>support_type</code> was declared, default thresholds
 for each metric are used. If neither <code>support_type</code> nor <code>thresholds</code> is
 provided, universal thresholds (0.95 / 0.80 / 0.50) are applied.</p></dd>
@@ -231,14 +232,14 @@ grid on the node.</p></dd>
 <dt id="arg-dot-identical">dot_identical<a class="anchor" aria-label="anchor" href="#arg-dot-identical"></a></dt>
 <dd><p>Logical. Default <code>TRUE</code>. <strong>Presence mode only.</strong> draws
 a small dot on backbone nodes where every comparison tree is identical in
-recovering the clade. Has no effect in support mode; see <code>dot_on_very_high</code>
+recovering the clade. Has no effect in support mode; see <code>dot_on_high</code>
 for the support-mode equivalent.</p></dd>
 
 
 <dt id="arg-dot-col-dot-cex">dot_col, dot_cex<a class="anchor" aria-label="anchor" href="#arg-dot-col-dot-cex"></a></dt>
 <dd><p>Colour and size of the identical-clade dot. Defaults
 are <code>"black"</code> and NULL (auto-scales). Shared by both <code>dot_identical</code>
-(presence mode) and <code>dot_on_very_high</code> (support mode).</p></dd>
+(presence mode) and <code>dot_on_high</code> (support mode).</p></dd>
 
 
 <dt id="arg-support-label-cex">support_label_cex<a class="anchor" aria-label="anchor" href="#arg-support-label-cex"></a></dt>
@@ -251,14 +252,15 @@ labels. Default <code>NULL</code> auto-scales with tree size.</p></dd>
 <code>"red"</code>.</p></dd>
 
 
-<dt id="arg-dot-on-very-high">dot_on_very_high<a class="anchor" aria-label="anchor" href="#arg-dot-on-very-high"></a></dt>
+<dt id="arg-dot-on-high">dot_on_high<a class="anchor" aria-label="anchor" href="#arg-dot-on-high"></a></dt>
 <dd><p>Logical. Default <code>TRUE</code>. <strong>Support mode only.</strong>
 Controls what a dot means there. When <code>TRUE</code>, a dot is drawn only where
 a clade is recovered by every comparison analysis AND every one of
-those analyses independently rates it very-high support. Anything less (not
-recovered everywhere, or recovered everywhere but not uniformly
-very-high) is drawn as a rug instead. Set to <code>FALSE</code> to turn off dots
-entirely in support mode: every node is then drawn as a rug, however
+those analyses independently rates it high support (at or above its
+<code>high</code> cutoff). Anything less (not recovered everywhere, or
+recovered everywhere but not uniformly high) is drawn as a rug plot
+instead. Set to <code>FALSE</code> to turn off dots entirely in support mode:
+every node is then drawn as a rug plot, however
 strong or weak its support, the most conservative and transparent
 option. Has no effect in presence mode; see <code>dot_identical</code> for the
 presence-mode equivalent.</p></dd>
@@ -274,22 +276,27 @@ figure editing.</p></dd>
 
 
 <dt id="arg-palette">palette<a class="anchor" aria-label="anchor" href="#arg-palette"></a></dt>
-<dd><p>Colours of the rug cells. phylorug sorts support into four
-bins and every preset shows them as three tiers: <strong>High</strong> (the very-high
-bin: SH-aLRT &gt;= 80, UFBoot2 &gt;= 95, LPP &gt;= 0.95), <strong>Moderate</strong> (the high
-and moderate bins together, e.g. SH-aLRT 50-79) and <strong>Low</strong> (below 50 or
-0.50). Not recovered is always white. Presets (High / Moderate / Low /
+<dd><p>Colours of the rug cells, one per support tier:
+<strong>High</strong> (by default SH-aLRT &gt;= 80, UFBoot2 &gt;= 95, LPP &gt;= 0.95),
+<strong>Moderate</strong> (e.g. SH-aLRT 50-79) and <strong>Low</strong> (below 50 or 0.50). Not
+recovered is always white. Presets (High / Moderate / Low /
 not computed):</p><ul><li><p><code>"grey"</code> (default): black / grey / light grey / red.</p></li>
 <li><p><code>"classic"</code>: green / blue / light grey / yellow.</p></li>
 <li><p><code>"brewer_set1"</code>, <code>"brewer_paired"</code>, <code>"brewer_dark2"</code>: from
-RColorBrewer (Set1, Paired, Dark2).</p></li>
-<li><p><code>"okabe_ito"</code>: the colour-blind-safe Okabe-Ito colours.</p></li>
-<li><p><code>"npg"</code>, <code>"lancet"</code>, <code>"nejm"</code>: journal palettes from the ggsci
-package (Nature Publishing Group, The Lancet, NEJM).</p></li>
+ColorBrewer (Set1, Paired, Dark2; Harrower and Brewer 2003), as in
+the RColorBrewer package. This product includes color
+specifications and designs developed by Cynthia Brewer
+(<a href="https://colorbrewer2.org/" class="external-link">https://colorbrewer2.org/</a>).</p></li>
+<li><p><code>"okabe_ito"</code>: the colour-blind-safe Okabe-Ito colours
+(Okabe and Ito 2008).</p></li>
+<li><p><code>"npg"</code>, <code>"lancet"</code>, <code>"nejm"</code>: journal-inspired palettes from
+the ggsci package (Xiao), named after Nature Publishing Group, The
+Lancet and NEJM.</p></li>
 <li><p><code>"ggplot2_hue"</code>: the ggplot2 default colours.</p></li>
-</ul><p>A named character vector with all of <code>very_high</code>, <code>high</code>, <code>moderate</code>,
-<code>low</code>, <code>absent</code> and <code>not_computed</code> gives custom colours. Give <code>high</code> and
-<code>moderate</code> different colours to show all four bins.</p></dd>
+</ul><p>Only the colour values are used; none of these packages is needed to
+run phylorug.
+For custom colours, give a named character vector with all of <code>high</code>,
+<code>moderate</code>, <code>low</code>, <code>absent</code> (not recovered) and <code>not_computed</code>.</p></dd>
 
 
 <dt id="arg-legend-cex">legend_cex<a class="anchor" aria-label="anchor" href="#arg-legend-cex"></a></dt>
@@ -322,9 +329,20 @@ presence mode, a dot means every comparison analysis recovered the clade;
 control this with <code>dot_identical</code>, setting it to <code>FALSE</code> to show rug
 plots on every node, even unanimous ones. In support mode, a dot means
 every comparison analysis recovered the clade and every one independently
-rates it very-high support, control this with <code>dot_on_very_high</code>, setting it
+rates it high support, control this with <code>dot_on_high</code>, setting it
 to <code>FALSE</code> to show rug plots on every node regardless of support level. Dot
 appearance (<code>dot_col</code>, <code>dot_cex</code>) is shared across both modes.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Harrower, M. and Brewer, C. A. (2003). ColorBrewer.org: an online tool
+for selecting colour schemes for maps. <em>The Cartographic Journal</em>,
+40(1), 27-37.</p>
+<p>Okabe, M. and Ito, K. (2008). Color Universal Design (CUD): how to make
+figures and presentations that are friendly to colorblind people.
+<a href="https://jfly.uni-koeln.de/color/" class="external-link">https://jfly.uni-koeln.de/color/</a></p>
+<p>Xiao, N. ggsci: Scientific Journal and Sci-Fi Themed Color Palettes for
+'ggplot2'. R package. <a href="https://CRAN.R-project.org/package=ggsci" class="external-link">https://CRAN.R-project.org/package=ggsci</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -341,8 +359,8 @@ appearance (<code>dot_col</code>, <code>dot_cex</code>) is shared across both mo
 <span class="r-in"><span><span class="va">support_type</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="st">"70p_ASTRAL_partition_entropy"</span> <span class="op">=</span> <span class="st">"lpp"</span>,</span></span>
 <span class="r-in"><span>  <span class="st">"70p_ASTRAL_uce"</span>               <span class="op">=</span> <span class="st">"lpp"</span>,</span></span>
-<span class="r-in"><span>  <span class="st">"70p_ghost"</span>                    <span class="op">=</span> <span class="st">"ufboot"</span>,</span></span>
-<span class="r-in"><span>  <span class="st">"70p_partition_entropy"</span>        <span class="op">=</span> <span class="st">"ufboot"</span></span></span>
+<span class="r-in"><span>  <span class="st">"70p_ghost"</span>                    <span class="op">=</span> <span class="st">"sh_alrt"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"70p_partition_entropy"</span>        <span class="op">=</span> <span class="st">"sh_alrt"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">npm_st</span> <span class="op">&lt;-</span> <span class="fu"><a href="node_presence_matrix.html">node_presence_matrix</a></span><span class="op">(</span><span class="va">backbone</span>, <span class="va">others</span>,</span></span>
 <span class="r-in"><span>                               support_col <span class="op">=</span> <span class="fl">1</span>,</span></span>

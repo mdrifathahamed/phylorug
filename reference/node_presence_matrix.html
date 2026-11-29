@@ -24,8 +24,9 @@ or its support value."><meta property="og:image" content="https://mdrifathahamed
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/phylorug.html">Get started</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/phylorug-phytools.html">phylorug with ape and phytools</a></li>
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><a class="dropdown-item" href="../articles/phylorug.html">Introduction to phylorug</a></li>
+    <li><a class="dropdown-item" href="../articles/phylorug-phytools.html">phylorug with ape and phytools</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -94,7 +95,12 @@ to their support metrics (e.g. <code>"ufboot"</code>, <code>"sh_alrt"</code>, <c
 <code>"jackknife"</code>). Stored as an attribute of the returned list and used
 automatically by <code><a href="plot_phylorug.html">plot_phylorug()</a></code> when <code>mode = "support"</code>. If omitted,
 <code><a href="plot_phylorug.html">plot_phylorug()</a></code> will auto-normalize support values and apply universal
-thresholds.</p></dd>
+thresholds. Name the metric of the value that will be plotted: for
+IQ-TREE labels such as <code>"98.9/98"</code> (SH-aLRT/UFBoot2), the first value is
+SH-aLRT, so use <code>"sh_alrt"</code> when plotting <code>support_idx = 1</code>.</p>
+<p>If you reroot trees before calling this function, use
+<code>ape::root(tree, outgroup, resolve.root = TRUE, edgelabel = TRUE)</code>.
+Without <code>edgelabel = TRUE</code>, ape moves support values to the wrong nodes.</p></dd>
 
 
 <dt id="arg-pool-threshold">pool_threshold<a class="anchor" aria-label="anchor" href="#arg-pool-threshold"></a></dt>
@@ -263,8 +269,8 @@ matrix without recomputing it from scratch.</p></div>
 <span class="r-in"><span><span class="va">support_type</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="st">"70p_ASTRAL_partition_entropy"</span> <span class="op">=</span> <span class="st">"lpp"</span>,</span></span>
 <span class="r-in"><span>  <span class="st">"70p_ASTRAL_uce"</span>               <span class="op">=</span> <span class="st">"lpp"</span>,</span></span>
-<span class="r-in"><span>  <span class="st">"70p_ghost"</span>                    <span class="op">=</span> <span class="st">"ufboot"</span>,</span></span>
-<span class="r-in"><span>  <span class="st">"70p_partition_entropy"</span>        <span class="op">=</span> <span class="st">"ufboot"</span></span></span>
+<span class="r-in"><span>  <span class="st">"70p_ghost"</span>                    <span class="op">=</span> <span class="st">"sh_alrt"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"70p_partition_entropy"</span>        <span class="op">=</span> <span class="st">"sh_alrt"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">npm_typed</span> <span class="op">&lt;-</span> <span class="fu">node_presence_matrix</span><span class="op">(</span><span class="va">backbone</span>, <span class="va">others</span>,</span></span>
 <span class="r-in"><span>                                  support_type <span class="op">=</span> <span class="va">support_type</span><span class="op">)</span></span></span>
@@ -272,7 +278,7 @@ matrix without recomputing it from scratch.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 70p_ASTRAL_partition_entropy               70p_ASTRAL_uce </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                        "lpp"                        "lpp" </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                    70p_ghost        70p_partition_entropy </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                     "ufboot"                     "ufboot" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                    "sh_alrt"                    "sh_alrt" </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

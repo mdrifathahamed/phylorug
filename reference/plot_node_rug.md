@@ -16,11 +16,11 @@ selects the tier for the user through its `mode` argument.)
   [`node_presence_matrix()`](https://mdrifathahamed.github.io/phylorug/reference/node_presence_matrix.md),
   indicating partial recovery across a pool of equally optimal trees.
 
-- Tier 2, support: `support` is non-NULL. Recovered cells are shaded by
-  binned support strength, black (very high) through three progressively
-  lighter greys down to low. A cell is white when the tree does not
-  recover the clade at all, and red when the tree recovers the clade but
-  carries no support value for it.
+- Tier 2, support: `support` is non-NULL. Recovered cells are coloured
+  by support in three tiers (High, Moderate, Low), using the chosen
+  `palette`. A cell is white when the tree does not recover the clade at
+  all, and gets the not-computed colour (red in the default palette)
+  when the tree recovers the clade but carries no support value for it.
 
 Users do not call this directly;
 [`plot_phylorug()`](https://mdrifathahamed.github.io/phylorug/reference/plot_phylorug.md)

@@ -8,8 +8,8 @@ compact coloured grid, a **rug plot**, at each internal node of a
 reference tree, showing which clades are stable across trees and which
 are not. In presence mode, nodes recovered by all comparison trees
 appear as solid dots; in support mode, a dot means every comparison tree
-also rates the clade as very-high support. Contested or mixed-support
-nodes get a full **rug plot** showing each analysis individually.
+also rates the clade as high support. Contested or mixed-support nodes
+get a full **rug plot** showing each analysis individually.
 
 ## Overview
 
@@ -47,20 +47,32 @@ plot**.
 ## Support mode
 
 ![Support mode rug plot on a 9-taxon beetle
-subset](reference/figures/README-support.png) Cells are shaded in
-greyscale by how strongly each analysis supports a given clade, from
-black (very high) through progressively lighter greys to the lightest
-(low). White means the clade was not recovered; red means it was
-recovered but carries no support value. Each support value is binned
-against its own metric’s thresholds: UFBoot2 95 and LPP 0.95 are never
-treated as equivalent. Default thresholds are provided, but users are
-encouraged to set their own.
+subset](reference/figures/README-support.png)
+
+Support mode rug plot on a 9-taxon beetle subset
+
+Each cell is coloured by how strongly that analysis supports the clade,
+in three tiers: **high**, **moderate** and **low**. White means the
+clade was not recovered; a fourth colour means it was recovered but has
+no support value (“not computed”). The figure above uses
+`palette = "classic"`: green, blue and light grey, with yellow for not
+computed. The default, `palette = "grey"`, uses black, grey and pale
+grey and prints well in black and white.
+
+Ten palettes are available, including colour-blind-safe Okabe-Ito and
+palettes from RColorBrewer and ggsci; see
+[`?plot_phylorug`](https://mdrifathahamed.github.io/phylorug/reference/plot_phylorug.md)
+for the list.
+
+Each support value is binned against its own metric’s thresholds:
+UFBoot2 95 and LPP 0.95 are never treated as equivalent. Default
+thresholds are provided, but users are encouraged to set their own.
 
 In support mode a dot is stricter than in presence mode: it appears only
-where every comparison analysis recovers the clade *and* rates it
-very-high support. A clade recovered everywhere but with weaker or
-missing support in even one analysis is drawn as a full **rug plot**
-instead. Set `dot_on_very_high = FALSE` to draw a grid at every node.
+where every comparison analysis recovers the clade *and* rates it high
+support. A clade recovered everywhere but with weaker or missing support
+in even one analysis is drawn as a full **rug plot** instead. Set
+`dot_on_high = FALSE` to draw a grid at every node.
 
 The entire workflow runs in R, from reading raw tree files to
 publication-ready figures. The package was developed around a dung
@@ -69,7 +81,20 @@ three bundled datasets so users can try the pipeline on real data before
 applying it to their own.
 
 **Figures show a 9-taxon subset of `sample_trees` (tip labels cleaned)
-for readability.**
+for readability. One very long branch is shortened for display.**
+
+## A real example: 43 dung beetle taxa
+
+![Support mode on 43 Onthophagina taxa from the bundled beetles_70p
+data](reference/figures/README-beetles.png)
+
+Support mode on 43 Onthophagina taxa from the bundled beetles_70p data
+
+The bundled `beetles_70p` data (Montanaro, Lopes et al. 2026): an
+IQ-TREE backbone compared with a partitioned IQ-TREE, a GHOST and two
+ASTRAL analyses, in support mode with the `"classic"` palette and rug
+plots centred on the nodes. One very long branch is shortened for
+display.
 
 ### Installation
 
@@ -124,7 +149,7 @@ plot_phylorug(backbone,
 
 ### Core functions
 
-**phylorug** provides seven functions that cover the full workflow from
+**phylorug** provides eight functions that cover the full workflow from
 raw tree files to publication-ready figures:
 
 - [`read_trees()`](https://mdrifathahamed.github.io/phylorug/reference/read_trees.md)
@@ -136,7 +161,7 @@ raw tree files to publication-ready figures:
 - [`plot_phylorug()`](https://mdrifathahamed.github.io/phylorug/reference/plot_phylorug.md)
   draws the rug plot on a reference tree.
 
-That is the basic pipeline: read -\> matrix -\> plot. Four additional
+That is the basic pipeline: read -\> matrix -\> plot. Five additional
 helpers are available when your data needs them:
 
 - [`check_taxa()`](https://mdrifathahamed.github.io/phylorug/reference/check_taxa.md)
@@ -163,8 +188,26 @@ helpers are available when your data needs them:
   [`node_presence_matrix()`](https://mdrifathahamed.github.io/phylorug/reference/node_presence_matrix.md))
   without requiring a complete recalculation of the pipeline.
 
-You can learn more about each step in
-[`vignette("phylorug")`](https://mdrifathahamed.github.io/phylorug/articles/phylorug.md).
+- [`add_rug_plots()`](https://mdrifathahamed.github.io/phylorug/reference/add_rug_plots.md)
+  adds rug plots to a tree you have already drawn with
+  [`ape::plot.phylo()`](https://rdrr.io/pkg/ape/man/plot.phylo.html) or
+  phytools (`plotTree()`, `plotSimmap()`, `contMap()`). Use it when you
+  want coloured branches, mapped characters or other phytools features
+  under the rug plots.
+
+### Tutorials
+
+- [Introduction to
+  phylorug](https://mdrifathahamed.github.io/phylorug/articles/phylorug.html),
+  or
+  [`vignette("phylorug")`](https://mdrifathahamed.github.io/phylorug/articles/phylorug.md):
+  the full workflow, from reading tree files to a finished figure.
+- [phylorug with ape and
+  phytools](https://mdrifathahamed.github.io/phylorug/articles/phylorug-phytools.html),
+  or
+  [`vignette("phylorug-phytools")`](https://mdrifathahamed.github.io/phylorug/articles/phylorug-phytools.md):
+  coloured branches, painted clades, stochastic maps and `contMap()`
+  with rug plots on top.
 
 ### Dependencies
 
@@ -183,14 +226,17 @@ external dependencies are required.
   trees). Whether a clade counts as present depends on `pool_threshold`:
   `1.0` (default) requires all pool trees to recover it (strict
   consensus), `0.5` requires a majority.
-- Supports both `"inside"` and `"outside"` rug positioning relative to
-  the tree
+- Rug plots can sit `"inside"` or `"outside"` the node, or be
+  `"centre"`d on it. With `"centre"`, backbone support labels are placed
+  beside the rug plot instead of on top of it
+- `legend_cex` enlarges or shrinks the legends; `scale_bar` adds a
+  branch-length scale bar (e.g. `scale_bar = 0.02`)
 - Backbone support values can be displayed alongside rug cells via
   `show_support`
 - Unanimous nodes are collapsed to dots by default. In presence mode,
   `dot_identical = FALSE` shows rug plots on every node. In support
-  mode, `dot_on_very_high = FALSE` does the same, revealing support
-  variation even at unanimous nodes
+  mode, `dot_on_high = FALSE` does the same, revealing support variation
+  even at unanimous nodes.
 - *phylorug* draws rug plot visualizations directly on the nodes of a
   reference phylogenetic tree, and lets users choose which nodes to
   visualize.
@@ -210,7 +256,7 @@ If you use **phylorug** in a publication, please cite:
 
 > Ahamed, M.R., Arias, J.S., and Tarasov, S. (2026). phylorug: Visualize
 > Clade Recovery and Support Across Phylogenetic Trees. R package
-> version 0.1.0. <https://github.com/mdrifathahamed/phylorug>
+> version 0.1.1. <https://doi.org/10.32614/CRAN.package.phylorug>
 
 ### Acknowledgements
 

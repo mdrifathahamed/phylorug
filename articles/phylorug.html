@@ -36,9 +36,10 @@
 <li class="active nav-item"><a class="nav-link" href="../articles/phylorug.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/phylorug-phytools.html">phylorug with ape and phytools</a></li>
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
+<li><a class="dropdown-item" href="../articles/phylorug.html">Introduction to phylorug</a></li>
+    <li><a class="dropdown-item" href="../articles/phylorug-phytools.html">phylorug with ape and phytools</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -135,9 +136,15 @@ stability. In <code>support</code> mode, the same rug plot shades each
 cell by how strongly that analysis supports the clade, which is nodal
 support layered on top of stability. A dot in <code>support</code> mode
 is stricter: it marks a clade that every analysis recovers and rates as
-very-high support. A clade recovered everywhere but not uniformly
-very-high is drawn as a full rug plot instead, so support and stability
-stay visible as separate facts.</p>
+high support. A clade recovered everywhere but not uniformly high is
+drawn as a full rug plot instead, so support and stability stay visible
+as separate facts.</p>
+<p>This tutorial covers the full workflow with
+<code><a href="../reference/plot_phylorug.html">plot_phylorug()</a></code>. If you want to draw the tree yourself with
+ape or phytools (coloured branches, painted clades, stochastic maps),
+see the second tutorial, <a href="https://mdrifathahamed.github.io/phylorug/articles/phylorug-phytools.html">phylorug
+with ape and phytools</a>
+(<code><a href="../articles/phylorug-phytools.html">vignette("phylorug-phytools")</a></code>).</p>
 </div>
 </div>
 </div>
@@ -226,13 +233,17 @@ all single <code>phylo</code> objects, no pools, so
 <code>pool_threshold</code> doesn’t come into play here.</p>
 <p>We declare <code>support_type</code> now so
 <code><a href="../reference/plot_phylorug.html">plot_phylorug()</a></code> can bin each tree’s support values against
-the right thresholds for its own metric:</p>
+the right thresholds for its own metric. The IQ-TREE trees carry labels
+like <code>98.9/98</code> (SH-aLRT/UFBoot2). The figure uses the first
+value (<code>support_idx = 1</code>, the default), which is SH-aLRT, so
+the IQ-TREE trees are declared <code>"sh_alrt"</code>. The ASTRAL trees
+carry local posterior probabilities (<code>"lpp"</code>):</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">support_type</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"70p_ASTRAL_partition_entropy"</span> <span class="op">=</span> <span class="st">"lpp"</span>,</span>
 <span>  <span class="st">"70p_ASTRAL_uce"</span>               <span class="op">=</span> <span class="st">"lpp"</span>,</span>
-<span>  <span class="st">"70p_ghost"</span>                    <span class="op">=</span> <span class="st">"ufboot"</span>,</span>
-<span>  <span class="st">"70p_partition_entropy"</span>        <span class="op">=</span> <span class="st">"ufboot"</span></span>
+<span>  <span class="st">"70p_ghost"</span>                    <span class="op">=</span> <span class="st">"sh_alrt"</span>,</span>
+<span>  <span class="st">"70p_partition_entropy"</span>        <span class="op">=</span> <span class="st">"sh_alrt"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">npm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/node_presence_matrix.html">node_presence_matrix</a></span><span class="op">(</span><span class="va">backbone</span>, <span class="va">others</span>, support_col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, support_type <span class="op">=</span> <span class="va">support_type</span><span class="op">)</span></span></code></pre></div>
@@ -240,18 +251,19 @@ the right thresholds for its own metric:</p>
 1s and 0s. <code>npm$support_1</code> and <code>npm$support_2</code>
 hold the raw support values. The list also carries
 <code>support_type</code> as an attribute, and all of these are what
-<code><a href="../reference/plot_phylorug.html">plot_phylorug()</a></code> uses to draw the rug: presence determines
-whether a cell is filled or empty; support determines its shade.</p>
+<code><a href="../reference/plot_phylorug.html">plot_phylorug()</a></code> uses to draw the rug plots: presence
+determines whether a cell is filled or empty; support determines its
+colour.</p>
 </div>
 <div class="section level3">
-<h3 id="plot-the-rug">Plot the rug<a class="anchor" aria-label="anchor" href="#plot-the-rug"></a>
+<h3 id="plot-the-rug-plots">Plot the rug plots<a class="anchor" aria-label="anchor" href="#plot-the-rug-plots"></a>
 </h3>
 <p>With the node presence matrix ready, <code><a href="../reference/plot_phylorug.html">plot_phylorug()</a></code>
-draws the rug on the backbone. In its simplest form, all arguments are
-defaults: <code>mode = "presence"</code>,
+draws the rug plots on the backbone. In its simplest form, all arguments
+are defaults: <code>mode = "presence"</code>,
 <code>dot_identical = TRUE</code> (unanimous nodes get a black dot),
 <code>legend = TRUE</code>, <code>show_support = TRUE</code> (the
-backbone’s own support values are shown alongside the rug), and
+backbone’s own support values are shown alongside the rug plots), and
 <code>rug_position = "inside"</code>. The internal scaling engine sizes
 the canvas, fonts, and cell dimensions automatically based on tree size.
 Here <code>show_support = FALSE</code> keeps this first figure to
@@ -297,7 +309,7 @@ own method.</p>
 <p><img src="phylorug_files/figure-html/support-default-1.png" class="r-plt" alt="" width="1950"></p>
 <p>In support mode a dot carries more information than in presence mode.
 It marks a clade that every comparison analysis recovers <em>and</em>
-rates very-high support against its own metric’s thresholds. A clade
+rates high support against its own metric’s thresholds. A clade
 recovered by every analysis but weaker in even one, or with no usable
 support value, is drawn as a rug plot instead, so a dot never hides
 uneven support. Because the rule uses the same thresholds that shade the
@@ -319,75 +331,72 @@ what each shade means.</p>
 <strong>Black dot</strong>: in presence mode, all analyses recover
 this clade unanimously (<code>dot_identical = TRUE</code>, the default).
 In support mode a dot is stricter: all analyses recover the clade and
-every one rates it <em>very-high</em> support
-(<code>dot_on_very_high = TRUE</code>, the default). No rug is drawn at
+every one rates it <em>high</em> support
+(<code>dot_on_high = TRUE</code>, the default). No rug plot is drawn at
 a dot, to reduce clutter.</li>
 <li>
 <strong>Rug plot with no white cells</strong> (support mode only):
 every analysis recovers the clade, but at least one does not rate it
-very-high, or reports no usable support value.</li>
+high, or reports no usable support value.</li>
 <li>
 <strong>Mixed grid</strong>: some cells filled with solid black,
 some white. These are the interesting nodes, the position legend tells
 you which analysis agrees and which disagrees.</li>
 <li>
-<strong>Bare node</strong> (no dot, no rug): no comparison tree
+<strong>Bare node</strong> (no dot, no rug plot): no comparison tree
 recovers this backbone clade, it exists only in the backbone topology.
 This is the default behaviour (<code>hide_unsupported = TRUE</code>).
 Set <code>hide_unsupported = FALSE</code> to draw all-white rug plots at
 these nodes instead.</li>
 </ul>
-<p>In support mode, filled cells are shaded by how strongly each
-analysis supports the clade. The colour scheme is a four-step greyscale
-from black (very high) through dark grey (high) and light grey
-(moderate) to pale grey (low), so a lighter cell always means weaker
+<p>In support mode, filled cells are coloured by how strongly each
+analysis supports the clade, in three tiers. With the default
+<code>palette = "grey"</code> these are black (high), mid grey
+(moderate) and pale grey (low), so a lighter cell always means weaker
 support. White means the clade was not recovered, and red means it was
-recovered but no support value could be parsed. The thresholds shown
-below are the package defaults. Different fields and journals apply
-different cutoffs, so we recommend defining your own via the
-<code>thresholds</code> argument (see the Customisation section
+recovered but no support value could be parsed. Other palettes change
+the colours but not the tiers (see <em>Colour palettes</em> below). The
+thresholds shown below are the package defaults. Different fields and
+journals apply different cutoffs, so we recommend defining your own via
+the <code>thresholds</code> argument (see the Customisation section
 below):</p>
 <ul>
 <li>
-<strong>Black</strong>: very high support (UFBoot2 &gt;= 95, SH-aLRT
-&gt;= 80, LPP &gt;=0.95).</li>
+<strong>High</strong> (black): UFBoot2 &gt;= 95, SH-aLRT &gt;= 80,
+LPP &gt;= 0.95.</li>
 <li>
-<strong>Dark grey</strong>: high support (UFBoot2 80-94, SH-aLRT
-70-79, LPP 0.90-0.94).</li>
+<strong>Moderate</strong> (mid grey): UFBoot2 50-94, SH-aLRT 50-79,
+LPP 0.50-0.94.</li>
 <li>
-<strong>Light grey</strong>: moderate support (UFBoot2 50-79,
-SH-aLRT 50-69, LPP 0.50-0.89).</li>
-<li>
-<strong>Pale grey</strong>: low support (below 50 for
-UFBoot2/SH-aLRT, below 0.50 for LPP). Present but weakly endorsed. It is
-lighter than the light grey of the moderate bin but still visibly darker
-than white.</li>
+<strong>Low</strong> (pale grey): below 50 for UFBoot2/SH-aLRT,
+below 0.50 for LPP. Present but weakly endorsed.</li>
 <li>
 <strong>White</strong>: clade not recovered by that analysis.</li>
 <li>
-<strong>Red</strong>: clade recovered but no support value could be
-parsed from the node label. This can happen when the tree file carries
-no node labels, the label is not numeric, or the original analysis did
-not report support at that node.</li>
+<strong>Not computed</strong> (red): clade recovered but no support
+value could be parsed from the node label. This can happen when the tree
+file carries no node labels, the label is not numeric, or the original
+analysis did not report support at that node.</li>
 </ul>
 </div>
 <div class="section level2">
 <h2 id="fine-tuning-the-figure">Fine-tuning the figure<a class="anchor" aria-label="anchor" href="#fine-tuning-the-figure"></a>
 </h2>
-<p>Dots in support mode follow the very-high rule described above
-(<code>dot_on_very_high</code>; see Customisation to turn them off).
-<code>hide_unsupported = FALSE</code> would draw all-white rugs at nodes
-unique to the backbone; the default (<code>TRUE</code>) leaves them
-bare. <code>cell_scale</code> adjusts the size of each rug cell,
-<code>rug_position</code> controls whether rugs sit toward the root
-(<code>"inside"</code>) or toward the tips (<code>"outside"</code>).
-<code>dot_cex</code> scales the dot, and
-<code>show_support = TRUE</code> with <code>support_label_cex</code> and
-<code>support_label_col</code> overlays the backbone’s own support
-labels on the tree. <code>cex</code> and <code>font</code> are passed
-directly to the tree plotter. For publication output, add
-<code>file = "output.pdf"</code> along with <code>width</code> and
-<code>height</code> to produce a properly scaled figure.</p>
+<p>Dots in support mode follow the high-support rule described above
+(<code>dot_on_high</code>; see Customisation to turn them off).
+<code>hide_unsupported = FALSE</code> would draw all-white rug plots at
+nodes unique to the backbone; the default (<code>TRUE</code>) leaves
+them bare. <code>cell_scale</code> adjusts the size of each rug cell,
+<code>rug_position</code> controls whether rug plots sit toward the root
+(<code>"inside"</code>), toward the tips (<code>"outside"</code>), or on
+the node itself (<code>"centre"</code>). <code>dot_cex</code> scales the
+dot, and <code>show_support = TRUE</code> with
+<code>support_label_cex</code> and <code>support_label_col</code>
+overlays the backbone’s own support labels on the tree. <code>cex</code>
+and <code>font</code> are passed directly to the tree plotter. For
+publication output, add <code>file = "output.pdf"</code> along with
+<code>width</code> and <code>height</code> to produce a properly scaled
+figure.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># For publication output, add:</span></span>
 <span><span class="co"># file = "my_support_plot.pdf"</span></span>
@@ -437,13 +446,18 @@ outside the infraorder: <em>Phlebotomus chinensis</em> and <em>Clogmia
 albipunctata (Psychodidae)</em> and <em>Coboldia fuscipes
 (Scatopsidae)</em>. Root on all three, then drop them. The order
 matters, you must root while the outgroup tips are still present,
-because <code><a href="https://rdrr.io/pkg/ape/man/root.html" class="external-link">ape::root()</a></code> needs to find them in the tree:</p>
+because <code><a href="https://rdrr.io/pkg/ape/man/root.html" class="external-link">ape::root()</a></code> needs to find them in the tree. Always
+add <code>edgelabel = TRUE</code>: it tells ape that the node labels are
+support values for branches, so they move with their branches when the
+tree is rerooted. Without it, support values end up on the wrong nodes,
+and the node that used to be the root gets an empty label (drawn as
+<em>not computed</em>):</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">trees</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">trees</span>, <span class="kw">function</span><span class="op">(</span><span class="va">tr</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/root.html" class="external-link">root</a></span><span class="op">(</span><span class="va">tr</span>, outgroup <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Coboldia_fuscipes"</span>,</span>
 <span>                                   <span class="st">"Phlebotomus_chinensis"</span>,</span>
 <span>                                   <span class="st">"Clogmia_albipunctata"</span><span class="op">)</span>,</span>
-<span>                  resolve.root <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>                  resolve.root <span class="op">=</span> <span class="cn">TRUE</span>, edgelabel <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span>  <span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/drop.tip.html" class="external-link">drop.tip</a></span><span class="op">(</span><span class="va">tr</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Coboldia_fuscipes"</span>,</span>
 <span>                      <span class="st">"Phlebotomus_chinensis"</span>,</span>
 <span>                      <span class="st">"Clogmia_albipunctata"</span><span class="op">)</span><span class="op">)</span></span>
@@ -516,8 +530,8 @@ backbone’s own node labels in red for cross-referencing, with
 <code>show_support_idx = 1</code> to display only the first support
 metric instead of the full compound label (e.g. showing <code>100</code>
 rather than <code>100/100</code>). <code>cell_scale = 0.3</code> shrinks
-the rug cells slightly for a denser tree. All-white rugs are hidden by
-default, so only contested and stable nodes remain visible.</p>
+the rug cells slightly for a denser tree. All-white rug plots are hidden
+by default, so only contested and stable nodes remain visible.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_phylorug.html">plot_phylorug</a></span><span class="op">(</span><span class="va">backbone</span>, <span class="va">npm</span>,</span>
 <span>              mode               <span class="op">=</span> <span class="st">"support"</span>,</span>
@@ -531,11 +545,11 @@ default, so only contested and stable nodes remain visible.</p>
 <p><img src="phylorug_files/figure-html/plot-culico-support-1.png" class="r-plt" alt="" width="2400"></p>
 </div>
 <div class="section level3">
-<h3 id="what-the-rug-reveals">What the rug reveals<a class="anchor" aria-label="anchor" href="#what-the-rug-reveals"></a>
+<h3 id="what-the-rug-plots-reveal">What the rug plots reveal<a class="anchor" aria-label="anchor" href="#what-the-rug-plots-reveal"></a>
 </h3>
-<p>The rug immediately separates stable from contested regions of the
-<em>Culicomorpha</em> tree. Most nodes carry black dots, meaning every
-comparison analysis recovered the clade and rated it very-high support.
+<p>The rug plots immediately separate stable from contested regions of
+the <em>Culicomorpha</em> tree. Most nodes carry black dots, meaning
+every comparison analysis recovered the clade and rated it high support.
 All family-level groupings such as <em>Culicidae</em>,
 <em>Chironomidae</em>, <em>Ceratopogonidae</em>, and the
 <em>Simuliidae</em> + <em>Thaumaleidae</em> clade, show complete
@@ -548,7 +562,7 @@ site-homogeneous partitioned analysis of the kpi-trimmed matrix
 (Matrix1-kpi_partitioning) fails to recover it entirely. This is
 consistent with the finding of Fu et al. (2025) that site-homogeneous
 models are more prone to missing this relationship, and the pattern is
-immediately visible in the rug without consulting multiple tree
+immediately visible in the rug plot without consulting multiple tree
 files.</p>
 <p>Two additional areas show disagreement. Near the base of
 <em>Chironomidae</em>, the rug plots at the node uniting
@@ -607,11 +621,11 @@ labels using a lookup table before building the rug plots.</p>
 <p>The beetle trees include two outgroup taxa, <em>NicorbUCE</em> and
 <em>NicvesUCE</em>. We will root on them first, then drop them. As
 before, rooting must happen while the outgroup tips are still in the
-tree.</p>
+tree, with <code>edgelabel = TRUE</code>.</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">trees</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">trees</span>, <span class="kw">function</span><span class="op">(</span><span class="va">tr</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/root.html" class="external-link">root</a></span><span class="op">(</span><span class="va">tr</span>, outgroup <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NicorbUCE"</span>, <span class="st">"NicvesUCE"</span><span class="op">)</span>,</span>
-<span>                  resolve.root <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>                  resolve.root <span class="op">=</span> <span class="cn">TRUE</span>, edgelabel <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span>  <span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/drop.tip.html" class="external-link">drop.tip</a></span><span class="op">(</span><span class="va">tr</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NicorbUCE"</span>, <span class="st">"NicvesUCE"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -669,11 +683,12 @@ after translation.</p>
 </h3>
 <p>The beetle trees carry compound node labels
 (<code>SH-aLRT/UFBoot2</code> for <code>IQ-TREE trees</code>). Extract
-both support values with <code>support_col = c(1, 2)</code>:</p>
+both support values with <code>support_col = c(1, 2)</code>. As before,
+the rug plots use the first value, SH-aLRT:</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">support_type</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"70p_partition_entropy"</span>        <span class="op">=</span> <span class="st">"ufboot"</span>,</span>
-<span>  <span class="st">"70p_ghost"</span>                    <span class="op">=</span> <span class="st">"ufboot"</span>,</span>
+<span>  <span class="st">"70p_partition_entropy"</span>        <span class="op">=</span> <span class="st">"sh_alrt"</span>,</span>
+<span>  <span class="st">"70p_ghost"</span>                    <span class="op">=</span> <span class="st">"sh_alrt"</span>,</span>
 <span>  <span class="st">"70p_ASTRAL_uce"</span>               <span class="op">=</span> <span class="st">"lpp"</span>,</span>
 <span>  <span class="st">"70p_ASTRAL_partition_entropy"</span> <span class="op">=</span> <span class="st">"lpp"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -684,13 +699,13 @@ both support values with <code>support_col = c(1, 2)</code>:</p>
 <div class="section level3">
 <h3 id="presence-mode-1">Presence mode<a class="anchor" aria-label="anchor" href="#presence-mode-1"></a>
 </h3>
-<p>At 43 taxa the tree is comfortably readable. All-white rugs are
+<p>At 43 taxa the tree is comfortably readable. All-white rug plots are
 hidden by default, and writing to a file with explicit width and height
 is strongly recommended to avoid the distortion that GUI windows
 introduce.</p>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_phylorug.html">plot_phylorug</a></span><span class="op">(</span><span class="va">backbone</span>, <span class="va">npm</span><span class="op">)</span></span></code></pre></div>
-<p><img src="phylorug_files/figure-html/plot%20phylorug%20-1.png" class="r-plt" alt="" width="768"></p>
+<p><img src="phylorug_files/figure-html/plot-presence-beetles-70p-1.png" class="r-plt" alt="" width="768"></p>
 </div>
 <div class="section level3">
 <h3 id="support-mode-2">Support mode<a class="anchor" aria-label="anchor" href="#support-mode-2"></a>
@@ -703,7 +718,10 @@ controls which part of that label appears on the tree:
 <code>show_support_idx = 2</code> shows only UFBoot2, and a named vector
 like <code>c("1" = "sh_alrt", "2" = "ufboot")</code> shows both and
 names them in the legend. Here we use the named form so the legend
-identifies each metric:</p>
+identifies each metric. We also use the colour palette
+<code>"classic"</code> and centre the rug plots on the nodes; the
+support labels are then moved beside each rug plot so they never cover a
+cell:</p>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># For publication output, add:</span></span>
 <span><span class="co"># file = "beetles_support.pdf"</span></span>
@@ -715,16 +733,17 @@ identifies each metric:</p>
 <span>  mode               <span class="op">=</span> <span class="st">"support"</span>,</span>
 <span>  show_support       <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  show_support_idx   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1"</span> <span class="op">=</span> <span class="st">"sh_alrt"</span>, <span class="st">"2"</span> <span class="op">=</span> <span class="st">"ufboot"</span><span class="op">)</span>,</span>
-<span>  support_label_col  <span class="op">=</span> <span class="st">"red"</span>,</span>
 <span>  support_label_cex  <span class="op">=</span> <span class="fl">0.38</span>,</span>
 <span>  cell_scale         <span class="op">=</span> <span class="fl">0.35</span>,</span>
-<span>  cex                <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span>  cex                <span class="op">=</span> <span class="fl">0.7</span>,</span>
+<span>  palette            <span class="op">=</span> <span class="st">"classic"</span>,</span>
+<span>  rug_position       <span class="op">=</span> <span class="st">"centre"</span>,</span>
 <span>  align.tip.label    <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="phylorug_files/figure-html/plot-support-beetles-70p-1.png" class="r-plt" alt="" width="3000"></p>
 </div>
 <div class="section level3">
-<h3 id="what-the-rug-reveals-1">What the rug reveals<a class="anchor" aria-label="anchor" href="#what-the-rug-reveals-1"></a>
+<h3 id="what-the-rug-plots-reveal-1">What the rug plots reveal<a class="anchor" aria-label="anchor" href="#what-the-rug-plots-reveal-1"></a>
 </h3>
 <p>The 43-taxon subset corresponds exactly to the subtribe Onthophagina
 <em>sensu lato</em> as defined by Montanaro, Lopes et al. (2026, Fig.
@@ -733,21 +752,21 @@ dataset. Presence mode shows which analyses recovered each clade;
 support mode goes further by showing how strongly each analysis backs
 each node.</p>
 <p>Most nodes within Onthophagina carry black dots: all four comparison
-analyses recover the clade and rate it very-high support. The added
-value of support mode becomes visible at nodes where not all analyses
-recover the clade, or where they recover it with uneven support.</p>
+analyses recover the clade and rate it high support. The added value of
+support mode becomes visible at nodes where not all analyses recover the
+clade, or where they recover it with uneven support.</p>
 <p>The clade containing species of Caccobius, Cleptocaccobius, and
 Onthophagus (backbone support 43.7/64 SH-aLRT/UFBoot2) is the most
-weakly supported node in the entire subtribe. No dot or rug appears at
-this node, meaning none of the comparison analyses recovered this clade.
-This confirms that the placement of <em>Caccobius</em> relative to
-<em>Onthophagus</em> is unresolved across methods.</p>
+weakly supported node in the entire subtribe. No dot or rug plot appears
+at this node, meaning none of the comparison analyses recovered this
+clade. This confirms that the placement of <em>Caccobius</em> relative
+to <em>Onthophagus</em> is unresolved across methods.</p>
 <p>Weak support and partial recovery are also visible deeper within the
 <em>Onthophagus</em> radiation. The node uniting <em>O. giraffa</em> +
 <em>O. pilosus</em> with <em>O. bicavifrons</em> + <em>O.
 quadrimaculatus</em> (backbone support 59.8/66) shows moderate-to-low
-support shading in the analyses that recover the clade, while others
-fail to recover it entirely. Within this group the sister pair <em>O.
+support in the analyses that recover the clade, while others fail to
+recover it entirely. Within this group the sister pair <em>O.
 quadrimaculatus</em> + <em>O. bicavifrons</em> is recovered with strong
 support only by the backbone and the partitioned IQ-TREE analysis; the
 GHOST analysis supports it weakly, while both ASTRAL trees fail to
@@ -759,9 +778,9 @@ other partially recovered clade.</p>
 <em>Digitonthophagus</em>, <em>Phalops</em>, and <em>O. probus</em>) at
 the base of Onthophagina is recovered as a clade by all five analyses.
 However, the relationships inside the group tell a different story. The
-rug at the node uniting <em>Hamonthophagus</em> with
+rug plot at the node uniting <em>Hamonthophagus</em> with
 <em>Digitonthophagus</em> + <em>Phalops</em> + <em>O. probus</em>
-(backbone support 63.8/73) shows mixed shading, meaning some analyses
+(backbone support 63.8/73) shows mixed colours, meaning some analyses
 support this placement only weakly. One step deeper, the node grouping
 <em>Digitonthophagus</em>, <em>Phalops</em>, and <em>O. probus</em>
 (backbone support 99.9/97) also shows disagreement, high backbone
@@ -775,11 +794,10 @@ unanimous recovery with uncertain relationships within the group -
 capture different levels of conflict that support mode makes
 visible.</p>
 <p>In support mode a black dot is a complete summary: the clade was
-recovered everywhere and every analysis has very-high support values.
-Nodes recovered everywhere but support is not uniformly very high are
-drawn as rug plots. To draw the grid at every node, including those that
-would otherwise get a dot, set
-<code>dot_on_very_high = FALSE</code>.</p>
+recovered everywhere and every analysis has high support values. Nodes
+recovered everywhere but support is not uniformly high are drawn as rug
+plots. To draw the grid at every node, including those that would
+otherwise get a dot, set <code>dot_on_high = FALSE</code>.</p>
 </div>
 </div>
 <div class="section level2">
@@ -794,8 +812,8 @@ rebuild the node presence matrix:</p>
 <span><span class="va">support_type</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"70p_ASTRAL_partition_entropy"</span> <span class="op">=</span> <span class="st">"lpp"</span>,</span>
 <span>  <span class="st">"70p_ASTRAL_uce"</span>               <span class="op">=</span> <span class="st">"lpp"</span>,</span>
-<span>  <span class="st">"70p_ghost"</span>                    <span class="op">=</span> <span class="st">"ufboot"</span>,</span>
-<span>  <span class="st">"70p_partition_entropy"</span>        <span class="op">=</span> <span class="st">"ufboot"</span></span>
+<span>  <span class="st">"70p_ghost"</span>                    <span class="op">=</span> <span class="st">"sh_alrt"</span>,</span>
+<span>  <span class="st">"70p_partition_entropy"</span>        <span class="op">=</span> <span class="st">"sh_alrt"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">npm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/node_presence_matrix.html">node_presence_matrix</a></span><span class="op">(</span><span class="va">backbone</span>, <span class="va">others</span>, support_col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>                            support_type <span class="op">=</span> <span class="va">support_type</span><span class="op">)</span></span></code></pre></div>
@@ -803,13 +821,60 @@ rebuild the node presence matrix:</p>
 <h3 id="dots-in-support-mode">Dots in support mode<a class="anchor" aria-label="anchor" href="#dots-in-support-mode"></a>
 </h3>
 <p>By default a dot marks only the nodes that every analysis recovers
-and rates very-high. To draw the full grid at every node instead, set
-<code>dot_on_very_high = FALSE</code>. This is the most conservative
-option, since no dot can stand in for detail. It affects support mode
-only; in presence mode, <code>dot_identical</code> controls dots.</p>
+and rates high. To draw the full grid at every node instead, set
+<code>dot_on_high = FALSE</code>. This is the most conservative option,
+since no dot can stand in for detail. It affects support mode only; in
+presence mode, <code>dot_identical</code> controls dots.</p>
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_phylorug.html">plot_phylorug</a></span><span class="op">(</span><span class="va">backbone</span>, <span class="va">npm</span>, mode <span class="op">=</span> <span class="st">"support"</span>, dot_on_very_high <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="phylorug_files/figure-html/dot-on-very-high-1.png" class="r-plt" alt="" width="672"></p>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_phylorug.html">plot_phylorug</a></span><span class="op">(</span><span class="va">backbone</span>, <span class="va">npm</span>, mode <span class="op">=</span> <span class="st">"support"</span>, dot_on_high <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<p><img src="phylorug_files/figure-html/dot-on-high-1.png" class="r-plt" alt="" width="672"></p>
+</div>
+<div class="section level3">
+<h3 id="colour-palettes">Colour palettes<a class="anchor" aria-label="anchor" href="#colour-palettes"></a>
+</h3>
+<p><code>palette</code> sets the colours of the three support tiers. The
+default, <code>"grey"</code>, prints well in black and white.
+<code>"classic"</code> uses green (high), blue (moderate), light grey
+(low) and yellow (not computed):</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_phylorug.html">plot_phylorug</a></span><span class="op">(</span><span class="va">backbone</span>, <span class="va">npm</span>, mode <span class="op">=</span> <span class="st">"support"</span>, palette <span class="op">=</span> <span class="st">"classic"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="phylorug_files/figure-html/palette-classic-1.png" class="r-plt" alt="" width="624"></p>
+<p>Ten palettes are available: <code>"grey"</code>,
+<code>"classic"</code>, <code>"okabe_ito"</code> (safe for colour-blind
+readers), <code>"brewer_set1"</code>, <code>"brewer_paired"</code>,
+<code>"brewer_dark2"</code> (from RColorBrewer), <code>"npg"</code>,
+<code>"lancet"</code>, <code>"nejm"</code> (from ggsci) and
+<code>"ggplot2_hue"</code>. In every palette, white means <em>not
+recovered</em>. Palettes only change colours in support mode; presence
+mode stays black and white.</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_phylorug.html">plot_phylorug</a></span><span class="op">(</span><span class="va">backbone</span>, <span class="va">npm</span>, mode <span class="op">=</span> <span class="st">"support"</span>, palette <span class="op">=</span> <span class="st">"okabe_ito"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="phylorug_files/figure-html/palette-okabe-1.png" class="r-plt" alt="" width="624"></p>
+</div>
+<div class="section level3">
+<h3 id="rug-plot-position">Rug plot position<a class="anchor" aria-label="anchor" href="#rug-plot-position"></a>
+</h3>
+<p><code>rug_position = "centre"</code> draws each rug plot on its node.
+The backbone support labels are then placed beside the rug plot instead
+of on top of it:</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_phylorug.html">plot_phylorug</a></span><span class="op">(</span><span class="va">backbone</span>, <span class="va">npm</span>, mode <span class="op">=</span> <span class="st">"support"</span>, palette <span class="op">=</span> <span class="st">"classic"</span>,</span>
+<span>              rug_position <span class="op">=</span> <span class="st">"centre"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="phylorug_files/figure-html/rug-centre-1.png" class="r-plt" alt="" width="624"></p>
+</div>
+<div class="section level3">
+<h3 id="legend-size-and-scale-bar">Legend size and scale bar<a class="anchor" aria-label="anchor" href="#legend-size-and-scale-bar"></a>
+</h3>
+<p><code>legend_cex</code> makes both legends larger
+(<code>legend_cex = 1.5</code>) or smaller
+(<code>legend_cex = 0.8</code>). <code>scale_bar</code> adds a
+branch-length scale bar in the bottom-left corner; its value is a length
+in the units of the tree’s branch lengths (substitutions per site for
+most trees):</p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_phylorug.html">plot_phylorug</a></span><span class="op">(</span><span class="va">backbone</span>, <span class="va">npm</span>, mode <span class="op">=</span> <span class="st">"support"</span>, palette <span class="op">=</span> <span class="st">"classic"</span>,</span>
+<span>              rug_position <span class="op">=</span> <span class="st">"centre"</span>, legend_cex <span class="op">=</span> <span class="fl">1.3</span>, scale_bar <span class="op">=</span> <span class="fl">0.02</span><span class="op">)</span></span></code></pre></div>
+<p><img src="phylorug_files/figure-html/legend-scalebar-1.png" class="r-plt" alt="" width="624"></p>
 </div>
 <div class="section level3">
 <h3 id="universal-thresholds-no-support_type">Universal thresholds (no support_type)<a class="anchor" aria-label="anchor" href="#universal-thresholds-no-support_type"></a>
@@ -821,23 +886,23 @@ scale) are divided by 100 internally so that all trees are binned
 against the same 0-1 cutoffs (0.95 / 0.80 / 0.50) regardless of metric.
 The legend displays these as percentages (&gt;=95, 80-94, 50-79, &lt;50)
 for readability:</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">npm_universal</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/node_presence_matrix.html">node_presence_matrix</a></span><span class="op">(</span><span class="va">backbone</span>, <span class="va">others</span>, support_col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/plot_phylorug.html">plot_phylorug</a></span><span class="op">(</span></span>
 <span>  <span class="va">backbone</span>, <span class="va">npm_universal</span>,</span>
 <span>  mode <span class="op">=</span> <span class="st">"support"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; No `support_type` declared: values &gt;1 are divided by 100 and binned against universal thresholds (0.95/0.80/0.50). To use metric-specific thresholds, pass `support_type` to `node_presence_matrix()`. To customise the universal thresholds, use the `thresholds` argument, e.g. `thresholds = list(universal = c(very_high = 0.95, high = 0.80, moderate = 0.50))`.</span></span></code></pre></div>
-<p><img src="phylorug_files/figure-html/universal_threshold-1.png" class="r-plt" alt="" width="672"></p>
+<span><span class="co">#&gt; No `support_type` declared: values &gt;1 are divided by 100 and binned against universal thresholds (0.95/0.50). To use metric-specific thresholds, pass `support_type` to `node_presence_matrix()`. To customise the universal thresholds, use the `thresholds` argument, e.g. `thresholds = list(universal = c(high = 0.95, moderate = 0.50))`.</span></span></code></pre></div>
+<p><img src="phylorug_files/figure-html/universal-threshold-1.png" class="r-plt" alt="" width="672"></p>
 </div>
 <div class="section level3">
 <h3 id="grid-dimensions">Grid dimensions<a class="anchor" aria-label="anchor" href="#grid-dimensions"></a>
 </h3>
 <p>By default, phylorug chooses a roughly square grid. Override with
 <code>n_rows</code> and <code>n_cols</code>:</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># rug with a flattened grid</span></span>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># rug plots with a flattened grid</span></span>
 <span><span class="fu"><a href="../reference/plot_phylorug.html">plot_phylorug</a></span><span class="op">(</span><span class="va">backbone</span>, <span class="va">npm</span>, n_rows <span class="op">=</span> <span class="fl">1</span>, n_cols <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
 <p><img src="phylorug_files/figure-html/grid-demo-1.png" class="r-plt" alt="" width="672"></p>
 </div>
@@ -849,43 +914,44 @@ for readability:</p>
 <code>cex</code> (tip label size), <code>font</code> (<code>3</code> for
 italic species names), and <code>edge.width</code> (branch
 thickness):</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_phylorug.html">plot_phylorug</a></span><span class="op">(</span><span class="va">backbone</span>, <span class="va">npm</span>, cex <span class="op">=</span> <span class="fl">0.6</span>, font <span class="op">=</span> <span class="fl">3</span>, edge.width <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span></span></code></pre></div>
 <p><img src="phylorug_files/figure-html/tree-appearance-1.png" class="r-plt" alt="" width="672"></p>
 <p>On phylograms with unequal branch lengths,
 <code>align.tip.label = TRUE</code> lines up all tip labels in one
 column, joined to their branches by dotted lines. Rugs, dots and support
 labels are unaffected:</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_phylorug.html">plot_phylorug</a></span><span class="op">(</span><span class="va">backbone</span>, <span class="va">npm</span>, font <span class="op">=</span> <span class="fl">3</span>, align.tip.label <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="phylorug_files/figure-html/tree-appearance-aligned-1.png" class="r-plt" alt="" width="672"></p>
 </div>
 <div class="section level3">
 <h3 id="including-the-backbone">Including the backbone<a class="anchor" aria-label="anchor" href="#including-the-backbone"></a>
 </h3>
-<p>By default, the backbone does not occupy a cell in the rug (it
+<p>By default, the backbone does not occupy a cell in the rug plot (it
 trivially recovers every clade, since it defines the topology). Set
 <code>include_backbone = TRUE</code> to add it as cell 1:</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_phylorug.html">plot_phylorug</a></span><span class="op">(</span><span class="va">backbone</span>, <span class="va">npm</span>, include_backbone <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="phylorug_files/figure-html/include-bb-1.png" class="r-plt" alt="" width="672"></p>
 <p>In support mode, pass the backbone’s support metric directly to
 <code>include_backbone</code> so it gets binned against the correct
-thresholds:</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+thresholds. The backbone is an IQ-TREE tree, and its first value is
+SH-aLRT:</p>
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_phylorug.html">plot_phylorug</a></span><span class="op">(</span><span class="va">backbone</span>, <span class="va">npm</span>,</span>
 <span>              mode             <span class="op">=</span> <span class="st">"support"</span>,</span>
-<span>              include_backbone <span class="op">=</span> <span class="st">"ufboot"</span><span class="op">)</span></span></code></pre></div>
+<span>              include_backbone <span class="op">=</span> <span class="st">"sh_alrt"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="phylorug_files/figure-html/include-bb-support-1.png" class="r-plt" alt="" width="672"></p>
 </div>
 <div class="section level3">
 <h3 id="custom-thresholds">Custom thresholds<a class="anchor" aria-label="anchor" href="#custom-thresholds"></a>
 </h3>
 <p>Override the default support bins with your own cutoffs:</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">my_thresholds</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  ufboot <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>very_high <span class="op">=</span> <span class="fl">98</span>, high <span class="op">=</span> <span class="fl">90</span>, moderate <span class="op">=</span> <span class="fl">70</span><span class="op">)</span>,</span>
-<span>  lpp    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>very_high <span class="op">=</span> <span class="fl">0.99</span>, high <span class="op">=</span> <span class="fl">0.90</span>, moderate <span class="op">=</span> <span class="fl">0.70</span><span class="op">)</span></span>
+<span>  sh_alrt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>high <span class="op">=</span> <span class="fl">90</span>, moderate <span class="op">=</span> <span class="fl">60</span><span class="op">)</span>,</span>
+<span>  lpp     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>high <span class="op">=</span> <span class="fl">0.99</span>, moderate <span class="op">=</span> <span class="fl">0.70</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/plot_phylorug.html">plot_phylorug</a></span><span class="op">(</span></span>
@@ -894,20 +960,23 @@ thresholds:</p>
 <span>  thresholds <span class="op">=</span> <span class="va">my_thresholds</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="phylorug_files/figure-html/custom-thresh-1.png" class="r-plt" alt="" width="2100"></p>
-<p>Each entry must name all three tiers (<code>very_high</code>,
-<code>high</code>, <code>moderate</code>); anything else stops early
-with an error naming the missing tier. The <code>very_high</code> cutoff
-also decides which nodes earn a dot in support mode: lowering UFBoot2’s
-from 95 to 90, for example, lets a node keep its dot when its only
-sub-threshold analysis scores 92.</p>
+<p>Each entry gives two cutoffs, <code>high</code> and
+<code>moderate</code>; a missing one stops early with an error naming
+it. Values at or above <code>high</code> are drawn as <em>High</em>,
+values from <code>moderate</code> up to <code>high</code> as
+<em>Moderate</em>, and values below <code>moderate</code> as
+<em>Low</em>. The <code>high</code> cutoff also decides which nodes earn
+a dot in support mode: lowering SH-aLRT’s from 80 to 75, for example,
+lets a node keep its dot when its only sub-threshold analysis scores
+77.</p>
 </div>
 <div class="section level3">
 <h3 id="selecting-which-nodes-to-visualize">Selecting which nodes to visualize<a class="anchor" aria-label="anchor" href="#selecting-which-nodes-to-visualize"></a>
 </h3>
 <p>Sometimes you only want to look at a few clades, not the whole tree.
-<code>nodes</code> restricts the rug to just those, using the tip labels
-that define each clade:</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<code>nodes</code> restricts the rug plots to just those, using the tip
+labels that define each clade:</p>
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_phylorug.html">plot_phylorug</a></span><span class="op">(</span></span>
 <span>  <span class="va">backbone</span>, <span class="va">npm</span>,</span>
 <span>  mode <span class="op">=</span> <span class="st">"support"</span>,</span>
@@ -917,16 +986,16 @@ that define each clade:</p>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="phylorug_files/figure-html/nodes-by-taxa-1.png" class="r-plt" alt="" width="672"></p>
-<p>Only these two clades get a dot or rug, every other node is left
+<p>Only these two clades get a dot or rug plot, every other node is left
 bare. If you already know the internal node ID, pass it directly as a
 numeric vector instead:</p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_phylorug.html">plot_phylorug</a></span><span class="op">(</span><span class="va">backbone</span>, <span class="va">npm</span>, nodes <span class="op">=</span> <span class="fl">18</span><span class="op">)</span></span></code></pre></div>
 <p><img src="phylorug_files/figure-html/nodes-by-id-1.png" class="r-plt" alt="" width="672"></p>
 <p>But how do you find the right node ID in the first place? To find the
 nodes where analyses disagree, filter the presence matrix for rows with
 at least one 0, then look up the tips at each one:</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">disagree_ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">npm</span><span class="op">$</span><span class="va">presence</span><span class="op">)</span><span class="op">)</span><span class="op">[</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">npm</span><span class="op">$</span><span class="va">presence</span>, <span class="fl">1</span>, <span class="kw">function</span><span class="op">(</span><span class="va">row</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">row</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">]</span></span>
@@ -978,6 +1047,10 @@ you can pick the one you actually want to zoom in on with
 <div class="section level2">
 <h2 id="tips-and-best-practices">Tips and best practices<a class="anchor" aria-label="anchor" href="#tips-and-best-practices"></a>
 </h2>
+<p><strong>Reroot with <code>edgelabel = TRUE</code>.</strong>
+<code>ape::root(tree, outgroup, resolve.root = TRUE, edgelabel = TRUE)</code>
+keeps each support value on its own branch. Without
+<code>edgelabel = TRUE</code> the values shift to other nodes.</p>
 <p><strong>Root and prune before translating.</strong>
 <code><a href="../reference/translate_tips.html">translate_tips()</a></code> replaces specimen codes with species
 names. Once translated, you cannot match outgroup names for rooting.
@@ -1001,7 +1074,7 @@ compute it externally (e.g., map bootstrap replicates onto the strict
 consensus, per Simmons and Freudenstein 2011), save the summarized tree,
 and pass that single file to phylorug. Passing raw tied optima into
 support mode would display arbitrary node labels as though they were
-support values, producing an artifactual rug.</p>
+support values, producing an artifactual rug plot.</p>
 <p><strong>Use <code><a href="../reference/prune_to_shared.html">prune_to_shared()</a></code> when taxa differ.</strong>
 If a comparison tree is missing some backbone taxa,
 <code><a href="../reference/node_presence_matrix.html">node_presence_matrix()</a></code> will refuse to proceed (a clade
@@ -1011,9 +1084,16 @@ containing a missing taxon cannot be evaluated). Run
 taxa.</p>
 <p><strong>A dot means different things in the two modes.</strong> In
 presence mode it means “recovered by every analysis”. In support mode it
-additionally means “rated very-high by every analysis”. If you compare
+additionally means “rated high by every analysis”. If you compare
 figures from the two modes, read the legend’s dot row, which states the
 rule in effect.</p>
+<p><strong>Coloured branches, mapped characters and phytools.</strong>
+<code><a href="../reference/plot_phylorug.html">plot_phylorug()</a></code> draws the tree with
+<code><a href="https://rdrr.io/pkg/ape/man/plot.phylo.html" class="external-link">ape::plot.phylo()</a></code>. To colour branches, paint clades, or
+show stochastic character maps or <code><a href="https://rdrr.io/pkg/phytools/man/contMap.html" class="external-link">phytools::contMap()</a></code> under
+the rug plots, draw the tree yourself and add the rug plots with
+<code><a href="../reference/add_rug_plots.html">add_rug_plots()</a></code>. See
+<code><a href="../articles/phylorug-phytools.html">vignette("phylorug-phytools")</a></code>, also online at <a href="https://mdrifathahamed.github.io/phylorug/articles/phylorug-phytools.html" class="uri">https://mdrifathahamed.github.io/phylorug/articles/phylorug-phytools.html</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -1035,7 +1115,7 @@ phylogenetic trees. <em>BMC Bioinformatics</em>, 16, 204. <a href="https://doi.o
 Losacco, F., Rossini, M., Gillett, C.P.D.T., Saxton, N.A., Stone, R.L.,
 Daniel, G.M. &amp; Tarasov, S. (2026). Phylogenomics resolves a
 200-year-old puzzle: a revised tribal classification of Afro-Eurasian
-dung beetles (Coleoptera: Scarabaeinae). <em>bioRxiv</em>. <a href="https://doi.org/10.64898/2026.07.22.740134" class="external-link uri">https://doi.org/10.64898/2026.07.22.740134</a> <a href="https://doi.org/10.1016/j.ympev.2011.06.003" class="external-link uri">https://doi.org/10.1016/j.ympev.2011.06.003</a>
+dung beetles (Coleoptera: Scarabaeinae). <em>bioRxiv</em>. <a href="https://doi.org/10.64898/2026.07.22.740134" class="external-link uri">https://doi.org/10.64898/2026.07.22.740134</a>
 </li>
 <li>Sanders, J.G. (2010). Program note: Cladescan, a program for
 automated phylogenetic sensitivity analysis. <em>Cladistics</em>, 26(1),
@@ -1043,7 +1123,8 @@ automated phylogenetic sensitivity analysis. <em>Cladistics</em>, 26(1),
 </li>
 <li>Simmons, M.P. &amp; Freudenstein, J.V. (2011). Spurious 99%
 bootstrap and jackknife support for unsupported clades. <em>Molecular
-Phylogenetics and Evolution</em>, 61(1), 177–191.</li>
+Phylogenetics and Evolution</em>, 61(1), 177–191. <a href="https://doi.org/10.1016/j.ympev.2011.06.003" class="external-link uri">https://doi.org/10.1016/j.ympev.2011.06.003</a>
+</li>
 <li>Steenwyk, J.L., Li, Y., Zhou, X., Shen, X.X. &amp; Rokas, A. (2023).
 Incongruence in the phylogenomics era. <em>Nature Reviews Genetics</em>,
 24(12), 834–850. <a href="https://doi.org/10.1038/s41576-023-00620-x" class="external-link uri">https://doi.org/10.1038/s41576-023-00620-x</a>

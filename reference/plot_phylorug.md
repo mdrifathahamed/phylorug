@@ -34,7 +34,7 @@ plot_phylorug(
   dot_cex = NULL,
   support_label_cex = NULL,
   support_label_col = "red",
-  dot_on_very_high = TRUE,
+  dot_on_high = TRUE,
   hide_unsupported = TRUE,
   palette = "grey",
   legend_cex = 1,
@@ -86,19 +86,17 @@ plot_phylorug(
 
 - thresholds:
 
-  Optional list overriding the built-in bin thresholds used in support
-  mode. Support values are binned into four levels: very high, high,
-  moderate, and low. Each entry supplies the lower bounds for the top
-  three levels as a named numeric vector with exactly three names:
-  `very_high`, `high`, and `moderate`. Any value below `moderate` is
-  automatically binned as low, so no fourth cutpoint is needed. Key each
-  entry by metric name when `support_type` was declared in
+  Optional list overriding the built-in support cutoffs used in support
+  mode. Each entry is a named numeric vector with two cutoffs, `high`
+  and `moderate`, giving three tiers: values at or above `high` are
+  **High**, values from `moderate` up to `high` are **Moderate**, and
+  values below `moderate` are **Low**. Key each entry by metric name
+  when `support_type` was declared in
   [`node_presence_matrix()`](https://mdrifathahamed.github.io/phylorug/reference/node_presence_matrix.md),
   or by `"universal"` when it was not. Examples:
-  `thresholds = list(ufboot = c(very_high = 97, high = 85, moderate = 50))`
-  means UFBoot2 values \>= 97 are very high, 85–96 are high, 50–84 are
-  moderate, and \< 50 are low.
-  `thresholds = list(universal = c(very_high = 0.90, high = 0.70, moderate = 0.50))`
+  `thresholds = list(ufboot = c(high = 97, moderate = 50))` means
+  UFBoot2 values \>= 97 are High, 50–96 are Moderate, and \< 50 are Low.
+  `thresholds = list(universal = c(high = 0.90, moderate = 0.50))`
   applies a single scale to all trees. If `NULL` (default) and
   `support_type` was declared, default thresholds for each metric are
   used. If neither `support_type` nor `thresholds` is provided,
@@ -199,14 +197,14 @@ plot_phylorug(
 
   Logical. Default `TRUE`. **Presence mode only.** draws a small dot on
   backbone nodes where every comparison tree is identical in recovering
-  the clade. Has no effect in support mode; see `dot_on_very_high` for
-  the support-mode equivalent.
+  the clade. Has no effect in support mode; see `dot_on_high` for the
+  support-mode equivalent.
 
 - dot_col, dot_cex:
 
   Colour and size of the identical-clade dot. Defaults are `"black"` and
   NULL (auto-scales). Shared by both `dot_identical` (presence mode) and
-  `dot_on_very_high` (support mode).
+  `dot_on_high` (support mode).
 
 - support_label_cex:
 
@@ -217,18 +215,18 @@ plot_phylorug(
 
   Colour of the backbone support labels. Default `"red"`.
 
-- dot_on_very_high:
+- dot_on_high:
 
   Logical. Default `TRUE`. **Support mode only.** Controls what a dot
   means there. When `TRUE`, a dot is drawn only where a clade is
   recovered by every comparison analysis AND every one of those analyses
-  independently rates it very-high support. Anything less (not recovered
-  everywhere, or recovered everywhere but not uniformly very-high) is
-  drawn as a rug instead. Set to `FALSE` to turn off dots entirely in
-  support mode: every node is then drawn as a rug, however strong or
-  weak its support, the most conservative and transparent option. Has no
-  effect in presence mode; see `dot_identical` for the presence-mode
-  equivalent.
+  independently rates it high support (at or above its `high` cutoff).
+  Anything less (not recovered everywhere, or recovered everywhere but
+  not uniformly high) is drawn as a rug plot instead. Set to `FALSE` to
+  turn off dots entirely in support mode: every node is then drawn as a
+  rug plot, however strong or weak its support, the most conservative
+  and transparent option. Has no effect in presence mode; see
+  `dot_identical` for the presence-mode equivalent.
 
 - hide_unsupported:
 
@@ -241,30 +239,34 @@ plot_phylorug(
 
 - palette:
 
-  Colours of the rug cells. phylorug sorts support into four bins and
-  every preset shows them as three tiers: **High** (the very-high bin:
-  SH-aLRT \>= 80, UFBoot2 \>= 95, LPP \>= 0.95), **Moderate** (the high
-  and moderate bins together, e.g. SH-aLRT 50-79) and **Low** (below 50
-  or 0.50). Not recovered is always white. Presets (High / Moderate /
-  Low / not computed):
+  Colours of the rug cells, one per support tier: **High** (by default
+  SH-aLRT \>= 80, UFBoot2 \>= 95, LPP \>= 0.95), **Moderate** (e.g.
+  SH-aLRT 50-79) and **Low** (below 50 or 0.50). Not recovered is always
+  white. Presets (High / Moderate / Low / not computed):
 
   - `"grey"` (default): black / grey / light grey / red.
 
   - `"classic"`: green / blue / light grey / yellow.
 
   - `"brewer_set1"`, `"brewer_paired"`, `"brewer_dark2"`: from
-    RColorBrewer (Set1, Paired, Dark2).
+    ColorBrewer (Set1, Paired, Dark2; Harrower and Brewer 2003), as in
+    the RColorBrewer package. This product includes color specifications
+    and designs developed by Cynthia Brewer
+    (<https://colorbrewer2.org/>).
 
-  - `"okabe_ito"`: the colour-blind-safe Okabe-Ito colours.
+  - `"okabe_ito"`: the colour-blind-safe Okabe-Ito colours (Okabe and
+    Ito 2008).
 
-  - `"npg"`, `"lancet"`, `"nejm"`: journal palettes from the ggsci
-    package (Nature Publishing Group, The Lancet, NEJM).
+  - `"npg"`, `"lancet"`, `"nejm"`: journal-inspired palettes from the
+    ggsci package (Xiao), named after Nature Publishing Group, The
+    Lancet and NEJM.
 
   - `"ggplot2_hue"`: the ggplot2 default colours.
 
-  A named character vector with all of `very_high`, `high`, `moderate`,
-  `low`, `absent` and `not_computed` gives custom colours. Give `high`
-  and `moderate` different colours to show all four bins.
+  Only the colour values are used; none of these packages is needed to
+  run phylorug. For custom colours, give a named character vector with
+  all of `high`, `moderate`, `low`, `absent` (not recovered) and
+  `not_computed`.
 
 - legend_cex:
 
@@ -297,10 +299,23 @@ presence mode, a dot means every comparison analysis recovered the
 clade; control this with `dot_identical`, setting it to `FALSE` to show
 rug plots on every node, even unanimous ones. In support mode, a dot
 means every comparison analysis recovered the clade and every one
-independently rates it very-high support, control this with
-`dot_on_very_high`, setting it to `FALSE` to show rug plots on every
-node regardless of support level. Dot appearance (`dot_col`, `dot_cex`)
-is shared across both modes.
+independently rates it high support, control this with `dot_on_high`,
+setting it to `FALSE` to show rug plots on every node regardless of
+support level. Dot appearance (`dot_col`, `dot_cex`) is shared across
+both modes.
+
+## References
+
+Harrower, M. and Brewer, C. A. (2003). ColorBrewer.org: an online tool
+for selecting colour schemes for maps. *The Cartographic Journal*,
+40(1), 27-37.
+
+Okabe, M. and Ito, K. (2008). Color Universal Design (CUD): how to make
+figures and presentations that are friendly to colorblind people.
+<https://jfly.uni-koeln.de/color/>
+
+Xiao, N. ggsci: Scientific Journal and Sci-Fi Themed Color Palettes for
+'ggplot2'. R package. <https://CRAN.R-project.org/package=ggsci>
 
 ## See also
 
@@ -320,8 +335,8 @@ others   <- sample_trees[names(sample_trees) != "70p_uce"]
 support_type <- c(
   "70p_ASTRAL_partition_entropy" = "lpp",
   "70p_ASTRAL_uce"               = "lpp",
-  "70p_ghost"                    = "ufboot",
-  "70p_partition_entropy"        = "ufboot"
+  "70p_ghost"                    = "sh_alrt",
+  "70p_partition_entropy"        = "sh_alrt"
 )
 npm_st <- node_presence_matrix(backbone, others,
                                support_col = 1,
