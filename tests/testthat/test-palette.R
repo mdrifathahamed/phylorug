@@ -22,7 +22,7 @@ presets <- c("grey", "classic", "brewer_set1", "brewer_paired",
 
 test_that("grey is the default preset", {
   expect_identical(rug_palette(), rug_palette("grey"))
-  expect_identical(rug_palette()[["very_high"]], "#000000")
+  expect_identical(rug_palette()[["high"]], "#000000")
 })
 test_that("legend_cex and scale_bar are validated", {
   tmp <- tempfile(fileext = ".pdf")
@@ -39,7 +39,7 @@ test_that("legend_cex and scale_bar draw without error", {
   expect_error(plot_phylorug(bb, pal_npm(), mode = "support",
                              palette = "classic", legend_cex = 2,
                              scale_bar = 1,
-                             dot_on_very_high = FALSE, file = tmp), NA)
+                             dot_on_high = FALSE, file = tmp), NA)
   expect_true(file.exists(tmp))
   unlink(tmp)
 })
@@ -85,15 +85,15 @@ test_that("centred rugs with support labels draw without error", {
   tmp <- tempfile(fileext = ".pdf")
   expect_error(plot_phylorug(bb, pal_npm(), mode = "support",
                              palette = "classic", rug_position = "centre",
-                             dot_on_very_high = FALSE, file = tmp), NA)
+                             dot_on_high = FALSE, file = tmp), NA)
   unlink(tmp)
 })
-test_that("every preset has the six named colours and three tiers", {
+test_that("every preset has the five named colours and three tiers", {
   for (p in presets) {
     pal <- rug_palette(p)
-    expect_identical(names(pal), c("very_high", "high", "moderate", "low",
+    expect_identical(names(pal), c("high", "moderate", "low",
                                    "absent", "not_computed"))
-    expect_identical(pal[["high"]], pal[["moderate"]])      # one Moderate tier
+    expect_false(identical(pal[["high"]], pal[["moderate"]]))
     expect_false(identical(pal[["moderate"]], pal[["low"]]))
     expect_identical(pal[["absent"]], "white")
   }
@@ -101,19 +101,24 @@ test_that("every preset has the six named colours and three tiers", {
 
 test_that("classic is green / blue / light grey / yellow", {
   pal <- rug_palette("classic")
-  expect_identical(unname(pal[c("very_high", "high", "low", "not_computed")]),
+  expect_identical(unname(pal[c("high", "moderate", "low", "not_computed")]),
                    c("#1B9E77", "#3B7DC9", "#D3D3D3", "#D9A93A"))
 })
 
 test_that("unknown or incomplete palettes give clear errors", {
   expect_error(rug_palette("rainbow"), "okabe_ito")
-  expect_error(rug_palette(c(very_high = "red")), "Missing")
+  expect_error(rug_palette(c(high = "red")), "Missing")
+  # The 0.1.0 name gives a clear message, not a silent wrong colour.
+  expect_error(rug_palette(c(very_high = "black", high = "grey",
+                             moderate = "grey", low = "white",
+                             absent = "white", not_computed = "red")),
+               "very_high")
 })
 
 test_that("cells take their colours from the palette", {
   pal <- rug_palette("classic")
-  expect_identical(bin_fill(4L, pal)$fill, pal[["very_high"]])
-  expect_identical(bin_fill(3L, pal)$fill, bin_fill(2L, pal)$fill)
+  expect_identical(bin_fill(3L, pal)$fill, pal[["high"]])
+  expect_identical(bin_fill(2L, pal)$fill, pal[["moderate"]])
   expect_identical(bin_fill(1L, pal)$fill, pal[["low"]])
   expect_identical(resolve_cell(NA, NA, NA, NULL, 1L, pal)$fill,
                    pal[["not_computed"]])
@@ -129,7 +134,7 @@ test_that("plot_phylorug() draws with every preset", {
   for (p in presets) {
     tmp <- tempfile(fileext = ".pdf")
     expect_error(plot_phylorug(pal_backbone(), pal_npm(), mode = "support",
-                               palette = p, dot_on_very_high = FALSE,
+                               palette = p, dot_on_high = FALSE,
                                file = tmp), NA)
     expect_true(file.exists(tmp))
     unlink(tmp)
@@ -146,7 +151,7 @@ test_that("rug_position = 'centre' (and 'center') draws", {
   for (pos in c("centre", "center")) {
     tmp <- tempfile(fileext = ".pdf")
     expect_error(plot_phylorug(pal_backbone(), pal_npm(), mode = "support",
-                               rug_position = pos, dot_on_very_high = FALSE,
+                               rug_position = pos, dot_on_high = FALSE,
                                file = tmp), NA)
     expect_true(file.exists(tmp))
     unlink(tmp)

@@ -74,11 +74,11 @@ test_that("tier 2: present but no support value is red (not-computed)", {
   expect_equal(cell$pattern, "none")
 })
 
-test_that("tier 2: present with support is shaded by bin", {
-  # UFBoot 99 >= 95 -> very high -> bin 4
+test_that("tier 2: present with support is coloured by tier", {
+  # UFBoot 99 >= 95 -> high -> tier 3
   cell <- resolve_cell(1, 99, "ufboot", NULL, 2L)
-  expect_equal(cell$fill, bin_fill(4L)$fill)
-  expect_equal(cell$pattern, bin_fill(4L)$pattern)
+  expect_equal(cell$fill, bin_fill(3L)$fill)
+  expect_equal(cell$pattern, bin_fill(3L)$pattern)
 })
 
 test_that("tier 2: low support uses lightest grey fill", {
@@ -90,7 +90,7 @@ test_that("tier 2: low support uses lightest grey fill", {
 test_that("tier 2: pool proportion with support still uses binned fill", {
   # p=0.67 (partial pool recovery) with support value
   cell <- resolve_cell(0.67, 85, "ufboot", NULL, 2L)
-  expect_equal(cell$fill, bin_fill(3L)$fill)  # 85 >= 80 -> high -> bin 3
+  expect_equal(cell$fill, bin_fill(2L)$fill)  # 50 <= 85 < 95 -> moderate
 })
 
 
@@ -99,40 +99,41 @@ test_that("bin_support returns NA for NA input", {
   expect_true(is.na(bin_support(NA_real_, "ufboot", NULL)))
 })
 
-# ---- bin_support: UFBoot thresholds (very_high=95, high=80, moderate=50) ----
+# ---- bin_support: UFBoot thresholds (high = 95, moderate = 50) -------------
 test_that("UFBoot binning follows the default thresholds", {
-  expect_equal(bin_support(99, "ufboot", NULL), 4L)   # >= 95 very high
-  expect_equal(bin_support(95, "ufboot", NULL), 4L)   # boundary: exactly 95
-  expect_equal(bin_support(94, "ufboot", NULL), 3L)   # < 95, >= 80 high
-  expect_equal(bin_support(80, "ufboot", NULL), 3L)   # boundary: exactly 80
-  expect_equal(bin_support(70, "ufboot", NULL), 2L)   # < 80, >= 50 moderate
+  expect_equal(bin_support(99, "ufboot", NULL), 3L)   # >= 95 high
+  expect_equal(bin_support(95, "ufboot", NULL), 3L)   # boundary: exactly 95
+  expect_equal(bin_support(94, "ufboot", NULL), 2L)   # < 95, >= 50 moderate
+  expect_equal(bin_support(80, "ufboot", NULL), 2L)   # old "high" bin is moderate
   expect_equal(bin_support(50, "ufboot", NULL), 2L)   # boundary: exactly 50
   expect_equal(bin_support(49, "ufboot", NULL), 1L)   # < 50 low
   expect_equal(bin_support(0,  "ufboot", NULL), 1L)   # zero
 })
 
-# ---- bin_support: SH-aLRT thresholds (very_high=80, high=70, moderate=50) ---
+# ---- bin_support: SH-aLRT thresholds (high = 80, moderate = 50) ------------
 test_that("SH-aLRT binning follows the default thresholds", {
-  expect_equal(bin_support(99, "sh_alrt", NULL), 4L)   # >= 80
-  expect_equal(bin_support(85, "sh_alrt", NULL), 4L)   # >= 80
+  expect_equal(bin_support(99, "sh_alrt", NULL), 3L)   # >= 80
+  expect_equal(bin_support(80, "sh_alrt", NULL), 3L)   # boundary: exactly 80
+  expect_equal(bin_support(79, "sh_alrt", NULL), 2L)   # < 80, >= 50
   expect_equal(bin_support(60, "sh_alrt", NULL), 2L)   # >= 50
   expect_equal(bin_support(30, "sh_alrt", NULL), 1L)   # < 50
 })
 
 
-# ---- bin_support: ASTRAL LPP thresholds (very_high=0.95, high=0.90, mod=0.5)
+# ---- bin_support: ASTRAL LPP thresholds (high = 0.95, moderate = 0.50) -----
 test_that("ASTRAL LPP binning follows the default thresholds", {
-  expect_equal(bin_support(0.99, "lpp", NULL), 4L)
-  expect_equal(bin_support(0.96, "lpp", NULL), 4L)
+  expect_equal(bin_support(0.99, "lpp", NULL), 3L)
+  expect_equal(bin_support(0.95, "lpp", NULL), 3L)
+  expect_equal(bin_support(0.92, "lpp", NULL), 2L)
   expect_equal(bin_support(0.70, "lpp", NULL), 2L)
   expect_equal(bin_support(0.30, "lpp", NULL), 1L)
 })
 
 
-# ---- bin_support: posterior (same scale as LPP) -----------------------------
+# ---- bin_support: posterior (high = 0.99, moderate = 0.50) -----------------
 test_that("posterior binning follows the default thresholds", {
-  expect_equal(bin_support(0.99, "posterior", NULL), 4L)
-  expect_equal(bin_support(0.96, "posterior", NULL), 3L)
+  expect_equal(bin_support(0.99, "posterior", NULL), 3L)
+  expect_equal(bin_support(0.96, "posterior", NULL), 2L)
   expect_equal(bin_support(0.70, "posterior", NULL), 2L)
   expect_equal(bin_support(0.30, "posterior", NULL), 1L)
 })
@@ -140,33 +141,33 @@ test_that("posterior binning follows the default thresholds", {
 
 # ---- bin_support: cross-type comparison -------------------------------------
 test_that("same numeric value bins differently by support type", {
-  expect_equal(bin_support(75, "sh_alrt", NULL), 3L)   # 75 >= 70 -> high
-  expect_equal(bin_support(75, "ufboot",  NULL), 2L)   # 75 >= 50 -> moderate
+  expect_equal(bin_support(85, "sh_alrt", NULL), 3L)   # 85 >= 80 -> high
+  expect_equal(bin_support(85, "ufboot",  NULL), 2L)   # 85 < 95 -> moderate
 })
 
 # ---- bin_support: custom thresholds -----------------------------------------
 test_that("user thresholds override the defaults", {
-  custom <- list(ufboot = c(very_high = 99, high = 90, moderate = 70))
-  expect_equal(bin_support(99, "ufboot", custom), 4L)
-  expect_equal(bin_support(95, "ufboot", custom), 3L)
-  expect_equal(bin_support(80, "ufboot", custom), 2L)
+  custom <- list(ufboot = c(high = 99, moderate = 70))
+  expect_equal(bin_support(99, "ufboot", custom), 3L)
+  expect_equal(bin_support(95, "ufboot", custom), 2L)
+  expect_equal(bin_support(70, "ufboot", custom), 2L)
   expect_equal(bin_support(60, "ufboot", custom), 1L)
 })
 
 test_that("custom thresholds for one type do not affect others", {
-  custom <- list(ufboot = c(very_high = 99, high = 90, moderate = 70))
-  expect_equal(bin_support(85, "sh_alrt", custom), 4L)
+  custom <- list(ufboot = c(high = 99, moderate = 70))
+  expect_equal(bin_support(85, "sh_alrt", custom), 3L)
 })
 test_that("unknown support type falls back to universal 0-1 scale", {
-  expect_equal(bin_support(85, "mystery", NULL), 3L)
-  expect_equal(bin_support(60, "mystery", NULL), 2L)
+  expect_equal(bin_support(96, "mystery", NULL), 3L)
+  expect_equal(bin_support(85, "mystery", NULL), 2L)
   expect_equal(bin_support(30, "mystery", NULL), 1L)
 })
 # ---- bin_support: boundary values -------------------------------------------
 test_that("bin_support handles exact boundary values correctly", {
-  expect_equal(bin_support(95, "ufboot", NULL), 4L)    # >= 95 -> very high
-  expect_equal(bin_support(80, "ufboot", NULL), 3L)    # >= 80, < 95 -> high
-  expect_equal(bin_support(50, "ufboot", NULL), 2L)    # >= 50, < 80 -> moderate
+  expect_equal(bin_support(95, "ufboot", NULL), 3L)    # >= 95 -> high
+  expect_equal(bin_support(50, "ufboot", NULL), 2L)    # >= 50, < 95 -> moderate
+  expect_equal(bin_support(49.9, "ufboot", NULL), 1L)  # < 50 -> low
 })
 test_that("bin_support handles zero and negative values", {
   expect_equal(bin_support(0, "ufboot", NULL), 1L)
@@ -175,30 +176,27 @@ test_that("bin_support handles zero and negative values", {
 
 # ---- bin_fill ---------------------------------------------------------------
 test_that("bin_fill returns a list with fill and pattern", {
-  result <- bin_fill(4L)
+  result <- bin_fill(3L)
   expect_true(is.list(result))
   expect_named(result, c("fill", "pattern"))
 })
 
-test_that("bin_fill maps the four bins to three tiers", {
-  # High (bin 4), Moderate (bins 3 and 2, same colour), Low (bin 1).
-  fills <- vapply(1:4, function(b) bin_fill(b)$fill, character(1))
+test_that("bin_fill gives each of the three tiers its own colour", {
+  fills <- vapply(1:3, function(b) bin_fill(b)$fill, character(1))
   expect_length(unique(fills), 3L)
-  expect_identical(fills[2], fills[3])
 })
 
 test_that("bin_fill returns black for NA (present but unquantified)", {
   result <- bin_fill(NA_integer_)
-  expect_equal(result$fill, rug_palette("grey")[["very_high"]])
+  expect_equal(result$fill, rug_palette("grey")[["high"]])
   expect_equal(result$pattern, "none")
 })
 
-test_that("bin 4 (very high) is black", {
-  expect_equal(bin_fill(4L)$fill, "#000000")
+test_that("tier 3 (high) is black", {
+  expect_equal(bin_fill(3L)$fill, "#000000")
 })
 
-test_that("bins 3 and 2 share the Moderate grey", {
-  expect_equal(bin_fill(3L)$fill, "#8C8A82")
+test_that("tier 2 (moderate) is the Moderate grey", {
   expect_equal(bin_fill(2L)$fill, "#8C8A82")
 })
 
@@ -207,7 +205,7 @@ test_that("bin 1 (low) is lightest grey", {
 })
 
 test_that("all bins use no pattern", {
-  for (b in 1:4) {
+  for (b in 1:3) {
     expect_equal(bin_fill(b)$pattern, "none")
   }
 })
@@ -217,20 +215,19 @@ test_that("all bins use no pattern", {
 test_that("default_thresholds returns named vector for known types", {
   for (type in c("ufboot", "sh_alrt", "lpp", "posterior")) {
     th <- default_thresholds(type)
-    expect_named(th, c("very_high", "high", "moderate"))
-    expect_true(th[["very_high"]] > th[["high"]])
+    expect_named(th, c("high", "moderate"))
     expect_true(th[["high"]] > th[["moderate"]])
   }
 })
 
 test_that("default_thresholds falls back for unknown type", {
   th <- default_thresholds("mystery")
-  expect_named(th, c("very_high", "high", "moderate"))
+  expect_named(th, c("high", "moderate"))
 })
 
 test_that("default_thresholds returns universal 0-1 for NULL", {
   th <- default_thresholds(NULL)
-  expect_equal(th, c(very_high = 0.95, high = 0.80, moderate = 0.50))
+  expect_equal(th, c(high = 0.95, moderate = 0.50))
 })
 
 
@@ -506,14 +503,29 @@ test_that("validate_thresholds passes on NULL", {
 
 test_that("validate_thresholds passes on valid thresholds", {
   expect_invisible(
-    validate_thresholds(list(ufboot = c(very_high = 95, high = 80, moderate = 50)))
+    validate_thresholds(list(ufboot = c(high = 95, moderate = 50)))
   )
 })
 
-test_that("validate_thresholds errors on missing tier names", {
+test_that("validate_thresholds errors on missing cutoff names", {
   expect_error(
-    validate_thresholds(list(ufboot = c(very_high = 95, high = 80))),
+    validate_thresholds(list(ufboot = c(high = 95))),
     "missing.*moderate"
+  )
+})
+
+test_that("validate_thresholds explains that very_high was removed", {
+  expect_error(
+    validate_thresholds(list(ufboot = c(very_high = 95, high = 80,
+                                        moderate = 50))),
+    "very_high.*removed"
+  )
+})
+
+test_that("validate_thresholds errors when high is not above moderate", {
+  expect_error(
+    validate_thresholds(list(ufboot = c(high = 50, moderate = 80))),
+    "larger"
   )
 })
 
@@ -526,21 +538,20 @@ test_that("validate_thresholds errors on unnamed vector", {
 
 # ---- bin_support: custom universal thresholds -------------------------------
 test_that("bin_support uses custom universal thresholds when support_type is NULL", {
-  custom <- list(universal = c(very_high = 0.90, high = 0.70, moderate = 0.40))
-  expect_equal(bin_support(92, NULL, custom), 4L)
-  expect_equal(bin_support(75, NULL, custom), 3L)
-  expect_equal(bin_support(50, NULL, custom), 2L)
+  custom <- list(universal = c(high = 0.90, moderate = 0.40))
+  expect_equal(bin_support(92, NULL, custom), 3L)
+  expect_equal(bin_support(75, NULL, custom), 2L)
   expect_equal(bin_support(30, NULL, custom), 1L)
 })
 
 test_that("bin_support uses custom universal when support_type is NA", {
-  custom <- list(universal = c(very_high = 0.90, high = 0.70, moderate = 0.40))
-  expect_equal(bin_support(92, NA_character_, custom), 4L)
+  custom <- list(universal = c(high = 0.90, moderate = 0.40))
+  expect_equal(bin_support(92, NA_character_, custom), 3L)
 })
 
 # ---- bin_fill: unrecognized bin falls back to black -------------------------
 test_that("bin_fill returns black for unrecognized bin number", {
   result <- bin_fill(99L)
-  expect_equal(result$fill, rug_palette("grey")[["very_high"]])
+  expect_equal(result$fill, rug_palette("grey")[["high"]])
   expect_equal(result$pattern, "none")
 })

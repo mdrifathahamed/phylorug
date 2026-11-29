@@ -59,7 +59,13 @@
 #'   `"jackknife"`). Stored as an attribute of the returned list and used
 #'   automatically by [plot_phylorug()] when `mode = "support"`. If omitted,
 #'   [plot_phylorug()] will auto-normalize support values and apply universal
-#'   thresholds.
+#'   thresholds. Name the metric of the value that will be plotted: for
+#'   IQ-TREE labels such as `"98.9/98"` (SH-aLRT/UFBoot2), the first value is
+#'   SH-aLRT, so use `"sh_alrt"` when plotting `support_idx = 1`.
+#'
+#'   If you reroot trees before calling this function, use
+#'   `ape::root(tree, outgroup, resolve.root = TRUE, edgelabel = TRUE)`.
+#'   Without `edgelabel = TRUE`, ape moves support values to the wrong nodes.
 #'
 #' @param pool_threshold Numeric between 0 and 1. Controls how pools of
 #'   equally optimal trees are scored. `1.0` (default) = strict consensus,
@@ -116,8 +122,8 @@
 #' support_type <- c(
 #'   "70p_ASTRAL_partition_entropy" = "lpp",
 #'   "70p_ASTRAL_uce"               = "lpp",
-#'   "70p_ghost"                    = "ufboot",
-#'   "70p_partition_entropy"        = "ufboot"
+#'   "70p_ghost"                    = "sh_alrt",
+#'   "70p_partition_entropy"        = "sh_alrt"
 #' )
 #' npm_typed <- node_presence_matrix(backbone, others,
 #'                                   support_type = support_type)
@@ -193,7 +199,7 @@ node_presence_matrix <- function(backbone,
       message(
         "support_type value(s) not recognized as a built-in metric: ",
         paste0('"', unrecognized, '"', collapse = ", "),
-        ". Using universal thresholds (0.95/0.80/0.50) for these; pass ",
+        ". Using universal thresholds (0.95/0.50) for these; pass ",
         "custom thresholds via `thresholds` in plot_phylorug() to override."
       )
     }
@@ -219,7 +225,8 @@ node_presence_matrix <- function(backbone,
       length(which(unrooted)), " comparison tree(s) contain unrooted trees: ",
       paste(nm[unrooted], collapse = ", "),
       ". Clade comparison requires rooted trees. Root them with ",
-      "`ape::root(tree, outgroup = \"...\", resolve.root = TRUE)`.",
+      "`ape::root(tree, outgroup = \"...\", resolve.root = TRUE, ",
+      "edgelabel = TRUE)`.",
       call. = FALSE
     )
   }

@@ -153,7 +153,7 @@ add_rug_plots <- function(npm, backbone,
       if (!unanimous[i]) return(FALSE)
       bins <- mapply(bin_support, as.numeric(support[i, ]), types,
                      MoreArgs = list(thresholds = thresholds))
-      all(!is.na(bins) & bins == 4L)
+      all(!is.na(bins) & bins == 3L)
     }, logical(1))
   } else {
     dot_rows <- unanimous

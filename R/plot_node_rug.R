@@ -15,10 +15,11 @@
 #'     was used in [node_presence_matrix()], indicating partial recovery
 #'     across a pool of equally optimal trees.
 #'   \item Tier 2, support: `support` is non-NULL. Recovered cells are
-#'     shaded by binned support strength, black (very high) through three
-#'     progressively lighter greys down to low. A cell is white when the
-#'     tree does not recover the clade at all, and red when the tree
-#'     recovers the clade but carries no support value for it.
+#'     coloured by support in three tiers (High, Moderate, Low), using the
+#'     chosen `palette`. A cell is white when the tree does not recover the
+#'     clade at all, and gets the not-computed colour (red in the default
+#'     palette) when the tree recovers the clade but carries no support
+#'     value for it.
 #' }
 #'
 #' Users do not call this directly; [plot_phylorug()] calls it after drawing the
@@ -244,8 +245,8 @@ draw_cell <- function(xleft, ybottom, xright, ytop, cell, lwd = 0.2) {
 
 #' Map a support value to an integer bin
 #'
-#' Internal. Returns an integer bin: 4 = very high, 3 = high, 2 = moderate,
-#' 1 = low. NA passes through. When `support_type` is a recognized string,
+#' Internal. Returns an integer tier: 3 = high, 2 = moderate, 1 = low.
+#' NA passes through. When `support_type` is a recognized string,
 #' metric-specific thresholds are applied. When `support_type` is NULL,
 #' values >1 are divided by 100 and binned against universal 0-1 thresholds.
 #' Custom thresholds override both, keyed by metric name or `"universal"`.
@@ -275,14 +276,14 @@ bin_support <- function(value, support_type = NULL, thresholds = NULL) {
     value <- value / 100
   }
 
-  if (value >= th[["very_high"]]) return(4L)
-  if (value >= th[["high"]])      return(3L)
-  if (value >= th[["moderate"]])  return(2L)
+  if (value >= th[["high"]])     return(3L)
+  if (value >= th[["moderate"]]) return(2L)
   1L
 }
 #' Built-in bin thresholds per support measure
 #'
-#' Internal. Lower bound of each tier. When `support_type` is NULL,
+#' Internal. Lower bound of the High and Moderate tiers (Low is
+#' everything below `moderate`). When `support_type` is NULL,
 #' returns universal 0-1 thresholds for use with auto-normalized values.
 #' When a recognized string is passed, returns metric-specific thresholds
 #' on each metric's native scale. Unrecognized strings fall through to
@@ -291,27 +292,27 @@ bin_support <- function(value, support_type = NULL, thresholds = NULL) {
 #' @noRd
 default_thresholds <- function(support_type) {
   if (is.null(support_type) || is.na(support_type)) {
-    return(c(very_high = 0.95, high = 0.80, moderate = 0.50))
+    return(c(high = 0.95, moderate = 0.50))
   }
   switch(
     support_type,
-    ufboot         = c(very_high = 95,   high = 80,   moderate = 50),
-    sh_alrt        = c(very_high = 80,   high = 70,   moderate = 50),
-    lpp            = c(very_high = 0.95, high = 0.90, moderate = 0.50),
-    posterior      = c(very_high = 0.99, high = 0.95, moderate = 0.50),
-    jackknife      = c(very_high = 95,   high = 80,   moderate = 50),
-    bootstrap      = c(very_high = 95,   high = 80,   moderate = 50),
-    bremer_ratio   = c(very_high = 0.95, high = 0.80, moderate = 0.50),
-    transfer_boot  = c(very_high = 95,   high = 80,   moderate = 50),
+    ufboot         = c(high = 95,   moderate = 50),
+    sh_alrt        = c(high = 80,   moderate = 50),
+    lpp            = c(high = 0.95, moderate = 0.50),
+    posterior      = c(high = 0.99, moderate = 0.50),
+    jackknife      = c(high = 95,   moderate = 50),
+    bootstrap      = c(high = 95,   moderate = 50),
+    bremer_ratio   = c(high = 0.95, moderate = 0.50),
+    transfer_boot  = c(high = 95,   moderate = 50),
     # Unrecognized string: universal 0-1 thresholds
-    c(very_high = 0.95, high = 0.80, moderate = 0.50)
+    c(high = 0.95, moderate = 0.50)
   )
 }
 
-#' Check that every custom threshold set names all three required tiers
+#' Check that every custom threshold set names both required cutoffs
 #'
 #' Internal. `bin_support()`, `draw_threshold_legend()`'s `fmt_col()`, and the
-#' support-mode dot rule in `plot_phylorug()` all look up `th[["very_high"]]`
+#' support-mode dot rule in `plot_phylorug()` all look up `th[["high"]]`
 #' directly. A threshold vector missing that name returns `NULL` from `[[`,
 #' which then fails deep inside whichever of those three runs first with an
 #' unhelpful "argument is of length zero". This runs once, early, so a bad
@@ -323,23 +324,37 @@ default_thresholds <- function(support_type) {
 #' @noRd
 validate_thresholds <- function(thresholds) {
   if (is.null(thresholds)) return(invisible(NULL))
-  required <- c("very_high", "high", "moderate")
+  required <- c("high", "moderate")
   keys <- names(thresholds)
   for (i in seq_along(thresholds)) {
     key     <- if (!is.null(keys) && nzchar(keys[i])) keys[i] else paste0("[[", i, "]]")# nolint: line_length_linter.
     given   <- names(thresholds[[i]])
+    if ("very_high" %in% given) {
+      stop(
+        "`thresholds$", key, "` uses `very_high`, which was removed in ",
+        "phylorug 0.1.1. Support now has three tiers and two cutoffs: ",
+        "c(high = ..., moderate = ...). Use your old `very_high` value as ",
+        "`high`, e.g. c(high = 95, moderate = 50).",
+        call. = FALSE
+      )
+    }
     missing <- setdiff(required, given)
     if (length(missing) > 0L) {
       stop(
         "`thresholds$", key, "` is missing ",
-        if (length(missing) == 1L) "a required tier: " else "required tiers: ",
+        if (length(missing) == 1L) "a required cutoff: " else "required cutoffs: ",
         paste(missing, collapse = ", "),
-        ". Custom thresholds must name all three tiers -- very_high, high, ",
-        "moderate -- e.g. c(very_high = 97, high = 85, moderate = 50). Got: ",
+        ". Custom thresholds must name both cutoffs -- high and moderate -- ",
+        "e.g. c(high = 95, moderate = 50). Got: ",
         if (length(given) == 0L) "(no names)" else paste(given, collapse = ", "),# nolint: line_length_linter.
         ".",
         call. = FALSE
       )
+    }
+    th <- thresholds[[i]]
+    if (!(th[["high"]] > th[["moderate"]])) {
+      stop("`thresholds$", key, "`: `high` must be larger than `moderate`.",
+           call. = FALSE)
     }
   }
   invisible(NULL)
@@ -347,43 +362,38 @@ validate_thresholds <- function(thresholds) {
 
 #' Fill and pattern for an integer support bin
 #'
-#' Internal. Greyscale for all four support tiers -- very high through low --
-#' so the scale reads as one continuous progression. The not-recovered
-#' (white) and not-computed (red) states are handled in `resolve_cell()`,
-#' not here.
+#' Internal. Looks up the palette colour for a support tier
+#' (3 = high, 2 = moderate, 1 = low). The not-recovered (white) and
+#' not-computed states are handled in `resolve_cell()`, not here.
 #'
 #' @noRd
 bin_fill <- function(bin, pal = rug_palette("grey")) {
   if (is.na(bin)) {
-    return(list(fill = pal[["very_high"]], pattern = "none"))
+    return(list(fill = pal[["high"]], pattern = "none"))
   }
   switch(
     as.character(bin),
-    "4" = list(fill = pal[["very_high"]], pattern = "none"),
-    "3" = list(fill = pal[["high"]],      pattern = "none"),
-    "2" = list(fill = pal[["moderate"]],  pattern = "none"),
-    "1" = list(fill = pal[["low"]],       pattern = "none"),
-    list(fill = pal[["very_high"]], pattern = "none")
+    "3" = list(fill = pal[["high"]],     pattern = "none"),
+    "2" = list(fill = pal[["moderate"]], pattern = "none"),
+    "1" = list(fill = pal[["low"]],      pattern = "none"),
+    list(fill = pal[["high"]], pattern = "none")
   )
 }
 
 #' Colour palettes for rug cells
 #'
-#' Returns the named colours used for rug cells and legends. phylorug still
-#' sorts support into four bins (very high, high, moderate, low); every preset
-#' shows them as three tiers: High (very-high bin), Moderate (high and
-#' moderate bins, one colour) and Low (low bin).
+#' Returns the named colours used for rug cells and legends: one colour per
+#' support tier (High, Moderate, Low), plus not recovered and not computed.
 #'
 #' @param palette A preset name (see the `palette` argument of
-#'   [plot_phylorug()]) or a named character vector with all of `very_high`,
-#'   `high`, `moderate`, `low`, `absent` and `not_computed`.
+#'   [plot_phylorug()]) or a named character vector with all of `high`,
+#'   `moderate`, `low`, `absent` and `not_computed`.
 #'
 #' @return A named character vector of colours.
 #' @noRd
 rug_palette <- function(palette = "grey") {
-  # Three-tier preset: the high and moderate bins share one colour.
   mk3 <- function(high, moderate, low, not_computed) {
-    c(very_high = high, high = moderate, moderate = moderate, low = low,
+    c(high = high, moderate = moderate, low = low,
       absent = "white", not_computed = not_computed)
   }
   presets <- list(
@@ -415,6 +425,12 @@ rug_palette <- function(palette = "grey") {
     return(presets[[palette]])
   }
 
+  if ("very_high" %in% names(palette)) {
+    stop("A custom `palette` uses `very_high`, which was removed in ",
+         "phylorug 0.1.1. Name the colours ",
+         paste(required, collapse = ", "),
+         " (your old `very_high` colour is now `high`).", call. = FALSE)
+  }
   missing <- setdiff(required, names(palette))
   if (!is.character(palette) || length(missing) > 0L) {
     stop("A custom `palette` must be a named character vector with all of: ",

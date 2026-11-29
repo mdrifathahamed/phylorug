@@ -196,10 +196,20 @@ test_that("support mode runs with support_idx = 2", {
   )
 })
 
+test_that("the removed dot_on_very_high argument gives a clear error", {
+  expect_error(
+    on_null_device(
+      plot_phylorug(make_backbone(), make_npm(), mode = "support",
+                    dot_on_very_high = FALSE)
+    ),
+    "renamed to `dot_on_high`"
+  )
+})
+
 test_that("support mode accepts custom thresholds", {
   custom <- list(
-    sh_alrt = c(very_high = 98, high = 80, moderate = 50),
-    lpp     = c(very_high = 0.99, high = 0.95, moderate = 0.5)
+    sh_alrt = c(high = 98, moderate = 50),
+    lpp     = c(high = 0.99, moderate = 0.5)
   )
   expect_no_error(
     on_null_device(

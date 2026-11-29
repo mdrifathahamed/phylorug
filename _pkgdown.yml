@@ -1,4 +1,46 @@
 url: https://mdrifathahamed.github.io/phylorug/
 template:
-  bootstrap: 5
+    bootstrap: 5
+
+navbar:
+  structure:
+    left:  [intro, reference, articles, news]
+    right: [search, github]
+  components:
+    articles:
+      text: Tutorials
+      menu:
+      - text: Introduction to phylorug
+        href: articles/phylorug.html
+      - text: phylorug with ape and phytools
+        href: articles/phylorug-phytools.html
+
+articles:
+- title: Tutorials
+  navbar: ~
+  contents:
+  - phylorug
+  - phylorug-phytools
+
+reference:
+- title: Read and prepare trees
+  contents:
+  - read_trees
+  - check_taxa
+  - translate_tips
+  - prune_to_shared
+- title: Compare trees
+  contents:
+  - node_presence_matrix
+  - add_tree
+- title: Plot
+  desc: >
+    `plot_phylorug()` draws the whole figure. `add_rug_plots()` adds rug
+    plots to a tree you have already drawn with ape or phytools.
+  contents:
+  - plot_phylorug
+  - add_rug_plots
+- title: Example data
+  contents:
+  - sample_trees
 

@@ -29,7 +29,7 @@ plot_phylorug(
   dot_cex = NULL,
   support_label_cex = NULL,
   support_label_col = "red",
-  dot_on_very_high = TRUE,
+  dot_on_high = TRUE,
   hide_unsupported = TRUE,
   palette = "grey",
   legend_cex = 1,
@@ -63,18 +63,18 @@ generated the \code{npm} using \code{support_col = c(1, 2)}, passing \code{2} he
 the plotting engine to physically shade the grid cells using the second
 metric (stored in your list as \code{support_2}).}
 
-\item{thresholds}{Optional list overriding the built-in bin thresholds
-used in support mode. Support values are binned into four levels: very
-high, high, moderate, and low. Each entry supplies the lower bounds for
-the top three levels as a named numeric vector with exactly three names:
-\code{very_high}, \code{high}, and \code{moderate}. Any value below \code{moderate} is
-automatically binned as low, so no fourth cutpoint is needed. Key each
-entry by metric name when \code{support_type} was declared in
-\code{\link[=node_presence_matrix]{node_presence_matrix()}}, or by \code{"universal"} when it was not. Examples:
-\code{thresholds = list(ufboot = c(very_high = 97, high = 85, moderate = 50))}
-means UFBoot2 values >= 97 are very high, 85--96 are high, 50--84 are
-moderate, and < 50 are low.
-\code{thresholds = list(universal = c(very_high = 0.90, high = 0.70, moderate = 0.50))} applies a single scale to all trees. If \code{NULL}
+\item{thresholds}{Optional list overriding the built-in support cutoffs
+used in support mode. Each entry is a named numeric vector with two
+cutoffs, \code{high} and \code{moderate}, giving three tiers: values at or above
+\code{high} are \strong{High}, values from \code{moderate} up to \code{high} are
+\strong{Moderate}, and values below \code{moderate} are \strong{Low}. Key each entry
+by metric name when \code{support_type} was declared in
+\code{\link[=node_presence_matrix]{node_presence_matrix()}}, or by \code{"universal"} when it was not.
+Examples:
+\code{thresholds = list(ufboot = c(high = 97, moderate = 50))} means UFBoot2
+values >= 97 are High, 50--96 are Moderate, and < 50 are Low.
+\code{thresholds = list(universal = c(high = 0.90, moderate = 0.50))}
+applies a single scale to all trees. If \code{NULL}
 (default) and \code{support_type} was declared, default thresholds
 for each metric are used. If neither \code{support_type} nor \code{thresholds} is
 provided, universal thresholds (0.95 / 0.80 / 0.50) are applied.}
@@ -149,12 +149,12 @@ grid on the node.}
 
 \item{dot_identical}{Logical. Default \code{TRUE}. \strong{Presence mode only.} draws
 a small dot on backbone nodes where every comparison tree is identical in
-recovering the clade. Has no effect in support mode; see \code{dot_on_very_high}
+recovering the clade. Has no effect in support mode; see \code{dot_on_high}
 for the support-mode equivalent.}
 
 \item{dot_col, dot_cex}{Colour and size of the identical-clade dot. Defaults
 are \code{"black"} and NULL (auto-scales). Shared by both \code{dot_identical}
-(presence mode) and \code{dot_on_very_high} (support mode).}
+(presence mode) and \code{dot_on_high} (support mode).}
 
 \item{support_label_cex}{Numeric or \code{NULL}. Size of the backbone support
 labels. Default \code{NULL} auto-scales with tree size.}
@@ -162,13 +162,14 @@ labels. Default \code{NULL} auto-scales with tree size.}
 \item{support_label_col}{Colour of the backbone support labels. Default
 \code{"red"}.}
 
-\item{dot_on_very_high}{Logical. Default \code{TRUE}. \strong{Support mode only.}
+\item{dot_on_high}{Logical. Default \code{TRUE}. \strong{Support mode only.}
 Controls what a dot means there. When \code{TRUE}, a dot is drawn only where
 a clade is recovered by every comparison analysis AND every one of
-those analyses independently rates it very-high support. Anything less (not
-recovered everywhere, or recovered everywhere but not uniformly
-very-high) is drawn as a rug instead. Set to \code{FALSE} to turn off dots
-entirely in support mode: every node is then drawn as a rug, however
+those analyses independently rates it high support (at or above its
+\code{high} cutoff). Anything less (not recovered everywhere, or
+recovered everywhere but not uniformly high) is drawn as a rug plot
+instead. Set to \code{FALSE} to turn off dots entirely in support mode:
+every node is then drawn as a rug plot, however
 strong or weak its support, the most conservative and transparent
 option. Has no effect in presence mode; see \code{dot_identical} for the
 presence-mode equivalent.}
@@ -180,25 +181,30 @@ rug signals that the clade is unique to the backbone topology. Set to
 you want every internal node to carry a visible grid for annotation or
 figure editing.}
 
-\item{palette}{Colours of the rug cells. phylorug sorts support into four
-bins and every preset shows them as three tiers: \strong{High} (the very-high
-bin: SH-aLRT >= 80, UFBoot2 >= 95, LPP >= 0.95), \strong{Moderate} (the high
-and moderate bins together, e.g. SH-aLRT 50-79) and \strong{Low} (below 50 or
-0.50). Not recovered is always white. Presets (High / Moderate / Low /
+\item{palette}{Colours of the rug cells, one per support tier:
+\strong{High} (by default SH-aLRT >= 80, UFBoot2 >= 95, LPP >= 0.95),
+\strong{Moderate} (e.g. SH-aLRT 50-79) and \strong{Low} (below 50 or 0.50). Not
+recovered is always white. Presets (High / Moderate / Low /
 not computed):
 \itemize{
 \item \code{"grey"} (default): black / grey / light grey / red.
 \item \code{"classic"}: green / blue / light grey / yellow.
 \item \code{"brewer_set1"}, \code{"brewer_paired"}, \code{"brewer_dark2"}: from
-RColorBrewer (Set1, Paired, Dark2).
-\item \code{"okabe_ito"}: the colour-blind-safe Okabe-Ito colours.
-\item \code{"npg"}, \code{"lancet"}, \code{"nejm"}: journal palettes from the ggsci
-package (Nature Publishing Group, The Lancet, NEJM).
+ColorBrewer (Set1, Paired, Dark2; Harrower and Brewer 2003), as in
+the RColorBrewer package. This product includes color
+specifications and designs developed by Cynthia Brewer
+(\url{https://colorbrewer2.org/}).
+\item \code{"okabe_ito"}: the colour-blind-safe Okabe-Ito colours
+(Okabe and Ito 2008).
+\item \code{"npg"}, \code{"lancet"}, \code{"nejm"}: journal-inspired palettes from
+the ggsci package (Xiao), named after Nature Publishing Group, The
+Lancet and NEJM.
 \item \code{"ggplot2_hue"}: the ggplot2 default colours.
 }
-A named character vector with all of \code{very_high}, \code{high}, \code{moderate},
-\code{low}, \code{absent} and \code{not_computed} gives custom colours. Give \code{high} and
-\code{moderate} different colours to show all four bins.}
+Only the colour values are used; none of these packages is needed to
+run phylorug.
+For custom colours, give a named character vector with all of \code{high},
+\code{moderate}, \code{low}, \code{absent} (not recovered) and \code{not_computed}.}
 
 \item{legend_cex}{Numeric. Multiplies the size of both legends (squares
 and text). Default \code{1} keeps the automatic size; \code{2} doubles it.}
@@ -229,7 +235,7 @@ presence mode, a dot means every comparison analysis recovered the clade;
 control this with \code{dot_identical}, setting it to \code{FALSE} to show rug
 plots on every node, even unanimous ones. In support mode, a dot means
 every comparison analysis recovered the clade and every one independently
-rates it very-high support, control this with \code{dot_on_very_high}, setting it
+rates it high support, control this with \code{dot_on_high}, setting it
 to \code{FALSE} to show rug plots on every node regardless of support level. Dot
 appearance (\code{dot_col}, \code{dot_cex}) is shared across both modes.
 }
@@ -240,8 +246,8 @@ others   <- sample_trees[names(sample_trees) != "70p_uce"]
 support_type <- c(
   "70p_ASTRAL_partition_entropy" = "lpp",
   "70p_ASTRAL_uce"               = "lpp",
-  "70p_ghost"                    = "ufboot",
-  "70p_partition_entropy"        = "ufboot"
+  "70p_ghost"                    = "sh_alrt",
+  "70p_partition_entropy"        = "sh_alrt"
 )
 npm_st <- node_presence_matrix(backbone, others,
                                support_col = 1,
@@ -285,6 +291,18 @@ plot_phylorug(backbone, npm_st,
               file  = tmp5,
               nodes = as.integer(rownames(npm_st$presence))[1:2])
 unlink(tmp5)
+}
+\references{
+Harrower, M. and Brewer, C. A. (2003). ColorBrewer.org: an online tool
+for selecting colour schemes for maps. \emph{The Cartographic Journal},
+40(1), 27-37.
+
+Okabe, M. and Ito, K. (2008). Color Universal Design (CUD): how to make
+figures and presentations that are friendly to colorblind people.
+\url{https://jfly.uni-koeln.de/color/}
+
+Xiao, N. ggsci: Scientific Journal and Sci-Fi Themed Color Palettes for
+'ggplot2'. R package. \url{https://CRAN.R-project.org/package=ggsci}
 }
 \seealso{
 \code{\link[=node_presence_matrix]{node_presence_matrix()}} to build the input data,

@@ -35,7 +35,13 @@ to their support metrics (e.g. \code{"ufboot"}, \code{"sh_alrt"}, \code{"lpp"},
 \code{"jackknife"}). Stored as an attribute of the returned list and used
 automatically by \code{\link[=plot_phylorug]{plot_phylorug()}} when \code{mode = "support"}. If omitted,
 \code{\link[=plot_phylorug]{plot_phylorug()}} will auto-normalize support values and apply universal
-thresholds.}
+thresholds. Name the metric of the value that will be plotted: for
+IQ-TREE labels such as \code{"98.9/98"} (SH-aLRT/UFBoot2), the first value is
+SH-aLRT, so use \code{"sh_alrt"} when plotting \code{support_idx = 1}.
+
+If you reroot trees before calling this function, use
+\code{ape::root(tree, outgroup, resolve.root = TRUE, edgelabel = TRUE)}.
+Without \code{edgelabel = TRUE}, ape moves support values to the wrong nodes.}
 
 \item{pool_threshold}{Numeric between 0 and 1. Controls how pools of
 equally optimal trees are scored. \code{1.0} (default) = strict consensus,
@@ -133,8 +139,8 @@ rugmt$support_2       # second metric (UFBoot2)
 support_type <- c(
   "70p_ASTRAL_partition_entropy" = "lpp",
   "70p_ASTRAL_uce"               = "lpp",
-  "70p_ghost"                    = "ufboot",
-  "70p_partition_entropy"        = "ufboot"
+  "70p_ghost"                    = "sh_alrt",
+  "70p_partition_entropy"        = "sh_alrt"
 )
 npm_typed <- node_presence_matrix(backbone, others,
                                   support_type = support_type)

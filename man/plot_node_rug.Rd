@@ -83,10 +83,11 @@ and white for absent. Grey cells appear only when \code{pool_threshold = 0}
 was used in \code{\link[=node_presence_matrix]{node_presence_matrix()}}, indicating partial recovery
 across a pool of equally optimal trees.
 \item Tier 2, support: \code{support} is non-NULL. Recovered cells are
-shaded by binned support strength, black (very high) through three
-progressively lighter greys down to low. A cell is white when the
-tree does not recover the clade at all, and red when the tree
-recovers the clade but carries no support value for it.
+coloured by support in three tiers (High, Moderate, Low), using the
+chosen \code{palette}. A cell is white when the tree does not recover the
+clade at all, and gets the not-computed colour (red in the default
+palette) when the tree recovers the clade but carries no support
+value for it.
 }
 
 Users do not call this directly; \code{\link[=plot_phylorug]{plot_phylorug()}} calls it after drawing the
