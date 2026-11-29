@@ -92,6 +92,13 @@ to diagnose the discrepancies and
 [`prune_to_shared()`](https://mdrifathahamed.github.io/phylorug/reference/prune_to_shared.md)
 to harmonize the backbone and comparison tree taxa.
 
+A comparison tree may contain extra taxa that are not in the backbone.
+These are pruned from an internal copy of the tree (with a message)
+before clades are compared, because a clade key includes every
+descendant taxon: a backbone clade (A, B) would otherwise never match
+the grouping (A, B, X) and would be scored as a false absence. The tree
+object you supplied is not modified.
+
 The function always computes both a presence matrix and a support matrix
 in a single pass. The plotting function
 [`plot_phylorug()`](https://mdrifathahamed.github.io/phylorug/reference/plot_phylorug.md)

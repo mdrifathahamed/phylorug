@@ -128,6 +128,12 @@ containing that taxon, scoring such a clade as 'absent' would introduce a
 false negative. The function therefore enforces strict taxon matching. Use
 <code><a href="check_taxa.html">check_taxa()</a></code> to diagnose the discrepancies and <code><a href="prune_to_shared.html">prune_to_shared()</a></code> to
 harmonize the backbone and comparison tree taxa.</p>
+<p>A comparison tree may contain extra taxa that are not in the backbone.
+These are pruned from an internal copy of the tree (with a message) before
+clades are compared, because a clade key includes every descendant taxon:
+a backbone clade (A, B) would otherwise never match the grouping (A, B, X)
+and would be scored as a false absence. The tree object you supplied is
+not modified.</p>
 <p>The function always computes both a presence matrix and a support matrix
 in a single pass. The plotting function <code><a href="plot_phylorug.html">plot_phylorug()</a></code> decides which to
 use based on the visualisation context.</p>
