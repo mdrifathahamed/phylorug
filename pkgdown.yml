@@ -2,8 +2,9 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
+  phylorug-phytools: phylorug-phytools.html
   phylorug: phylorug.html
-last_built: 2026-11-29T09:41Z
+last_built: 2026-11-29T10:21Z
 urls:
   reference: https://mdrifathahamed.github.io/phylorug/reference
   article: https://mdrifathahamed.github.io/phylorug/articles

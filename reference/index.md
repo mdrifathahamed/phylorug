@@ -2,6 +2,8 @@
 
 ## All functions
 
+- [`add_rug_plots()`](https://mdrifathahamed.github.io/phylorug/reference/add_rug_plots.md)
+  : Add rug plots to a tree that is already plotted
 - [`add_tree()`](https://mdrifathahamed.github.io/phylorug/reference/add_tree.md)
   : Add a comparison tree to an existing node presence matrix
 - [`check_taxa()`](https://mdrifathahamed.github.io/phylorug/reference/check_taxa.md)
