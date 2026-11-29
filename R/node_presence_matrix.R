@@ -18,6 +18,13 @@
 #' [check_taxa()] to diagnose the discrepancies and [prune_to_shared()] to
 #' harmonize the backbone and comparison tree taxa.
 #'
+#' A comparison tree may contain extra taxa that are not in the backbone.
+#' These are pruned from an internal copy of the tree (with a message) before
+#' clades are compared, because a clade key includes every descendant taxon:
+#' a backbone clade (A, B) would otherwise never match the grouping (A, B, X)
+#' and would be scored as a false absence. The tree object you supplied is
+#' not modified.
+#'
 #' The function always computes both a presence matrix and a support matrix
 #' in a single pass. The plotting function [plot_phylorug()] decides which to
 #' use based on the visualisation context.
@@ -241,7 +248,28 @@ node_presence_matrix <- function(backbone,
   })
 
   for (j in seq_along(trees)) {
-    pool      <- as_pool(trees[[j]])
+    pool <- as_pool(trees[[j]])
+
+    # Remove taxa not in the backbone before making clade keys.
+    # Otherwise the backbone clade "A|B" never matches "A|B|X".
+    extra <- unique(unlist(lapply(pool, function(tr) {
+      setdiff(tr$tip.label, bb_taxa)
+    })))
+    if (length(extra) > 0L) {
+      message(
+        "`", nm[j], "` contains ", length(extra),
+        " taxa not in the backbone: ",
+        paste(utils::head(extra, 5L), collapse = ", "),
+        if (length(extra) > 5L) ", ..." else "",
+        ". These are pruned internally before comparing clades. ",
+        "The original tree object is not modified."
+      )
+      pool <- lapply(pool, function(tr) {
+        drop <- intersect(tr$tip.label, extra)
+        if (length(drop) == 0L) tr else ape::drop.tip(tr, drop)
+      })
+    }
+
     pool_keys <- lapply(pool, clade_keys)
 
     for (i in seq_along(bb_nodes)) {

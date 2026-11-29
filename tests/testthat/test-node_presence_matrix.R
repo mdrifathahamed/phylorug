@@ -170,6 +170,28 @@ test_that("accepts a comparison tree with extra taxa", {
   expect_no_error(node_presence_matrix(make_backbone(), trees))
 })
 
+test_that("extra taxa inside a clade do not cause a false absence", {
+  bb    <- ape::read.tree(text = "(((A,B),C),(D,E));")
+  trees <- list(big = ape::read.tree(text = "((((A,X),B),C),(D,E));"))
+  res   <- suppressMessages(node_presence_matrix(bb, trees))
+  expect_true(all(res$presence[, "big"] == 1))
+})
+
+test_that("extra taxa give a message naming the tree", {
+  bb    <- ape::read.tree(text = "(((A,B),C),(D,E));")
+  trees <- list(big = ape::read.tree(text = "((((A,X),B),C),(D,E));"))
+  expect_message(node_presence_matrix(bb, trees), "big.*not in the backbone")
+})
+
+test_that("pruning extra taxa keeps the support of the remaining clade", {
+  bb    <- ape::read.tree(text = "(((A,B),C),(D,E));")
+  trees <- list(big = ape::read.tree(
+    text = "((((A,X)70,B)90,C)95,(D,E)99)100;"))
+  res   <- suppressMessages(node_presence_matrix(bb, trees))
+  ab    <- as.character(ape::getMRCA(bb, c("A", "B")))
+  expect_equal(res$support_1[ab, "big"], 90)
+})
+
 test_that("error lists all trees missing taxa when multiple fail", {
   trees <- list(
     gappy1 = ape::read.tree(text = "((A,B),(D,E));"),    # missing C
