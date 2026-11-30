@@ -50,7 +50,7 @@ and, in support mode, how strongly it supported it.
 
 ## Brief history
 
-Wheeler (1995) introduced a matrix plot to show how clade recovery varied
+Wheeler (1995) introduced a matrix to show how clade recovery varied
 across analytical parameters. Each cell represented a combination of gap cost
 and transversion-transition ratio, and was marked according to whether the
 clade was recovered as monophyletic, left unresolved, or resolved as
@@ -95,6 +95,8 @@ separate facts.
 This tutorial covers the full workflow with `plot_phylorug()`. If you
 want to draw the tree yourself with ape or phytools (coloured branches,
 painted clades, stochastic maps), see the second tutorial,
+
+###phylorug with ape and phytools
 [phylorug with ape and phytools](https://mdrifathahamed.github.io/phylorug/articles/phylorug-phytools.html)
 (`vignette("phylorug-phytools")`).
 
