@@ -66,39 +66,40 @@
 </div>
 <!-- badges: start -->
 
-<p><strong>phylorug</strong> is an R package for comparing and visualizing clade recovery and support across phylogenetic trees. It takes a set of trees from different inference pipelines, datasets, or statistical models, all representing the same focal group of organisms. <em>phylorug</em> draws a compact coloured grid, a <strong>rug plot</strong>, at each internal node of a reference tree, showing which clades are stable across trees and which are not. In presence mode, nodes recovered by all comparison trees appear as solid dots; in support mode, a dot means every comparison tree also rates the clade as high support. Contested or mixed-support nodes get a full <strong>rug plot</strong> showing each analysis individually.</p>
+<p><strong>phylorug</strong> is an R package for comparing phylogenetic trees clade by clade. It takes any number of trees inferred for the same taxa with different inference pipelines, datasets or statistical models, and draws a compact coloured grid, a <strong>rug plot</strong>, at each internal node of a reference tree, with one cell per comparison tree; thus, a single figure shows which clades are recovered and supported across the trees, and where the trees conflict. In presence mode, a solid dot replaces the rug plot at nodes recovered by all comparison trees. In support mode, the dot is stricter: every comparison tree must also rate the clade as high support. Contested or mixed-support nodes keep a full <strong>rug plot</strong>, which shows each analysis individually.</p>
+<div class="section level2">
+<h2 id="a-phylogenetic-rug-plot-made-with-phylorug">A phylogenetic rug plot made with phylorug<a class="anchor" aria-label="anchor" href="#a-phylogenetic-rug-plot-made-with-phylorug"></a>
+</h2>
+<figure><img src="reference/figures/README-beetles.png" alt="Support mode: rug plots comparing five phylogenetic trees of 43 Onthophagina taxa from the bundled beetles_70p data"><figcaption aria-hidden="true">
+Support mode: rug plots comparing five phylogenetic trees of 43 Onthophagina taxa from the bundled beetles_70p data
+</figcaption></figure><p>Five analyses of 43 dung beetle taxa from the bundled <code>beetles_70p</code> data (Montanaro, Lopes et al. 2026): an IQ-TREE backbone compared with a partitioned IQ-TREE, a GHOST and two ASTRAL analyses, in support mode with the <code>"classic"</code> palette and rug plots centred on the nodes. Each cell is one comparison tree: green, blue and light grey mark high, moderate and low support, and white means the clade was not recovered. One very long branch is shortened for display.</p>
+<p>High support is not the same as stability: 11 of the 36 clades with full backbone support (SH-aLRT/UFBoot2 100/100) are missing from at least one of the other four trees.</p>
+</div>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p>Phylogenomic studies routinely apply multiple analytical approaches to infer relationships within a focal group of organisms. Different inference methods, datasets, and models yield trees that may differ in topology and report clade support using different metrics and formats. Assessing the robustness of phylogenetic results therefore requires comparing clade recovery and support across analyses, typically relative to a selected backbone tree.</p>
+<p>Phylogenetic studies routinely apply multiple analytical approaches to infer relationships within a focal group of organisms. Different inference methods, datasets, and models yield trees that may differ in topology (incongruence) and report clade support using different metrics and formats. Assessing the robustness of phylogenetic results therefore requires comparing clade recovery and support across analyses, typically relative to a selected backbone tree.</p>
 <p>A convenient way to visualize such comparisons is a phylogenetic <strong>rug plot</strong>, in which each node of the backbone tree is associated with a series of cells representing different analyses. Each cell indicates whether a clade was recovered and, where applicable, its level of support. <strong>Rug plots</strong> give an intuitive overview of clade stability across alternative phylogenetic analyses, but compiling them manually is tedious and time-consuming. Despite the extensive use of R in the phylogenetics community, no dedicated R package exists for generating such plots.</p>
 <p><em>phylorug</em> fills this gap. It operates in two modes:</p>
 </div>
 <div class="section level2">
 <h2 id="presence-mode">Presence mode<a class="anchor" aria-label="anchor" href="#presence-mode"></a>
 </h2>
-<figure><img src="reference/figures/README-presence.png" alt="Presence mode rug plot on a 9-taxon beetle subset"><figcaption aria-hidden="true">
-Presence mode rug plot on a 9-taxon beetle subset
+<figure><img src="reference/figures/README-presence.png" alt="Presence mode: rug plots comparing clade recovery across five phylogenetic trees of 9 beetle taxa"><figcaption aria-hidden="true">
+Presence mode: rug plots comparing clade recovery across five phylogenetic trees of 9 beetle taxa
 </figcaption></figure><p>Black/white cells showing whether each analysis recovered a given clade or not. Stable nodes appear as black dots; contested nodes show a <strong>rug plot</strong>.</p>
 </div>
 <div class="section level2">
 <h2 id="support-mode">Support mode<a class="anchor" aria-label="anchor" href="#support-mode"></a>
 </h2>
-<figure><img src="reference/figures/README-support.png" alt="Support mode rug plot on a 9-taxon beetle subset"><figcaption aria-hidden="true">
-Support mode rug plot on a 9-taxon beetle subset
+<figure><img src="reference/figures/README-support.png" alt="Support mode: rug plots comparing clade support across five phylogenetic trees of 9 beetle taxa"><figcaption aria-hidden="true">
+Support mode: rug plots comparing clade support across five phylogenetic trees of 9 beetle taxa
 </figcaption></figure><p>Each cell is coloured by how strongly that analysis supports the clade, in three tiers: <strong>high</strong>, <strong>moderate</strong> and <strong>low</strong>. White means the clade was not recovered; a fourth colour means it was recovered but has no support value (“not computed”). The figure above uses <code>palette = "classic"</code>: green, blue and light grey, with yellow for not computed. The default, <code>palette = "grey"</code>, uses black, grey and pale grey and prints well in black and white.</p>
 <p>Ten palettes are available, including colour-blind-safe Okabe-Ito and palettes from RColorBrewer and ggsci; see <code><a href="reference/plot_phylorug.html">?plot_phylorug</a></code> for the list.</p>
 <p>Each support value is binned against its own metric’s thresholds: UFBoot2 95 and LPP 0.95 are never treated as equivalent. Default thresholds are provided, but users are encouraged to set their own.</p>
 <p>In support mode a dot is stricter than in presence mode: it appears only where every comparison analysis recovers the clade <em>and</em> rates it high support. A clade recovered everywhere but with weaker or missing support in even one analysis is drawn as a full <strong>rug plot</strong> instead. Set <code>dot_on_high = FALSE</code> to draw a grid at every node.</p>
 <p>The entire workflow runs in R, from reading raw tree files to publication-ready figures. The package was developed around a dung beetle phylogenomic dataset (Montanaro, Lopes et al. 2026) and includes three bundled datasets so users can try the pipeline on real data before applying it to their own.</p>
 <p><strong>Figures show a 9-taxon subset of <code>sample_trees</code> (tip labels cleaned) for readability. One very long branch is shortened for display.</strong></p>
-</div>
-<div class="section level2">
-<h2 id="a-real-example-43-dung-beetle-taxa">A real example: 43 dung beetle taxa<a class="anchor" aria-label="anchor" href="#a-real-example-43-dung-beetle-taxa"></a>
-</h2>
-<figure><img src="reference/figures/README-beetles.png" alt="Support mode on 43 Onthophagina taxa from the bundled beetles_70p data"><figcaption aria-hidden="true">
-Support mode on 43 Onthophagina taxa from the bundled beetles_70p data
-</figcaption></figure><p>The bundled <code>beetles_70p</code> data (Montanaro, Lopes et al. 2026): an IQ-TREE backbone compared with a partitioned IQ-TREE, a GHOST and two ASTRAL analyses, in support mode with the <code>"classic"</code> palette and rug plots centred on the nodes. One very long branch is shortened for display.</p>
 <div class="section level3">
 <h3 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h3>
@@ -177,7 +178,7 @@ Support mode on 43 Onthophagina taxa from the bundled beetles_70p data
 <div class="section level3">
 <h3 id="dependencies">Dependencies<a class="anchor" aria-label="anchor" href="#dependencies"></a>
 </h3>
-<p><strong>phylorug</strong> depends on <a href="https://CRAN.R-project.org/package=ape" class="external-link">ape</a> and <a href="https://CRAN.R-project.org/package=phangorn" class="external-link">phangorn</a>. No other external dependencies are required.</p>
+<p><strong>phylorug</strong> requires R (&gt;= 4.1.0) and imports only <a href="https://CRAN.R-project.org/package=ape" class="external-link">ape</a> and <a href="https://CRAN.R-project.org/package=phangorn" class="external-link">phangorn</a>; everything else it uses comes with base R. <a href="https://CRAN.R-project.org/package=phytools" class="external-link">phytools</a> is optional and is needed only for the phytools tutorial.</p>
 </div>
 <div class="section level3">
 <h3 id="additional-features">Additional features<a class="anchor" aria-label="anchor" href="#additional-features"></a>
@@ -193,7 +194,7 @@ Support mode on 43 Onthophagina taxa from the bundled beetles_70p data
 </li>
 <li>Unanimous nodes are collapsed to dots by default. In presence mode, <code>dot_identical = FALSE</code> shows rug plots on every node. In support mode, <code>dot_on_high = FALSE</code> does the same, revealing support variation even at unanimous nodes.</li>
 <li>
-<em>phylorug</em> draws rug plot visualizations directly on the nodes of a reference phylogenetic tree, and lets users choose which nodes to visualize.</li>
+<code>nodes</code> lets users choose which nodes get rug plots, so the rest of the tree stays clean and only the nodes of interest show rug plots.</li>
 <li>Saves directly to PDF, PNG, or JPEG via the <code>file</code> argument.</li>
 </ul>
 </div>
@@ -215,7 +216,7 @@ Support mode on 43 Onthophagina taxa from the bundled beetles_70p data
 <h3 id="acknowledgements">Acknowledgements<a class="anchor" aria-label="anchor" href="#acknowledgements"></a>
 </h3>
 <p>This package was developed at the Finnish Museum of Natural History (LUOMUS) (<a href="https://www.helsinki.fi/en/luomus" class="external-link uri">https://www.helsinki.fi/en/luomus</a>), University of Helsinki, as part of an MSc thesis in Ecology and Evolutionary Biology under the supervision of Sergei Tarasov and J. Salvador Arias.</p>
-<p>The rug-plot concept traces to Wheeler (1995), was named “Navajo rugs” by Giribet (2003), and automated by Sanders (2010, Cladescan) and Machado (2015, YBYRÁ). <strong>phylorug</strong> extends this lineage into R and beyond parameter sensitivity to modern phylogenomic workflows.</p>
+<p>In phylogenetics, rug plots were first used by Wheeler (1995) as “analysis space plots” and were later named “Navajo rugs” by Giribet (2003). Cladescan (Sanders 2010) and YBYRÁ (Machado 2015) first automated their generation. <strong>phylorug</strong> brings rug plots to R and extends them from parameter sensitivity to comparing trees from different phylogenetic analyses. The full references are in <code><a href="articles/phylorug.html">vignette("phylorug")</a></code>.</p>
 </div>
 </div>
 </div>
