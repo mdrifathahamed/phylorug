@@ -1,6 +1,15 @@
 url: https://mdrifathahamed.github.io/phylorug/
+
 template:
-    bootstrap: 5
+  bootstrap: 5
+
+home:
+  title: "phylorug: Phylogenetic Tree Comparison with Rug Plots in R"
+  description: >
+    Compare any number of phylogenetic trees clade by clade. phylorug
+    draws a phylogenetic rug plot on every node of a reference tree,
+    showing clade recovery and node support, and where the trees agree
+    and conflict.
 
 navbar:
   structure:
@@ -43,4 +52,3 @@ reference:
 - title: Example data
   contents:
   - sample_trees
-

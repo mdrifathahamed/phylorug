@@ -56,17 +56,17 @@ of the other four trees.
 Phylogenetic studies routinely apply multiple analytical approaches to
 infer relationships within a focal group of organisms. Different
 inference methods, datasets, and models yield trees that may differ in
-topology (incongruence) and report clade support using different metrics
+topology (incongruence) and report nodal support using different metrics
 and formats. Assessing the robustness of phylogenetic results therefore requires
 comparing clade recovery and support across analyses, typically relative
 to a selected backbone tree.
 
-A convenient way to visualize such comparisons is a phylogenetic **rug plot**,
-in which each node of the backbone tree is associated with a
-series of cells representing different analyses. Each cell indicates
-whether a clade was recovered and, where applicable, its level of
-support. **Rug plots** give an intuitive overview of clade stability across
-alternative phylogenetic analyses, but compiling them manually is tedious
+A convenient way to visualize this kind of phylogenetic tree comparison
+is a phylogenetic **rug plot**, in which each node of the backbone tree is 
+associated with a series of cells representing different analyses. Each cell 
+indicates whether a clade was recovered and, where applicable, its level of
+support. **Rug plots** give an intuitive, clade-level overview of stability 
+across alternative phylogenetic analyses, but compiling them manually is tedious
 and time-consuming. Despite the extensive use of R in the phylogenetics
 community, no dedicated R package exists for generating such plots.
 
@@ -96,7 +96,10 @@ palettes from RColorBrewer and ggsci; see `?plot_phylorug` for the list.
 
 Each support value is binned against its own metric's thresholds: UFBoot2 95 and
 LPP 0.95 are never treated as equivalent. Default thresholds are provided, 
-but users are encouraged to set their own.
+but users are encouraged to set their own. Supported metrics are
+UFBoot2, SH-aLRT, standard bootstrap, transfer bootstrap, jackknife,
+Bayesian posterior probability, ASTRAL local posterior probability (LPP)
+and Bremer support (as a ratio).
 
 In support mode a dot is stricter than in presence mode: it appears only where
 every comparison analysis recovers the clade *and* rates it high support.
