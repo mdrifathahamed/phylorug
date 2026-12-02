@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Visualize Clade Recovery and Support Across Phylogenetic Trees • phylorug</title>
+<title>phylorug: Phylogenetic Tree Comparison with Rug Plots in R • phylorug</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -14,9 +14,11 @@
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Visualize Clade Recovery and Support Across Phylogenetic Trees">
-<meta name="description" content="Generates rug plots on a reference tree to compare and visualize multiple phylogenetic trees clade by clade. Records clade recovery and node support and draws them on every internal node as a phylogenetic rug plot, a small grid with one cell per comparison tree. Accepts any number of trees from different phylogenetic and phylogenomic analyses, with node support in different metrics, and shows where the trees agree and where they conflict (incongruence).">
-<meta property="og:description" content="Generates rug plots on a reference tree to compare and visualize multiple phylogenetic trees clade by clade. Records clade recovery and node support and draws them on every internal node as a phylogenetic rug plot, a small grid with one cell per comparison tree. Accepts any number of trees from different phylogenetic and phylogenomic analyses, with node support in different metrics, and shows where the trees agree and where they conflict (incongruence).">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="phylorug: Phylogenetic Tree Comparison with Rug Plots in R">
+<meta name="description" content="Compare any number of phylogenetic trees clade by clade. phylorug draws a phylogenetic rug plot on every node of a reference tree, showing clade recovery and node support, and where the trees agree and conflict.
+">
+<meta property="og:description" content="Compare any number of phylogenetic trees clade by clade. phylorug draws a phylogenetic rug plot on every node of a reference tree, showing clade recovery and node support, and where the trees agree and conflict.
+">
 <meta property="og:image" content="https://mdrifathahamed.github.io/phylorug/logo.png">
 </head>
 <body>
@@ -78,8 +80,8 @@ Support mode: rug plots comparing five phylogenetic trees of 43 Onthophagina tax
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p>Phylogenetic studies routinely apply multiple analytical approaches to infer relationships within a focal group of organisms. Different inference methods, datasets, and models yield trees that may differ in topology (incongruence) and report clade support using different metrics and formats. Assessing the robustness of phylogenetic results therefore requires comparing clade recovery and support across analyses, typically relative to a selected backbone tree.</p>
-<p>A convenient way to visualize such comparisons is a phylogenetic <strong>rug plot</strong>, in which each node of the backbone tree is associated with a series of cells representing different analyses. Each cell indicates whether a clade was recovered and, where applicable, its level of support. <strong>Rug plots</strong> give an intuitive overview of clade stability across alternative phylogenetic analyses, but compiling them manually is tedious and time-consuming. Despite the extensive use of R in the phylogenetics community, no dedicated R package exists for generating such plots.</p>
+<p>Phylogenetic studies routinely apply multiple analytical approaches to infer relationships within a focal group of organisms. Different inference methods, datasets, and models yield trees that may differ in topology (incongruence) and report nodal support using different metrics and formats. Assessing the robustness of phylogenetic results therefore requires comparing clade recovery and support across analyses, typically relative to a selected backbone tree.</p>
+<p>A convenient way to visualize this kind of phylogenetic tree comparison is a phylogenetic <strong>rug plot</strong>, in which each node of the backbone tree is associated with a series of cells representing different analyses. Each cell indicates whether a clade was recovered and, where applicable, its level of support. <strong>Rug plots</strong> give an intuitive, clade-level overview of stability across alternative phylogenetic analyses, but compiling them manually is tedious and time-consuming. Despite the extensive use of R in the phylogenetics community, no dedicated R package exists for generating such plots.</p>
 <p><em>phylorug</em> fills this gap. It operates in two modes:</p>
 </div>
 <div class="section level2">
@@ -96,7 +98,7 @@ Presence mode: rug plots comparing clade recovery across five phylogenetic trees
 Support mode: rug plots comparing clade support across five phylogenetic trees of 9 beetle taxa
 </figcaption></figure><p>Each cell is coloured by how strongly that analysis supports the clade, in three tiers: <strong>high</strong>, <strong>moderate</strong> and <strong>low</strong>. White means the clade was not recovered; a fourth colour means it was recovered but has no support value (“not computed”). The figure above uses <code>palette = "classic"</code>: green, blue and light grey, with yellow for not computed. The default, <code>palette = "grey"</code>, uses black, grey and pale grey and prints well in black and white.</p>
 <p>Ten palettes are available, including colour-blind-safe Okabe-Ito and palettes from RColorBrewer and ggsci; see <code><a href="reference/plot_phylorug.html">?plot_phylorug</a></code> for the list.</p>
-<p>Each support value is binned against its own metric’s thresholds: UFBoot2 95 and LPP 0.95 are never treated as equivalent. Default thresholds are provided, but users are encouraged to set their own.</p>
+<p>Each support value is binned against its own metric’s thresholds: UFBoot2 95 and LPP 0.95 are never treated as equivalent. Default thresholds are provided, but users are encouraged to set their own. Supported metrics are UFBoot2, SH-aLRT, standard bootstrap, transfer bootstrap, jackknife, Bayesian posterior probability, ASTRAL local posterior probability (LPP) and Bremer support (as a ratio).</p>
 <p>In support mode a dot is stricter than in presence mode: it appears only where every comparison analysis recovers the clade <em>and</em> rates it high support. A clade recovered everywhere but with weaker or missing support in even one analysis is drawn as a full <strong>rug plot</strong> instead. Set <code>dot_on_high = FALSE</code> to draw a grid at every node.</p>
 <p>The entire workflow runs in R, from reading raw tree files to publication-ready figures. The package was developed around a dung beetle phylogenomic dataset (Montanaro, Lopes et al. 2026) and includes three bundled datasets so users can try the pipeline on real data before applying it to their own.</p>
 <p><strong>Figures show a 9-taxon subset of <code>sample_trees</code> (tip labels cleaned) for readability. One very long branch is shortened for display.</strong></p>
