@@ -215,7 +215,11 @@ draws no scale bar. Ignored for trees without branch lengths.}
 
 \item{...}{Additional arguments passed to \code{\link[ape:plot.phylo]{ape::plot.phylo()}}, such as
 \code{cex}, \code{edge.width}, \code{font}, \code{label.offset}, or \code{align.tip.label}.
-These override the automatic scaling when provided.}
+These override the automatic scaling when provided. The layout is fitted
+to the device: the outer margin is 0.1 in on every side (set \code{mar} to
+change it), the tip labels end at the right edge, and the legends take
+only the band they need. Supply \code{x.lim} or \code{y.lim} to set the limits
+yourself.}
 }
 \value{
 Invisibly, the file path if a file was written, or \code{NULL} if plotted

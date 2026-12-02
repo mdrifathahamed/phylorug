@@ -193,7 +193,11 @@
 #'
 #' @param ... Additional arguments passed to [ape::plot.phylo()], such as
 #'   `cex`, `edge.width`, `font`, `label.offset`, or `align.tip.label`.
-#'   These override the automatic scaling when provided.
+#'   These override the automatic scaling when provided. The layout is fitted
+#'   to the device: the outer margin is 0.1 in on every side (set `mar` to
+#'   change it), the tip labels end at the right edge, and the legends take
+#'   only the band they need. Supply `x.lim` or `y.lim` to set the limits
+#'   yourself.
 #'
 #' @returns Invisibly, the file path if a file was written, or `NULL` if plotted
 #'   directly to the active graphics device.
@@ -579,7 +583,10 @@ plot_phylorug <- function(backbone, npm,
   r_th_sq    <- r_th_sq    * legend_cex
 
   # --- Margins ---
-  if (is.null(dots$mar)) dots$mar <- c(0.5, 0.5, 0.5, 2.5)
+  # ape::plot.phylo() ignores `mar` passed in `...`, so it is taken out here
+  # and applied with par() in Section 4.
+  user_mar  <- dots$mar
+  dots$mar  <- NULL
   dots$family <- "sans"
 
   # --- 3. Device routing & Active Device Mirroring --------------------------
@@ -615,37 +622,90 @@ plot_phylorug <- function(backbone, npm,
     dot_scale       <- dot_scale * shrink
     dots$edge.width <- (dots$edge.width %||% 1.5) * max(0.5, shrink)
 
-    if (is.null(dots$label.offset))
-      dots$label.offset <- 0.001 * shrink
-
-    max_lab  <- max(nchar(backbone$tip.label))
-    r_mar    <- max(3.0, min(7.0, max_lab * 0.08))
-    dots$mar <- c(0.5, 0.5, 0.5, r_mar)
   }
-  # --- 4. Dynamic y.lim ------------------------------------------------------
-  if (is.null(dots$y.lim) && legend) {
-    din    <- graphics::par("din")
-    mai    <- graphics::par("mai")
-    plot_h <- din[2] - mai[1] - mai[3]
+  # --- 4. Tight layout --------------------------------------------------------
+  # Same idea as ggplot2's layout: everything that is not the tree (outer
+  # margin, tip labels, legend band, scale bar) is measured in inches first,
+  # and the tree gets exactly the space that is left. Nothing is guessed, so
+  # no empty band is left around the figure.
+  if (is.null(user_mar)) {
+    graphics::par(mai = rep(0.1, 4))
+  } else {
+    graphics::par(mar = user_mar)
+  }
+  # "i" = no 4% padding around x.lim / y.lim (R's default is "r").
+  graphics::par(xaxs = "i", yaxs = "i")
+  pin   <- graphics::par("pin")
+  w_ref <- graphics::par("din")[1]
 
-    # Estimate legend text cex from canvas width
-    w_ref <- din[1]
-    est_pos_cex  <- min(0.55, max(0.20, w_ref * r_leg_text)) * legend_cex
-    est_th_cex   <- min(0.50, max(0.18, w_ref * r_th_text))  * legend_cex
+  has_bl <- !is.null(backbone$edge.length) &&
+    !isFALSE(dots$use.edge.length)
+  scale_cex <- taxa_cex
+  scale_band_in <- if (!is.null(scale_bar) && has_bl) {
+    0.08 + 1.8 * graphics::strheight("0", units = "inches", cex = scale_cex)
+  } else {
+    0
+  }
+  # Legend band: both legends are drawn 7 square units tall (Section 10),
+  # plus one fixed gap of 0.15 in (ggplot2's legend.box.spacing is 11 pt).
+  legend_band_in <- if (legend) 7 * w_ref * r_th_sq + 0.15 else 0
 
-    pos_line_h <- 0.2 * est_pos_cex
-    th_line_h  <- 0.2 * est_th_cex
-    # Both legends are drawn to one shared height: 7 threshold rows
-    # (header + 4 bins + 2 notes) of th_sq_in each. Section 10 uses the same
-    # formula, so the band reserved here is exactly the band drawn there.
-    # (size_factor in Section 10 is currently always 1, so it is omitted here.)
-    top_leg_h  <- 7 * w_ref * r_th_sq
-    gap_inches <- 4 * max(pos_line_h, th_line_h)
+  # --- 4a. y.lim: tips fill the height left after the two bands -----------
+  if (is.null(dots$y.lim)) {
+    extra_in <- legend_band_in + scale_band_in
+    if (extra_in < 0.8 * pin[2]) {
+      y_range <- ntip / (1 - extra_in / pin[2])   # user units
+      u_per_in <- y_range / pin[2]
+      dots$y.lim <- c(0.5 - scale_band_in * u_per_in,
+                      ntip + 0.5 + legend_band_in * u_per_in)
+    } else {
+      dots$y.lim <- c(-1, 2 * ntip)
+    }
+  }
 
-    avail   <- max(1, plot_h - top_leg_h - gap_inches)
-    top_pad <- ceiling((top_leg_h + gap_inches) * ntip / avail)
-
-    dots$y.lim <- c(-1.0, ntip + top_pad)
+  # --- 4b. x.lim: tip labels end at the right edge ------------------------
+  # ape's own limit overestimates the room tip labels need. Here the scale
+  # k (inches per branch-length unit) is solved exactly so that, for every
+  # tip, root gap + branch + label offset + label width fits in the plot.
+  is_rightward <- (is.null(dots$type) ||
+                     dots$type %in% c("phylogram", "cladogram")) &&
+    (is.null(dots$direction) || dots$direction == "rightwards")
+  if (is.null(dots$x.lim) && is_rightward) {
+    tip_x <- tip_depths(backbone, use_bl = has_bl,
+                        root_edge = isTRUE(dots$root.edge))
+    if (isTRUE(dots$align.tip.label) || is.numeric(dots$align.tip.label))
+      tip_x[] <- max(tip_x)
+    show_tips <- !isFALSE(dots$show.tip.label)
+    s_in <- if (show_tips) {
+      graphics::strwidth(backbone$tip.label, units = "inches",
+                         cex = taxa_cex, font = dots$font %||% 3,
+                         family = "sans")
+    } else {
+      rep(0, ntip)
+    }
+    # Room left of the root: its dot and label, or its rug plot when the
+    # rug sits left of the node ("inside") or on it ("centre").
+    cell_in <- cell_scale * pin[2] / diff(dots$y.lim)  # tips are 1 unit apart
+    rug_in  <- n_cols * cell_in
+    left_in <- 0.05 + switch(rug_position,
+                             inside  = max(0.10, rug_in + 0.25 * cell_in),
+                             centre  = max(0.10, rug_in / 2),
+                             outside = 0.10)
+    pad_in  <- 0.03                       # italic overhang
+    off_in  <- if (show_tips) 0.05 else 0 # gap between tip and label
+    off_u   <- dots$label.offset %||% 0
+    k <- if (is.null(dots$label.offset)) {
+      min((pin[1] - left_in - off_in - pad_in - s_in) / pmax(tip_x, 1e-12))
+    } else {
+      min((pin[1] - left_in - pad_in - s_in) / pmax(tip_x + off_u, 1e-12))
+    }
+    if (is.finite(k) && k > 0) {
+      dots$x.lim <- c(-left_in / k, (pin[1] - left_in) / k)
+      if (is.null(dots$label.offset)) dots$label.offset <- off_in / k
+    } else {
+      warning("Tip labels are wider than the plot. Use a larger `width` ",
+              "or a smaller `cex`.", call. = FALSE)
+    }
   }
 
   # --- 5. Draw tree ----------------------------------------------------------
@@ -773,16 +833,10 @@ plot_phylorug <- function(backbone, npm,
       # as.character() formats each value on its own: format() would give
       # every label the same number of decimals ("100.0" next to "93.5").
       txt <- ifelse(is.na(num), labs[show], as.character(round(num, 2)))
-      if (rug_position == "centre") {
-        # A centred rug sits on the node, where the label would go. Keep the
-        # labels and draw them after the rugs (Section 9b).
-        label_txt   <- txt
-        label_nodes <- node_ids
-      } else {
-        ape::nodelabels(text = txt, node = node_ids, frame = "none",
-                        cex = support_cex, col = support_label_col,
-                        adj = c(1.1, 1.4))
-      }
+      # Labels are drawn after the dots and rugs (Section 9b), where each
+      # one is placed in the first free spot around its node.
+      label_txt   <- txt
+      label_nodes <- node_ids
       # Pick a real numeric example from what was actually drawn on the tree.
       # Accept "100", "63.8", "100/95" etc. -- anything that's digits, dots
       # and slashes only. Skip anything like "Root" or "NodeA". If nothing
@@ -894,36 +948,50 @@ plot_phylorug <- function(backbone, npm,
     )
   }
 
-  # --- 9b. Support labels beside centred rugs --------------------------------
+  # --- 9b. Support labels ----------------------------------------------------
   if (!is.null(label_txt)) {
     rug_ids <- as.integer(rownames(presence))[variable]
-    half_w  <- n_cols * cell_w / 2
-    half_h  <- n_rows * cell_h / 2
-    rug_box <- cbind(last_pp$xx[rug_ids] - half_w,
-                     last_pp$xx[rug_ids] + half_w,
-                     last_pp$yy[rug_ids] - half_h,
-                     last_pp$yy[rug_ids] + half_h)
-    place_support_labels(label_txt, label_nodes, rug_ids, rug_box,
-                         half_w, half_h, last_pp,
-                         cex = support_cex, col = support_label_col)
+    rug_box <- rug_boxes(rug_ids, last_pp, n_cols = n_cols, n_rows = n_rows,
+                         cell_w = cell_w, cell_h = cell_h,
+                         rug_position = rug_position,
+                         x_offset = x_offset, y_offset = y_offset)
+    dot_ids <- if (any(dot_rows)) {
+      as.integer(rownames(presence))[dot_rows]
+    } else {
+      integer(0)
+    }
+    place_support_labels(label_txt, label_nodes, last_pp,
+                         rug_ids   = rug_ids,
+                         rug_box   = rug_box,
+                         dot_ids   = dot_ids,
+                         dot_r_in  = 0.065 * dot_scale,
+                         edge_lwd  = max(dots$edge.width %||% 1),
+                         tip_labels = backbone$tip.label,
+                         tip_cex   = taxa_cex,
+                         tip_font  = dots$font %||% 3,
+                         cex       = support_cex,
+                         col       = support_label_col)
   }
   # --- 9c. Scale bar -----------------------------------------------------------
   # Drawn here, while the tree's coordinates are still active: after
   # plot_phylorug() returns, par() is restored and a bar added by the user
   # would no longer be in branch-length units.
   if (!is.null(scale_bar) && !is.null(backbone$edge.length)) {
-    y_bar <- min(last_pp$yy) - 0.6 * dy
-    graphics::segments(0, y_bar, scale_bar, y_bar, lwd = 1.5 * legend_cex)
+    # Sits in the band reserved for it in Section 4.
+    y_bar <- min(last_pp$yy) - 0.5 - graphics::yinch(0.06)
+    graphics::segments(0, y_bar, scale_bar, y_bar, lwd = 1.5)
     # Label (the length) left-aligned under the bar, starting at the root.
-    graphics::text(0, y_bar, labels = format(scale_bar), adj = c(0, 1.6),
-                   cex = taxa_cex * legend_cex, family = "sans")
+    graphics::text(0, y_bar, labels = format(scale_bar), adj = c(0, 1.4),
+                   cex = scale_cex, family = "sans")
   }
 
   # --- 10. Legends -----------------------------------------------------------
   if (legend) {
     usr      <- graphics::par("usr")
-    margin_x <- (usr[2] - usr[1]) * 0.015
-    margin_y <- (usr[4] - usr[3]) * 0.015
+    # The outer margin (0.1 in, Section 4) already frames the legends, so
+    # they sit flush in the top corners of the plot region.
+    margin_x <- 0
+    margin_y <- 0
 
     y0_top  <- usr[4] - margin_y
     x0_left <- usr[1] + margin_x
@@ -1039,54 +1107,171 @@ plot_phylorug <- function(backbone, npm,
   invisible(if (!is.null(file)) file else NULL)
 }
 
-#' Place backbone support labels so they do not cover any rug cell
+#' Place backbone support labels in free space
 #'
-#' Used when `rug_position = "centre"`. For each label, four spots are tried
-#' in order: (1) left of the rug, below the branch; (2) left of the rug,
-#' above the branch; (3) below the rug; (4) above the rug. The first spot
-#' whose box overlaps no rug is used; if none is free, spot 1 is used. Two
-#' boxes overlap only if they overlap in x and in y.
+#' Each label is tried in six spots around its node, in this order of
+#' preference: (1) left of the node, below the branch; (2) left, above the
+#' branch; (3) right, below; (4) right, above; (5) below the rug or dot;
+#' (6) above it. Every spot is scored by how much it overlaps what is
+#' already on the plot: branches, rug plots, dots, tip labels, labels placed
+#' before it, and the plot edge. The spot with the smallest overlap wins;
+#' among free spots the earliest one wins, so labels stay in the usual
+#' left-below position wherever there is room.
 #'
 #' @param txt Character vector of labels.
 #' @param nodes Integer node ids, one per label.
-#' @param rug_ids Integer node ids that carry a rug.
-#' @param rug_box Matrix with one row per rug: xmin, xmax, ymin, ymax.
-#' @param half_w,half_h Half the width and height of one rug.
 #' @param last_pp Plot coordinates from [ape::plot.phylo()].
-#' @param cex,col Size and colour of the labels.
+#' @param rug_ids,rug_box Node ids that carry a rug, and a matrix with one
+#'   row per rug: xmin, xmax, ymin, ymax.
+#' @param dot_ids,dot_r_in Node ids that carry a dot, and the dot radius in
+#'   inches.
+#' @param edge_lwd Branch line width.
+#' @param tip_labels,tip_cex,tip_font Text, size and font of the tip labels.
+#' @param cex,col Size and colour of the support labels.
 #' @return Invisibly, a matrix with the chosen box (xmin, xmax, ymin, ymax)
 #'   of each label.
 #' @noRd
-place_support_labels <- function(txt, nodes, rug_ids, rug_box,
-                                 half_w, half_h, last_pp, cex, col) {
-  hits_rug <- function(b) {
-    nrow(rug_box) > 0L &&
-      any(b[1] < rug_box[, 2] & b[2] > rug_box[, 1] &
-            b[3] < rug_box[, 4] & b[4] > rug_box[, 3])
+place_support_labels <- function(txt, nodes, last_pp,
+                                 rug_ids = integer(0),
+                                 rug_box = matrix(numeric(0), ncol = 4),
+                                 dot_ids = integer(0), dot_r_in = 0.06,
+                                 edge_lwd = 1, tip_labels = NULL,
+                                 tip_cex = 0.6, tip_font = 3,
+                                 cex = 0.5, col = "red") {
+  xx   <- last_pp$xx
+  yy   <- last_pp$yy
+  ntip <- last_pp$Ntip %||% 0L
+  usr  <- graphics::par("usr")
+
+  # Half the branch thickness in user units (1 lwd = 1/96 in).
+  tx <- graphics::xinch(edge_lwd / 96 / 2)
+  ty <- graphics::yinch(edge_lwd / 96 / 2)
+
+  # --- Obstacles: one box per row (xmin, xmax, ymin, ymax) ---------------
+  e  <- last_pp$edge %||% matrix(integer(0), ncol = 2)
+  hz <- cbind(xx[e[, 1]], xx[e[, 2]], yy[e[, 2]] - ty, yy[e[, 2]] + ty)
+  vt <- cbind(xx[e[, 1]] - tx, xx[e[, 1]] + tx,
+              pmin(yy[e[, 1]], yy[e[, 2]]), pmax(yy[e[, 1]], yy[e[, 2]]))
+  rx <- graphics::xinch(dot_r_in)
+  ry <- graphics::yinch(dot_r_in)
+  dt <- if (length(dot_ids)) {
+    cbind(xx[dot_ids] - rx, xx[dot_ids] + rx,
+          yy[dot_ids] - ry, yy[dot_ids] + ry)
+  } else {
+    matrix(numeric(0), ncol = 4)
   }
-  chosen <- matrix(NA_real_, nrow = length(txt), ncol = 4)
+  # Tip labels, with the aligned dotted lines if any.
+  lab_x <- if (isTRUE(last_pp$align.tip.label)) {
+    rep(max(xx[seq_len(ntip)]), ntip)
+  } else {
+    xx[seq_len(ntip)]
+  }
+  lab_x <- lab_x + (last_pp$label.offset %||% 0)
+  tw <- graphics::strwidth(tip_labels %||% rep("", ntip),
+                           cex = tip_cex, font = tip_font)
+  th <- graphics::strheight("Ag", cex = tip_cex) * 0.6
+  tp <- cbind(xx[seq_len(ntip)], lab_x + tw,
+              yy[seq_len(ntip)] - th, yy[seq_len(ntip)] + th)
+  obstacles <- rbind(hz, vt, dt, rug_box, tp)
+
+  overlap <- function(b, m) {
+    if (!nrow(m)) return(0)
+    w <- pmin(b[2], m[, 2]) - pmax(b[1], m[, 1])
+    h <- pmin(b[4], m[, 4]) - pmax(b[3], m[, 3])
+    sum(pmax(w, 0) * pmax(h, 0))
+  }
+  outside <- function(b) {
+    w <- max(0, usr[1] - b[1]) + max(0, b[2] - usr[2])
+    h <- max(0, usr[3] - b[3]) + max(0, b[4] - usr[4])
+    (w * (b[4] - b[3]) + h * (b[2] - b[1])) * 10
+  }
+
+  placed <- matrix(NA_real_, nrow = length(txt), ncol = 4)
   for (i in seq_along(txt)) {
-    nd  <- nodes[i]
-    x   <- last_pp$xx[nd]
-    y   <- last_pp$yy[nd]
-    w   <- graphics::strwidth(txt[i], cex = cex) * 1.1
-    h   <- graphics::strheight(txt[i], cex = cex) * 1.3
-    hw  <- if (nd %in% rug_ids) half_w else 0   # a dot node has no rug
-    hh  <- if (nd %in% rug_ids) half_h else 0
-    pad <- w * 0.08
-    cands <- list(
-      c(x - hw - pad - w, x - hw - pad, y - h * 1.1, y - h * 0.1),  # 1
-      c(x - hw - pad - w, x - hw - pad, y + h * 0.1, y + h * 1.1),  # 2
-      c(x - w / 2, x + w / 2, y - hh - pad - h, y - hh - pad),      # 3
-      c(x - w / 2, x + w / 2, y + hh + pad, y + hh + pad + h)       # 4
+    nd <- nodes[i]
+    x  <- xx[nd]
+    y  <- yy[nd]
+    w  <- graphics::strwidth(txt[i], cex = cex)
+    h  <- graphics::strheight(txt[i], cex = cex)
+    px <- w * 0.12
+    py <- h * 0.30
+
+    # What already sits on the node: its rug, its dot, or nothing.
+    r <- match(nd, rug_ids)
+    occ <- if (!is.na(r)) {
+      rug_box[r, ]
+    } else if (nd %in% dot_ids) {
+      c(x - rx, x + rx, y - ry, y + ry)
+    } else {
+      c(x - tx, x + tx, y - ty, y + ty)
+    }
+    lx <- min(x - tx, occ[1]) - px      # right edge of a left-side label
+    rx0 <- max(x + tx, occ[2]) + px     # left edge of a right-side label
+    cands <- rbind(
+      c(lx - w, lx, y - ty - py - h, y - ty - py),        # 1 left, below
+      c(lx - w, lx, y + ty + py, y + ty + py + h),        # 2 left, above
+      c(rx0, rx0 + w, y - ty - py - h, y - ty - py),      # 3 right, below
+      c(rx0, rx0 + w, y + ty + py, y + ty + py + h),      # 4 right, above
+      c(x - w / 2, x + w / 2, occ[3] - py - h, occ[3] - py),  # 5 below
+      c(x - w / 2, x + w / 2, occ[4] + py, occ[4] + py + h)   # 6 above
     )
-    ok <- which(!vapply(cands, hits_rug, logical(1)))
-    b  <- cands[[if (length(ok) > 0L) ok[1L] else 1L]]
-    chosen[i, ] <- b
+    taken <- placed[seq_len(i - 1L), , drop = FALSE]
+    cost <- vapply(seq_len(nrow(cands)), function(k) {
+      b <- cands[k, ]
+      overlap(b, obstacles) + 2 * overlap(b, taken) + outside(b)
+    }, numeric(1))
+    best <- which(cost <= min(cost) + 1e-12)[1L]
+    b <- cands[best, ]
+    placed[i, ] <- b
     graphics::text(mean(b[1:2]), mean(b[3:4]), txt[i], cex = cex, col = col,
                    family = "sans")
   }
-  invisible(chosen)
+  invisible(placed)
+}
+
+#' Bounding boxes of the rug plots, one row per node
+#'
+#' Same geometry as [plot_node_rug()], so the boxes match what is drawn.
+#'
+#' @return A matrix with columns xmin, xmax, ymin, ymax.
+#' @noRd
+rug_boxes <- function(ids, last_pp, n_cols, n_rows, cell_w, cell_h,
+                      rug_position = "inside", x_offset = 0, y_offset = 0) {
+  if (!length(ids)) return(matrix(numeric(0), ncol = 4))
+  total_w <- n_cols * cell_w
+  total_h <- n_rows * cell_h
+  xc <- last_pp$xx[ids] + max(last_pp$xx) * x_offset
+  yc <- last_pp$yy[ids] + max(last_pp$yy) * y_offset
+  if (rug_position == "inside") {
+    x0 <- xc - total_w - cell_w * 0.25
+    y0 <- yc + total_h + cell_h * 0.23
+  } else if (rug_position == "centre") {
+    x0 <- xc - total_w / 2
+    y0 <- yc + total_h / 2
+  } else {
+    x0 <- xc + cell_w * 0.25
+    y0 <- yc + total_h / 2
+  }
+  cbind(x0, x0 + total_w, y0 - total_h, y0)
+}
+
+#' x position of every tip, as ape::plot.phylo() places it (rightward trees)
+#'
+#' @param tree A phylo object.
+#' @param use_bl Logical. Use branch lengths (phylogram) or not (cladogram).
+#' @param root_edge Logical. Is a root edge drawn?
+#' @return Numeric vector of length Ntip.
+#' @noRd
+tip_depths <- function(tree, use_bl = TRUE, root_edge = FALSE) {
+  n <- ape::Ntip(tree)
+  if (use_bl) {
+    d <- ape::node.depth.edgelength(tree)[seq_len(n)]
+    if (root_edge && !is.null(tree$root.edge)) d <- d + tree$root.edge
+  } else {
+    nd <- ape::node.depth(tree)
+    d  <- (max(nd) - nd)[seq_len(n)]
+  }
+  d
 }
 
 # auto_canvas -----------------------------------------------------------------

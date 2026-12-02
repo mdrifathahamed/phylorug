@@ -52,13 +52,10 @@ test_that("a support label moves when its first spot covers another rug", {
   # Node 1 at (5, 5) carries a rug; a second rug sits just left-below it,
   # exactly where spot 1 (left, below the branch) would put the label.
   lp      <- list(xx = c(5, 4), yy = c(5, 4.6))
-  half_w  <- 0.3
-  half_h  <- 0.3
   rug_box <- rbind(c(4.7, 5.3, 4.7, 5.3),    # rug of node 1
                    c(3.7, 4.4, 4.3, 4.9))    # neighbouring rug
-  chosen <- place_support_labels("93.5", nodes = 1L, rug_ids = c(1L, 2L),
-                                 rug_box = rug_box, half_w = half_w,
-                                 half_h = half_h, last_pp = lp,
+  chosen <- place_support_labels("93.5", nodes = 1L, last_pp = lp,
+                                 rug_ids = c(1L, 2L), rug_box = rug_box,
                                  cex = 1, col = "black")
   expect_gt(mean(chosen[1, 3:4]), 5)           # moved above the branch
   expect_lt(chosen[1, 2], 4.7)                  # still left of its own rug
@@ -72,9 +69,8 @@ test_that("a support label stays in spot 1 when nothing is there", {
   graphics::plot.window(xlim = c(0, 10), ylim = c(0, 10))
   lp      <- list(xx = 5, yy = 5)
   rug_box <- rbind(c(4.7, 5.3, 4.7, 5.3))
-  chosen <- place_support_labels("100", nodes = 1L, rug_ids = 1L,
-                                 rug_box = rug_box, half_w = 0.3,
-                                 half_h = 0.3, last_pp = lp,
+  chosen <- place_support_labels("100", nodes = 1L, last_pp = lp,
+                                 rug_ids = 1L, rug_box = rug_box,
                                  cex = 1, col = "black")
   expect_lt(mean(chosen[1, 3:4]), 5)           # below the branch
   expect_lt(chosen[1, 2], 4.7)                  # left of the rug
@@ -176,4 +172,37 @@ test_that("a centred rug has the node in its middle", {
   r <- do.call(rbind, rects)
   expect_equal(mean(range(r[, c(1, 3)])), lp$xx[5])   # x centre = node
   expect_equal(mean(range(r[, c(2, 4)])), lp$yy[5])   # y centre = node
+})
+
+test_that("a support label moves off a branch that crosses spot 1", {
+  tmp <- tempfile(fileext = ".pdf")
+  grDevices::pdf(tmp)
+  on.exit({ grDevices::dev.off(); unlink(tmp) })
+  graphics::plot.new()
+  graphics::plot.window(xlim = c(0, 10), ylim = c(0, 10))
+  # Node 2 at (5, 5); its parent (node 1) is at (4.8, 3), so the parent's
+  # vertical line runs through the left-below spot.
+  lp <- list(xx = c(4.8, 5, 9), yy = c(3, 5, 1), Ntip = 0L,
+             edge = rbind(c(1L, 2L), c(1L, 3L)))
+  chosen <- place_support_labels("100", nodes = 2L, last_pp = lp,
+                                 edge_lwd = 3, cex = 1, col = "black")
+  crosses <- chosen[1, 1] < 4.8 && chosen[1, 2] > 4.8 &&
+    chosen[1, 3] < 5 && chosen[1, 4] > 3
+  expect_false(crosses)
+})
+
+test_that("tight layout: tip labels end at the right edge of the plot", {
+  bb <- ape::read.tree(text = "(((A:1,B:1)90:1,C:2)80:1,(D:2,E:2)70:1);")
+  bb$tip.label <- paste0(bb$tip.label, "_a_long_tip_label")
+  tmp <- tempfile(fileext = ".pdf")
+  grDevices::pdf(tmp, width = 8, height = 5)
+  on.exit({ grDevices::dev.off(); unlink(tmp) })
+  plot_phylorug(bb, pal_npm(), legend = FALSE)
+  lp  <- get("last_plot.phylo", envir = ape::.PlotPhyloEnv)
+  pin <- 8 - 0.2                                   # 0.1 in margin each side
+  k   <- pin / diff(lp$x.lim)                      # inches per unit
+  end <- (max(lp$xx[1:5]) - lp$x.lim[1] + lp$label.offset) * k +
+    max(graphics::strwidth(bb$tip.label, "inches", cex = lp$cex, font = 3))
+  expect_lt(pin - end, 0.1)                        # < 0.1 in left over
+  expect_gte(pin - end, 0)                         # and nothing cut off
 })
