@@ -199,7 +199,8 @@ test_that("tight layout: tip labels end at the right edge of the plot", {
   on.exit({ grDevices::dev.off(); unlink(tmp) })
   plot_phylorug(bb, pal_npm(), legend = FALSE)
   lp  <- get("last_plot.phylo", envir = ape::.PlotPhyloEnv)
-  pin <- 8 - 0.2                                   # 0.1 in margin each side
+  outer <- min(0.5, max(0.15, 0.025 * 8))          # default outer margin
+  pin <- 8 - 2 * outer
   k   <- pin / diff(lp$x.lim)                      # inches per unit
   end <- (max(lp$xx[1:5]) - lp$x.lim[1] + lp$label.offset) * k +
     max(graphics::strwidth(bb$tip.label, "inches", cex = lp$cex, font = 3))

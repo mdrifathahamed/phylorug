@@ -70,8 +70,8 @@ plot_backbone$edge.length <- el
 
 # --- 7. Figures -------------------------------------------------------------
 common <- list(backbone = plot_backbone, npm = sub_npm,
-               width = 12, height = 5.5,
-               cell_scale = 0.5, cex = 0.9, font = 3, dot_cex = 1.4,
+               width = 10.3, height = 4.3,
+               cell_scale = 0.4, cex = 0.9, font = 3, dot_cex = 1.4,
                align.tip.label = TRUE)
 
 # Presence mode is always black / white: palettes only colour support tiers.

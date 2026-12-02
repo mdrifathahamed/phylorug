@@ -194,9 +194,10 @@
 #' @param ... Additional arguments passed to [ape::plot.phylo()], such as
 #'   `cex`, `edge.width`, `font`, `label.offset`, or `align.tip.label`.
 #'   These override the automatic scaling when provided. The layout is fitted
-#'   to the device: the outer margin is 0.1 in on every side (set `mar` to
-#'   change it), the tip labels end at the right edge, and the legends take
-#'   only the band they need. Supply `x.lim` or `y.lim` to set the limits
+#'   to the device: the outer margin is 2.5 % of the longer side of the page,
+#'   between 0.15 and 0.5 in (set `mar` to change it), the tip labels end at
+#'   the right edge of the plot area, and the legends take only the band
+#'   they need. Supply `x.lim` or `y.lim` to set the limits
 #'   yourself.
 #'
 #' @returns Invisibly, the file path if a file was written, or `NULL` if plotted
@@ -572,15 +573,11 @@ plot_phylorug <- function(backbone, npm,
   }
 
   # --- SOURCE 2: canvas width (for legend elements, computed after device) ---
-  # Legend ratios (canvas_width * constant). These are applied later
-  # in section 10 once we know par("din")[1].
-  r_leg_cell <- 0.018                                            #  RATIO 4
-  r_th_sq <- 0.008                                            #  RATIO 5
-  r_leg_text <- 0.045                                             #  RATIO 6
-  r_th_text  <- 0.041                                             #  RATIO 7
-  # legend_cex scales the legend squares (text is scaled where it is set).
-  r_leg_cell <- r_leg_cell * legend_cex
-  r_th_sq    <- r_th_sq    * legend_cex
+  # Every row of both legends is one "legend row" tall: 0.8 % of the canvas
+  # width (at least 0.14 in), times legend_cex. All legend text is half a row
+  # high. Applied in Sections 4 and 10 once par("din") is known.
+  r_leg_row   <- 0.008
+  min_leg_row <- 0.14
 
   # --- Margins ---
   # ape::plot.phylo() ignores `mar` passed in `...`, so it is taken out here
@@ -623,13 +620,58 @@ plot_phylorug <- function(backbone, npm,
     dots$edge.width <- (dots$edge.width %||% 1.5) * max(0.5, shrink)
 
   }
+  # --- 7b. Dot vs rug classification ------------------------------------------
+  # Presence mode: dot_identical alone decides. TRUE -> dot on every
+  # unanimous node, rug elsewhere (unchanged from before). FALSE -> no dots
+  # anywhere, every node is a rug.
+  #
+  # Support mode: dot_on_high alone decides; dot_identical plays no
+  # part here. TRUE (default) -> dot only where a clade is unanimous AND
+  # every analysis independently bins as high (see the function's
+  # top-level @description); anything less is a rug. FALSE -> no dots
+  # anywhere, every node is a rug regardless of unanimity or support level.
+  #
+  # The two switches never interact: dot_identical has no effect in support
+  # mode, dot_on_high has no effect in presence mode.
+  if (mode == "support") {
+    if (isTRUE(dot_on_high)) {
+      # bin_support() is the exact same function plot_node_rug() uses to
+      # colour each cell, so "high" here can never drift from what the
+      # rug plot itself would show for the same value.
+      high_everywhere <- vapply(seq_len(nrow(presence)), function(i) {
+        if (!unanimous[i]) return(FALSE)
+        vals  <- as.numeric(support[i, ])
+        types <- if (is.null(support_type)) {
+          rep(NA_character_, ncol(support))
+        } else {
+          support_type[colnames(support)]
+        }
+        bins <- mapply(bin_support, vals, types,
+                       MoreArgs = list(thresholds = thresholds))
+        all(!is.na(bins) & bins == 3L)
+      }, logical(1))
+
+      dot_rows <- high_everywhere
+      rug_rows <- !high_everywhere
+    } else {
+      dot_rows <- rep(FALSE, nrow(presence))
+      rug_rows <- rep(TRUE, nrow(presence))
+    }
+  } else {
+    dot_rows <- if (dot_identical) unanimous else rep(FALSE, nrow(presence))
+    rug_rows <- if (dot_identical) !unanimous else rep(TRUE, nrow(presence))
+  }
+
   # --- 4. Tight layout --------------------------------------------------------
   # Same idea as ggplot2's layout: everything that is not the tree (outer
   # margin, tip labels, legend band, scale bar) is measured in inches first,
   # and the tree gets exactly the space that is left. Nothing is guessed, so
   # no empty band is left around the figure.
   if (is.null(user_mar)) {
-    graphics::par(mai = rep(0.1, 4))
+    # Outer margin grows with the page: 2.5 % of its longer side, kept
+    # between 0.15 and 0.5 in (0.4 in on a 16 in wide figure).
+    outer_in <- min(0.5, max(0.15, 0.025 * max(graphics::par("din"))))
+    graphics::par(mai = rep(outer_in, 4))
   } else {
     graphics::par(mar = user_mar)
   }
@@ -640,15 +682,32 @@ plot_phylorug <- function(backbone, npm,
 
   has_bl <- !is.null(backbone$edge.length) &&
     !isFALSE(dots$use.edge.length)
-  scale_cex <- taxa_cex
+  # Legend rows (see SOURCE 2).
+  leg_row_in   <- max(min_leg_row, w_ref * r_leg_row) * legend_cex
+  leg_text_cex <- 3 * leg_row_in   # cex 1 = 12 pt = 1/6 in: text = half a row
+  # Scale bar: drawn with the branch line width, label 1.4 x the larger of
+  # the tip-label and legend text, so it stays legible on a large page.
+  scale_cex <- 1.4 * max(taxa_cex, leg_text_cex)
+  scale_lwd <- max(dots$edge.width %||% 1)
+  scale_gap_in <- 0.15
   scale_band_in <- if (!is.null(scale_bar) && has_bl) {
-    0.08 + 1.8 * graphics::strheight("0", units = "inches", cex = scale_cex)
+    scale_gap_in +
+      1.8 * graphics::strheight("0", units = "inches", cex = scale_cex)
   } else {
     0
   }
-  # Legend band: both legends are drawn 7 square units tall (Section 10),
-  # plus one fixed gap of 0.15 in (ggplot2's legend.box.spacing is 11 pt).
-  legend_band_in <- if (legend) 7 * w_ref * r_th_sq + 0.15 else 0
+  # Legend band: as many rows as the taller legend has, plus one row of gap
+  # above the tree. Position legend: one row per analysis, plus the dot row
+  # and the backbone-support row when they are drawn. Threshold legend
+  # (support mode): header + 3 tiers + 2 notes = 6 rows.
+  bb_labs <- backbone$node.label
+  bb_show <- if (is.null(bb_labs)) integer(0) else
+    which(!is.na(bb_labs) & nzchar(bb_labs))
+  if (!is.null(keep_ids)) bb_show <- bb_show[(bb_show + ntip) %in% keep_ids]
+  n_pos_rows <- n_tree + (if (any(dot_rows)) 1L else 0L) +
+    (if (show_support && length(bb_show) > 0L) 1L else 0L)
+  n_leg_rows <- max(n_pos_rows, if (mode == "support") 6L else 0L)
+  legend_band_in <- if (legend) (n_leg_rows + 1) * leg_row_in else 0
 
   # --- 4a. y.lim: tips fill the height left after the two bands -----------
   if (is.null(dots$y.lim)) {
@@ -683,14 +742,28 @@ plot_phylorug <- function(backbone, npm,
     } else {
       rep(0, ntip)
     }
-    # Room left of the root: its dot and label, or its rug plot when the
-    # rug sits left of the node ("inside") or on it ("centre").
+    # Room left of the root: its rug plot when the rug sits left of the node
+    # ("inside") or on it ("centre"), plus the root's support label, so the
+    # label can take its usual spot left of the node.
     cell_in <- cell_scale * pin[2] / diff(dots$y.lim)  # tips are 1 unit apart
     rug_in  <- n_cols * cell_in
-    left_in <- 0.05 + switch(rug_position,
-                             inside  = max(0.10, rug_in + 0.25 * cell_in),
-                             centre  = max(0.10, rug_in / 2),
-                             outside = 0.10)
+    rug_left_in <- switch(rug_position,
+                          inside  = rug_in + 0.25 * cell_in,
+                          centre  = rug_in / 2,
+                          outside = 0)
+    root_lab <- if (show_support && !is.null(bb_labs)) bb_labs[1] else NA
+    root_shown <- !is.na(root_lab) && nzchar(root_lab) &&
+      (is.null(keep_ids) || (ntip + 1L) %in% keep_ids)
+    lab_in <- if (root_shown) {
+      # Widest slash-separated part when only one slot is shown.
+      parts <- if (is.null(show_support_idx)) root_lab else
+        strsplit(root_lab, "/", fixed = TRUE)[[1L]]
+      max(graphics::strwidth(parts, units = "inches", cex = support_cex)) +
+        0.08
+    } else {
+      0
+    }
+    left_in <- 0.05 + max(0.10, rug_left_in + lab_in)
     pad_in  <- 0.03                       # italic overhang
     off_in  <- if (show_tips) 0.05 else 0 # gap between tip and label
     off_u   <- dots$label.offset %||% 0
@@ -859,48 +932,6 @@ plot_phylorug <- function(backbone, npm,
     }
   }
 
-  # --- 7b. Dot vs rug classification ------------------------------------------
-  # Presence mode: dot_identical alone decides. TRUE -> dot on every
-  # unanimous node, rug elsewhere (unchanged from before). FALSE -> no dots
-  # anywhere, every node is a rug.
-  #
-  # Support mode: dot_on_high alone decides; dot_identical plays no
-  # part here. TRUE (default) -> dot only where a clade is unanimous AND
-  # every analysis independently bins as high (see the function's
-  # top-level @description); anything less is a rug. FALSE -> no dots
-  # anywhere, every node is a rug regardless of unanimity or support level.
-  #
-  # The two switches never interact: dot_identical has no effect in support
-  # mode, dot_on_high has no effect in presence mode.
-  if (mode == "support") {
-    if (isTRUE(dot_on_high)) {
-      # bin_support() is the exact same function plot_node_rug() uses to
-      # colour each cell, so "high" here can never drift from what the
-      # rug plot itself would show for the same value.
-      high_everywhere <- vapply(seq_len(nrow(presence)), function(i) {
-        if (!unanimous[i]) return(FALSE)
-        vals  <- as.numeric(support[i, ])
-        types <- if (is.null(support_type)) {
-          rep(NA_character_, ncol(support))
-        } else {
-          support_type[colnames(support)]
-        }
-        bins <- mapply(bin_support, vals, types,
-                       MoreArgs = list(thresholds = thresholds))
-        all(!is.na(bins) & bins == 3L)
-      }, logical(1))
-
-      dot_rows <- high_everywhere
-      rug_rows <- !high_everywhere
-    } else {
-      dot_rows <- rep(FALSE, nrow(presence))
-      rug_rows <- rep(TRUE, nrow(presence))
-    }
-  } else {
-    dot_rows <- if (dot_identical) unanimous else rep(FALSE, nrow(presence))
-    rug_rows <- if (dot_identical) !unanimous else rep(TRUE, nrow(presence))
-  }
-
   # --- 8. Unanimous dots (Robust scaling for large trees) -------------------
   if (any(dot_rows)) {
     # Match the rows of presence that qualify for a dot
@@ -978,8 +1009,8 @@ plot_phylorug <- function(backbone, npm,
   # would no longer be in branch-length units.
   if (!is.null(scale_bar) && !is.null(backbone$edge.length)) {
     # Sits in the band reserved for it in Section 4.
-    y_bar <- min(last_pp$yy) - 0.5 - graphics::yinch(0.06)
-    graphics::segments(0, y_bar, scale_bar, y_bar, lwd = 1.5)
+    y_bar <- min(last_pp$yy) - 0.5 - graphics::yinch(scale_gap_in)
+    graphics::segments(0, y_bar, scale_bar, y_bar, lwd = scale_lwd)
     # Label (the length) left-aligned under the bar, starting at the root.
     graphics::text(0, y_bar, labels = format(scale_bar), adj = c(0, 1.4),
                    cex = scale_cex, family = "sans")
@@ -988,7 +1019,7 @@ plot_phylorug <- function(backbone, npm,
   # --- 10. Legends -----------------------------------------------------------
   if (legend) {
     usr      <- graphics::par("usr")
-    # The outer margin (0.1 in, Section 4) already frames the legends, so
+    # The outer margin (Section 4) already frames the legends, so
     # they sit flush in the top corners of the plot region.
     margin_x <- 0
     margin_y <- 0
@@ -996,48 +1027,15 @@ plot_phylorug <- function(backbone, npm,
     y0_top  <- usr[4] - margin_y
     x0_left <- usr[1] + margin_x
 
-    # Legend sizes from canvas WIDTH only (independent of tree height)
-    din   <- graphics::par("din")
-    w_ref <- din[1]
+    # Every row of both legends is leg_row_in tall (Section 4), and all
+    # legend text is the same size, so the two legends line up row by row.
+    pos_text_cex <- leg_text_cex
+    th_text_cex  <- leg_text_cex
+    th_sq_h      <- graphics::yinch(leg_row_in)
+    th_sq_w      <- graphics::xinch(leg_row_in)
+    leg_cell_h   <- graphics::yinch(leg_row_in)
+    leg_cell_w   <- graphics::xinch(leg_row_in)
 
-    leg_cell_in  <- w_ref * r_leg_cell
-    th_sq_in     <- w_ref * r_th_sq
-    pos_text_cex <- min(0.55, max(0.20, w_ref * r_leg_text)) * legend_cex
-    th_text_cex  <- min(0.50, max(0.18, w_ref * r_th_text))  * legend_cex
-
-    # --- Tree-size adjustment ---
-    # On large trees, shrink the legend squares and enlarge the legend text
-    # so they stay proportionate. Anchored at ntip = 50 (small trees unchanged).
-    size_factor <- min(1.0,  max(1.00, 1 - (ntip - 50) / 1000))
-    text_factor <- min(1.15, max(0.85, 1 + (ntip - 50) / 1500))
-
-    leg_cell_in  <- leg_cell_in  * size_factor
-    th_sq_in     <- th_sq_in     * size_factor
-    pos_text_cex <- pos_text_cex * text_factor
-    th_text_cex  <- th_text_cex  * text_factor
-    # --- end adjustment ---
-
-    th_sq_h    <- graphics::yinch(th_sq_in)
-    th_sq_w    <- graphics::xinch(th_sq_in)
-
-    # --- Shared legend height (same formula as Section 4) ---
-    # Position legend = same total height as the threshold table. More rows
-    # means thinner rows, so the two legends always look balanced.
-    # any(dot_rows) is whichever switch is relevant for this mode
-    # (dot_identical for presence, dot_on_high for support -- see
-    # Section 7b), so the reserved height matches what actually gets drawn.
-    legend_h_in <- 7 * th_sq_in
-    n_pos_rows  <- length(tree_names) +
-      (if (any(dot_rows)) 1L else 0L) +
-      (if (!is.null(backbone_support_line)) 1L else 0L)
-    row_in <- legend_h_in / n_pos_rows
-
-    # Text fills a position row the same way threshold text fills its row.
-    pos_text_cex <- min(pos_text_cex, th_text_cex * row_in / th_sq_in)
-
-    # One table row = one square unit (same physical length in x and y).
-    leg_cell_h <- graphics::yinch(row_in)
-    leg_cell_w <- graphics::xinch(row_in)
     # Truncate long names
     max_chars     <- 35L
     display_names <- ifelse(
@@ -1078,20 +1076,15 @@ plot_phylorug <- function(backbone, npm,
 
     # --- Threshold legend (topright, support mode only) ---
     if (mode == "support") {
-      longest_label <- if (is.null(support_type)) {
-        "0.50-0.79 (moderate)"
-      } else {
-        paste0("80-94 (UFBoot2) or 70-79 (SH-aLRT) ",
-               "or 0.90-0.94 (LPP)")
-      }
-      th_width_in <- graphics::strwidth(
-        longest_label, units = "inches", cex = th_text_cex
-      ) + th_sq_in + 0.2
-
-      x0_right <- usr[2] - margin_x - graphics::xinch(th_width_in)
-
+      # Starts where the tip labels start, so the key lines up with the
+      # label column; right-aligned instead if it would not fit.
+      tip_x   <- last_pp$xx[seq_len(ntip)]
+      label_x <- (if (isTRUE(last_pp$align.tip.label)) max(tip_x) else
+        max(tip_x)) + (last_pp$label.offset %||% 0)
       draw_threshold_legend(
-        x0           = x0_right,
+        x0           = NULL,
+        x_left       = label_x,
+        x_right      = usr[2] - margin_x,
         y0           = y0_top,
         sq_h         = th_sq_h,
         sq_w         = th_sq_w,
@@ -1114,7 +1107,9 @@ plot_phylorug <- function(backbone, npm,
 #' branch; (3) right, below; (4) right, above; (5) below the rug or dot;
 #' (6) above it. Every spot is scored by how much it overlaps what is
 #' already on the plot: branches, rug plots, dots, tip labels, labels placed
-#' before it, and the plot edge. The spot with the smallest overlap wins;
+#' before it, and the plot edge. Except for its own node's branches and rug,
+#' a label must also keep a small clearance (30 % of its height) from all of
+#' these, so it never sits flush against a line. The spot with the smallest overlap wins;
 #' among free spots the earliest one wins, so labels stay in the usual
 #' left-below position wherever there is room.
 #'
@@ -1173,6 +1168,10 @@ place_support_labels <- function(txt, nodes, last_pp,
   tp <- cbind(xx[seq_len(ntip)], lab_x + tw,
               yy[seq_len(ntip)] - th, yy[seq_len(ntip)] + th)
   obstacles <- rbind(hz, vt, dt, rug_box, tp)
+  # Which node each obstacle belongs to (0 = tip labels), so a label is
+  # checked against its own node's branches and rug without a clearance
+  # gap, and against everything else with one.
+  owner <- c(e[, 2], e[, 1], dot_ids, rug_ids, rep(0L, nrow(tp)))
 
   overlap <- function(b, m) {
     if (!nrow(m)) return(0)
@@ -1207,18 +1206,28 @@ place_support_labels <- function(txt, nodes, last_pp,
     }
     lx <- min(x - tx, occ[1]) - px      # right edge of a left-side label
     rx0 <- max(x + tx, occ[2]) + px     # left edge of a right-side label
+    ox  <- mean(occ[1:2])               # centre of the rug (or the node)
     cands <- rbind(
       c(lx - w, lx, y - ty - py - h, y - ty - py),        # 1 left, below
       c(lx - w, lx, y + ty + py, y + ty + py + h),        # 2 left, above
       c(rx0, rx0 + w, y - ty - py - h, y - ty - py),      # 3 right, below
       c(rx0, rx0 + w, y + ty + py, y + ty + py + h),      # 4 right, above
-      c(x - w / 2, x + w / 2, occ[3] - py - h, occ[3] - py),  # 5 below
-      c(x - w / 2, x + w / 2, occ[4] + py, occ[4] + py + h)   # 6 above
+      c(ox - w / 2, ox + w / 2, occ[3] - py - h, occ[3] - py),  # 5 below
+      c(ox - w / 2, ox + w / 2, occ[4] + py, occ[4] + py + h)   # 6 above
     )
     taken <- placed[seq_len(i - 1L), , drop = FALSE]
+    own   <- owner == nd
+    # Clearance: a label keeps 30 % of its height (same distance in x and
+    # y) away from other branches, rug plots, dots, tip labels and labels,
+    # so it never sits flush against a line.
+    cy <- 0.3 * h
+    cx <- graphics::xinch(cy / graphics::yinch(1))
     cost <- vapply(seq_len(nrow(cands)), function(k) {
-      b <- cands[k, ]
-      overlap(b, obstacles) + 2 * overlap(b, taken) + outside(b)
+      b  <- cands[k, ]
+      bc <- b + c(-cx, cx, -cy, cy)
+      overlap(b, obstacles[own, , drop = FALSE]) +
+        overlap(bc, obstacles[!own, , drop = FALSE]) +
+        2 * overlap(bc, taken) + outside(b)
     }, numeric(1))
     best <- which(cost <= min(cost) + 1e-12)[1L]
     b <- cands[best, ]
@@ -1526,6 +1535,7 @@ draw_position_legend <- function(analyses, n_cols, cell_w, cell_h,
 #' and `sq_w`.
 #'
 #' @param x0,y0 Numeric. Top-left anchor of the legend, in user coordinates.
+#'   `x0` can be `NULL` when `x_right` is given.
 #'   The caller computes `x0` so the squares plus the longest label fit against
 #'   the right edge of the plot.
 #' @param sq_h,sq_w Numeric. Height and width of one colour square, in user
@@ -1537,6 +1547,9 @@ draw_position_legend <- function(analyses, n_cols, cell_w, cell_h,
 #' @seealso [plot_phylorug()] (Section 10) for the caller, and
 #'   `draw_position_legend()` for the companion numbered analysis key.
 #'
+#' @param x_right,x_left Numeric or `NULL`. Used when `x0` is `NULL`: the
+#'   table starts at `x_left` if it fits before `x_right`, otherwise its
+#'   right edge sits on `x_right`. In user coordinates.
 #' @noRd
 draw_threshold_legend <- function(x0, y0,
                                   sq_h, sq_w,
@@ -1544,10 +1557,11 @@ draw_threshold_legend <- function(x0, y0,
                                   universal = FALSE,
                                   support_type = NULL,
                                   thresholds = NULL,
-                                  pal = rug_palette("grey")) {
+                                  pal = rug_palette("grey"),
+                                  x_right = NULL,
+                                  x_left = NULL) {
   gap      <- sq_h * 0.4
   text_gap <- sq_w * 0.3
-  xright   <- x0 + sq_w
 
   bin_words <- c("High", "Moderate", "Low")
   fills     <- unname(pal[c("high", "moderate", "low")])
@@ -1620,7 +1634,6 @@ draw_threshold_legend <- function(x0, y0,
   # value in that column) plus a small padding. Bin word column measured
   # against its own longest word. All measurements in user coords so table
   # scales with the plot.
-  col1_x <- xright + text_gap
   col1_w <- max(graphics::strwidth(bin_words, units = "user",
                                    cex = text_cex)) * 1.25
 
@@ -1630,6 +1643,18 @@ draw_threshold_legend <- function(x0, y0,
       units = "user", cex = text_cex
     ))
   }, numeric(1)) * 1.4
+
+  # Anchor: either the left edge (x0) or the right edge (x_right) is given.
+  table_w <- sq_w + text_gap + col1_w + sum(metric_col_widths)
+  if (is.null(x0)) {
+    x0 <- if (!is.null(x_left) && x_left + table_w <= x_right) {
+      x_left
+    } else {
+      x_right - table_w
+    }
+  }
+  xright <- x0 + sq_w
+  col1_x <- xright + text_gap
 
   metric_col_x <- numeric(n_cols_th)
   running_x    <- col1_x + col1_w
