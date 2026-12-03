@@ -270,7 +270,7 @@ If you use **phylorug** in a publication, please cite:
 
 > Ahamed, M.R., Arias, J.S., and Tarasov, S. (2026). phylorug: Visualize
 > Clade Recovery and Support Across Phylogenetic Trees. R package
-> version 0.1.1. <https://doi.org/10.32614/CRAN.package.phylorug>
+> version 0.2.0. <https://doi.org/10.32614/CRAN.package.phylorug>
 
 ### Acknowledgements
 
