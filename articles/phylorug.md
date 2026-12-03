@@ -351,13 +351,13 @@ plot_phylorug(
   height            = 5.8,
   mode              = "support",
   rug_position      = "inside",
-  cell_scale        = 0.45,
+  cell_scale        = 0.38,
   cex               = 0.90,
   font              = 3,
   dot_cex           = 1.3,
   show_support      = TRUE,
   support_label_col = "red",
-  support_label_cex = 1
+  support_label_cex = 0.4
 )
 ```
 
@@ -499,11 +499,10 @@ plot_phylorug(backbone, npm,
               mode               = "support",
               show_support       = TRUE,
               show_support_idx   = 1,
-              support_label_cex  = 1,
+              support_label_cex  = 0.35,
               support_label_col  = "red",
-              cell_scale         = 0.45,
-              legend_cex = 1,
-              rug_position       = "centre",
+              cell_scale         = 0.3,
+              rug_position       = "outside",
               align.tip.label    = TRUE)
 ```
 
@@ -715,10 +714,9 @@ plot_phylorug(
   mode               = "support",
   show_support       = TRUE,
   show_support_idx   = c("1" = "sh_alrt", "2" = "ufboot"),
-  support_label_cex  = 0.75,
-  cell_scale         = 0.5,
+  support_label_cex  = 0.38,
+  cell_scale         = 0.35,
   cex                = 0.7,
-  legend_cex         = 2,
   palette            = "classic",
   rug_position       = "centre",
   align.tip.label    = TRUE
