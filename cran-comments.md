@@ -6,14 +6,14 @@ the old name stops with an error that gives the new one).
 
 ## Test environments
 
-* local: Windows 11 Pro 25H2 (x86_64), R X.Y.Z
+* local: Windows 11 Pro 25H2 (x86_64), R 4.6.0
 * win-builder: R-devel and R-release
 * GitHub Actions: ubuntu-latest (R-devel, R-release, R-oldrel-1),
   macos-latest (R-release), windows-latest (R-release)
 
 ## R CMD check results
 
-0 errors | 0 warnings | 1 notes
+ 0 errors | 0 warnings | 1 note
 
 * Possibly misspelled words in DESCRIPTION: incongruence.
   This is the correct technical term in phylogenetics for conflict
