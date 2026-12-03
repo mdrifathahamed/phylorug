@@ -211,7 +211,7 @@ fonts, and cell dimensions automatically based on tree size. Here
 `show_support = FALSE` keeps this first figure to presence and absence
 only.
 
-```{r quick-presence, fig.dpi=300}
+```{r quick-presence,  fig.height=5.8, fig.width= 6.5, fig.dpi=300}
 plot_phylorug(backbone, npm, show_support = FALSE)
 ```
 
@@ -247,7 +247,7 @@ point for quick exploration, but declaring `support_type` is always
 preferred because it ensures each value is evaluated against the
 thresholds published for its own method.
 
-```{r support-default,fig.dpi=300}
+```{r support-default, fig.height=5.8, fig.width= 6.5, fig.dpi=300}
 plot_phylorug(
   backbone, npm,
   mode         = "support")
@@ -323,7 +323,7 @@ tree. `cex` and `font` are passed directly to the tree plotter. For
 publication output, add `file = "output.pdf"` along with `width` and
 `height` to produce a properly scaled figure.
 
-```{r support-refined, fig.dpi=300}
+```{r support-refined, fig.height=5.8, fig.width= 6.5, fig.dpi=300}
 # For publication output, add:
 # file = "my_support_plot.pdf"
 plot_phylorug(
@@ -332,13 +332,13 @@ plot_phylorug(
   height            = 5.8,
   mode              = "support",
   rug_position      = "inside",
-  cell_scale        = 0.45,
+  cell_scale        = 0.38,
   cex               = 0.90,
   font              = 3,
   dot_cex           = 1.3,
   show_support      = TRUE,
   support_label_col = "red",
-  support_label_cex = 1
+  support_label_cex = 0.4
 )
 ```
 
@@ -426,7 +426,7 @@ npm <- node_presence_matrix(backbone, others, support_type = support_type)
 
 ## Presence mode
 
-```{r plot-culico, fig.width = 10, fig.height = 10, fig.dpi=300}
+```{r plot-culico, fig.width = 8, fig.height = 10, fig.dpi=300}
 plot_phylorug(backbone, npm, show_support = FALSE)
 ```
 
@@ -443,16 +443,15 @@ display only the first support metric instead of the full compound label
 the rug cells slightly for a denser tree. All-white rug plots are hidden
 by default, so only contested and stable nodes remain visible.
 
-```{r plot-culico-support,fig.width = 10, fig.height = 10, fig.dpi=300}
+```{r plot-culico-support,fig.width = 8, fig.height = 10, fig.dpi=300}
 plot_phylorug(backbone, npm,
               mode               = "support",
               show_support       = TRUE,
               show_support_idx   = 1,
-              support_label_cex  = 1,
+              support_label_cex  = 0.35,
               support_label_col  = "red",
-              cell_scale         = 0.45,
-              legend_cex = 1,
-              rug_position       = "centre",
+              cell_scale         = 0.3,
+              rug_position       = "outside",
               align.tip.label    = TRUE)
 ```
 
@@ -597,7 +596,7 @@ hidden by default, and writing to a file with explicit width and height
 is strongly recommended to avoid the distortion that GUI windows
 introduce.
 
-```{r plot-presence-beetles-70p, fig.height = 12, fig.width = 10 }
+```{r plot-presence-beetles-70p, fig.height = 12, fig.width = 8 }
 plot_phylorug(backbone, npm)
 ```
 
@@ -614,7 +613,7 @@ We also use the colour palette `"classic"` and centre the rug plots on
 the nodes; the support labels are then moved beside each rug plot so
 they never cover a cell:
 
-```{r plot-support-beetles-70p, fig.height = 16, fig.width = 15, fig.dpi= 300}
+```{r plot-support-beetles-70p, fig.height = 12, fig.width = 10, fig.dpi= 300}
 # For publication output, add:
 # file = "beetles_support.pdf"
 # height = 12 
@@ -625,10 +624,9 @@ plot_phylorug(
   mode               = "support",
   show_support       = TRUE,
   show_support_idx   = c("1" = "sh_alrt", "2" = "ufboot"),
-  support_label_cex  = 0.75,
-  cell_scale         = 0.5,
+  support_label_cex  = 0.38,
+  cell_scale         = 0.35,
   cex                = 0.7,
-  legend_cex         = 2,
   palette            = "classic",
   rug_position       = "centre",
   align.tip.label    = TRUE
@@ -729,7 +727,7 @@ plot_phylorug(backbone, npm, mode = "support", dot_on_high = FALSE)
 `"grey"`, prints well in black and white. `"classic"` uses green (high),
 blue (moderate), light grey (low) and yellow (not computed):
 
-```{r palette-classic}
+```{r palette-classic, fig.height=5.8, fig.width=6.5}
 plot_phylorug(backbone, npm, mode = "support", palette = "classic")
 ```
 
@@ -740,7 +738,7 @@ for colour-blind readers), `"brewer_set1"`, `"brewer_paired"`,
 recovered*. Palettes only change colours in support mode; presence mode
 stays black and white.
 
-```{r palette-okabe}
+```{r palette-okabe, fig.height=5.8, fig.width=6.5}
 plot_phylorug(backbone, npm, mode = "support", palette = "okabe_ito")
 ```
 
@@ -750,7 +748,7 @@ plot_phylorug(backbone, npm, mode = "support", palette = "okabe_ito")
 support labels are then placed beside the rug plot instead of on top of
 it:
 
-```{r rug-centre}
+```{r rug-centre, fig.height=5.8, fig.width=6.5}
 plot_phylorug(backbone, npm, mode = "support", palette = "classic",
               rug_position = "centre")
 ```
@@ -762,7 +760,7 @@ plot_phylorug(backbone, npm, mode = "support", palette = "classic",
 bottom-left corner; its value is a length in the units of the tree's
 branch lengths (substitutions per site for most trees):
 
-```{r legend-scalebar}
+```{r legend-scalebar, fig.height=5.8, fig.width=6.5}
 plot_phylorug(backbone, npm, mode = "support", palette = "classic",
               rug_position = "centre", legend_cex = 1.3, scale_bar = 0.02)
 ```
