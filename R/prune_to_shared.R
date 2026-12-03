@@ -104,11 +104,11 @@ prune_to_shared <- function(backbone, trees, verbose = TRUE) {
       )
     } else {
       message(
-        "Dropped ", length(dropped), " of ", length(bb_taxa), " taxa, ",
-        "leaving ", length(shared), ": ",
+        "Dropped ", length(dropped), " of ", length(bb_taxa), " taxa (",
         paste(utils::head(dropped, 10L), collapse = ", "),
         if (length(dropped) > 10L) ", ..." else "",
-        ". Any clade containing a dropped taxon can no longer be reported."
+        "), leaving ", length(shared), ". ",
+        "Any clade containing a dropped taxon can no longer be reported."
       )
     }
   }

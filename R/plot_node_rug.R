@@ -332,7 +332,7 @@ validate_thresholds <- function(thresholds) {
     if ("very_high" %in% given) {
       stop(
         "`thresholds$", key, "` uses `very_high`, which was removed in ",
-        "phylorug 0.1.1. Support now has three tiers and two cutoffs: ",
+        "phylorug 0.2.0. Support now has three tiers and two cutoffs: ",
         "c(high = ..., moderate = ...). Use your old `very_high` value as ",
         "`high`, e.g. c(high = 95, moderate = 50).",
         call. = FALSE

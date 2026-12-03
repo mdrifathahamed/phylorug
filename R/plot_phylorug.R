@@ -86,13 +86,13 @@
 #' @param legend Logical. Default `TRUE`. Controls both legends: the
 #'   position legend (top-left, numbered grid mapping each cell to its
 #'   analysis) and, in support mode, the threshold legend (top-right,
-#'   colour key for the four support bins). Set to `FALSE` to suppress
+#'   colour key for the support tiers). Set to `FALSE` to suppress
 #'   both, for example when annotating the figure manually in Inkscape
 #'   or Illustrator.
 #'
 #' @param show_support Logical. If `TRUE` (default), backbone node support
-#'   labels are drawn beside each node, and the postion legend includes a
-#'   colored line naming what those numbers are.
+#'   labels are drawn beside each node, and the position legend includes a
+#'   coloured line naming what those numbers are.
 #'
 #' @param show_support_idx Optional. Controls what appears in the label on the
 #'   tree AND what the legend calls it. Accepts several shapes:
@@ -124,7 +124,7 @@
 #'   `"auto"` (default): each label takes the closest free spot around its
 #'   node, clear of branches, rug plots, dots, tip labels and other labels.
 #'   `"under"`: every label under its branch, just left of the node, with
-#'   no collision check (the placement used before phylorug 0.1.1).
+#'    no collision check (the placement in phylorug 0.1.0).
 #'   In large trees with very short internal branches, nodes sit almost on
 #'   top of each other, so their rug plots and labels crowd whatever the
 #'   placement. Drawing the backbone as a cladogram with evenly spaced
@@ -328,7 +328,7 @@ plot_phylorug <- function(backbone, npm,
   rug_position <- match.arg(rug_position)
   support_label_pos <- match.arg(support_label_pos)
   if ("dot_on_very_high" %in% names(list(...))) {
-    stop("`dot_on_very_high` was renamed to `dot_on_high` in phylorug 0.1.1.",
+    stop("`dot_on_very_high` was renamed to `dot_on_high` in phylorug 0.2.0.",
          call. = FALSE)
   }
   validate_thresholds(thresholds)

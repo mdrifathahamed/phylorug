@@ -113,8 +113,8 @@
 #' # IQ-TREE stores SH-aLRT and UFBoot2 as "80/95". Pass their column positions
 #' # to support_col to extract both in a single pass:
 #' rugmt <- node_presence_matrix(backbone, others, support_col = c(1, 2))
-#' rugmt$support_1       # first metric (SH-aLRT)
-#' rugmt$support_2       # second metric (UFBoot2)
+#' rugmt$support_1       # first value: SH-aLRT (IQ-TREE), LPP (ASTRAL)
+#' rugmt$support_2       # second value: UFBoot2 (none in ASTRAL trees)
 #'
 #' # --- With support_type (stored in npm, used by plot_phylorug) --------------
 #' # Declaring support_type lets plot_phylorug() apply metric-specific

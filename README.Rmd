@@ -40,7 +40,7 @@ shows each analysis individually.
 ![Support mode: rug plots comparing five phylogenetic trees of 43 Onthophagina taxa from the bundled beetles_70p data](man/figures/README-beetles.png)
 
 Five analyses of 43 dung beetle taxa from the bundled `beetles_70p` data
-(Montanaro et al. 2026): an IQ-TREE backbone compared with a
+(Montanaro et al., 2026): an IQ-TREE backbone compared with a
 partitioned IQ-TREE, a GHOST and two ASTRAL analyses, in support mode
 with the `"classic"` palette and rug plots centred on the nodes. Each
 cell is one comparison tree: green, blue and light grey mark high,
@@ -109,7 +109,7 @@ Set `dot_on_high = FALSE` to draw a grid at every node.
 
 The entire workflow runs in R, from reading raw tree files to
 publication-ready figures. The package was developed around a dung
-beetle phylogenomic dataset (Montanaro et al. 2026) and includes
+beetle phylogenomic dataset (Montanaro et al., 2026) and includes
 three bundled datasets so users can try the pipeline on real data before
 applying it to their own.
 

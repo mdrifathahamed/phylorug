@@ -25,6 +25,7 @@ knitr::opts_chunk$set(
 )
 hi_dpi  <- if (identical(Sys.getenv("IN_PKGDOWN"), "true")) 150 else 120
 vec_dev <- if (requireNamespace("svglite", quietly = TRUE)) "svglite" else "png"
+top_dpi <- if (identical(Sys.getenv("IN_PKGDOWN"), "true")) 300 else 200
 ```
 
 # What problem does phylorug solve?
@@ -451,7 +452,7 @@ npm <- node_presence_matrix(backbone, others, support_type = support_type)
 
 ## Presence mode
 
-```{r plot-culico, fig.width = 10, fig.height = 10, fig.dpi = 300}
+```{r plot-culico, fig.width = 10, fig.height = 10, fig.dpi = top_dpi}
 plot_phylorug(backbone, npm, show_support = FALSE)
 ```
 
@@ -467,7 +468,7 @@ display only the first support metric instead of the full compound label
 (e.g. showing `100` rather than `100/100`). All-white rug plots are hidden
 by default, so only contested and stable nodes remain visible.
 
-```{r plot-culico-support, fig.width = 10, fig.height = 10, fig.dpi = 300}
+```{r plot-culico-support, fig.width = 10, fig.height = 10, fig.dpi = top_dpi}
 plot_phylorug(backbone, npm,
               mode               = "support",
               show_support       = TRUE,
@@ -614,7 +615,7 @@ hidden by default, and writing to a file with explicit width and height
 is strongly recommended to avoid the distortion that GUI windows
 introduce.
 
-```{r plot-presence-beetles-70p, fig.height = 16, fig.width = 15, fig.dpi = 300}
+```{r plot-presence-beetles-70p, fig.height = 16, fig.width = 15, fig.dpi = top_dpi}
 plot_phylorug(backbone, npm, show_support = FALSE, legend =2)
 ```
 

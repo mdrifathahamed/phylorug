@@ -109,13 +109,13 @@ only selected nodes get dots, rugs, or support labels.}
 \item{legend}{Logical. Default \code{TRUE}. Controls both legends: the
 position legend (top-left, numbered grid mapping each cell to its
 analysis) and, in support mode, the threshold legend (top-right,
-colour key for the four support bins). Set to \code{FALSE} to suppress
+colour key for the support tiers). Set to \code{FALSE} to suppress
 both, for example when annotating the figure manually in Inkscape
 or Illustrator.}
 
 \item{show_support}{Logical. If \code{TRUE} (default), backbone node support
-labels are drawn beside each node, and the postion legend includes a
-colored line naming what those numbers are.}
+labels are drawn beside each node, and the position legend includes a
+coloured line naming what those numbers are.}
 
 \item{show_support_idx}{Optional. Controls what appears in the label on the
 tree AND what the legend calls it. Accepts several shapes:
@@ -167,7 +167,7 @@ labels. Default \code{NULL} auto-scales with tree size.}
 \code{"auto"} (default): each label takes the closest free spot around its
 node, clear of branches, rug plots, dots, tip labels and other labels.
 \code{"under"}: every label under its branch, just left of the node, with
-no collision check (the placement used before phylorug 0.1.1).
+no collision check (the placement in phylorug 0.1.0).
 In large trees with very short internal branches, nodes sit almost on
 top of each other, so their rug plots and labels crowd whatever the
 placement. Drawing the backbone as a cladogram with evenly spaced
