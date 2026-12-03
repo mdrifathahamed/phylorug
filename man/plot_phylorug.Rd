@@ -29,6 +29,7 @@ plot_phylorug(
   dot_cex = NULL,
   support_label_cex = NULL,
   support_label_col = "red",
+  support_label_pos = c("auto", "under"),
   dot_on_high = TRUE,
   hide_unsupported = TRUE,
   palette = "grey",
@@ -161,6 +162,12 @@ labels. Default \code{NULL} auto-scales with tree size.}
 
 \item{support_label_col}{Colour of the backbone support labels. Default
 \code{"red"}.}
+
+\item{support_label_pos}{Where the backbone support labels go.
+\code{"auto"} (default): each label takes the closest free spot around its
+node, clear of branches, rug plots, dots, tip labels and other labels.
+\code{"under"}: every label under its branch, just left of the node, with
+no collision check (the placement used before phylorug 0.1.1).}
 
 \item{dot_on_high}{Logical. Default \code{TRUE}. \strong{Support mode only.}
 Controls what a dot means there. When \code{TRUE}, a dot is drawn only where

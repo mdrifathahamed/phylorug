@@ -43,61 +43,63 @@ between two trees, or quantify gene-tree conflict within a single
 pipeline, but neither shows you which clades hold up across analytical
 choices and which do not.
 
-*phylorug* fills this gap. It draws a compact coloured grid, a **rug plot** at 
-every internal node of a reference tree. Each cell represents
+*phylorug* fills this gap. It draws a compact coloured grid, a **rug
+plot** at every internal node of a reference tree. Each cell represents
 one analysis, its colour shows whether that analysis recovered the clade
 and, in support mode, how strongly it supported it.
 
 ## Brief history
 
 Wheeler (1995) introduced a matrix to show how clade recovery varied
-across analytical parameters. Each cell represented a combination of gap cost
-and transversion-transition ratio, and was marked according to whether the
-clade was recovered as monophyletic, left unresolved, or resolved as
-nonmonophyletic under that parameter set. By plotting these matrices for
-individual clades across the full parameter space, Wheeler showed which
-groups were robust to analytical choices and which were sensitive to them.
-Giribet (2003) named these plots "Navajo rugs" and drew a distinction
-between nodal support and nodal stability. Sanders (2010) automated the approach
-with Cladescan (Perl), and Machado (2015) extended it with YBYRÁ (Python). Both 
-produce standalone SVG files per node that have to be placed onto the tree by 
-hand in a vector editor, and neither is maintained today. Both were also built 
-for sensitivity analysis within a single analytical framework, varying 
-parameters and cost schemes, rather than comparing trees from different 
-inference pipelines that report support in incompatible formats (UFBoot2, 
-SH-aLRT, posterior probability, ASTRAL LPP). phylorug moves this idea into R: 
-it reads trees from any pipeline, bins support values against thresholds set for
-their own metric rather than forcing everything onto one scale, and draws the 
-rug plot on the reference tree directly, with no manual placement and no outside
-software.
+across analytical parameters. Each cell represented a combination of gap
+cost and transversion-transition ratio, and was marked according to
+whether the clade was recovered as monophyletic, left unresolved, or
+resolved as nonmonophyletic under that parameter set. By plotting these
+matrices for individual clades across the full parameter space, Wheeler
+showed which groups were robust to analytical choices and which were
+sensitive to them. Giribet (2003) named these plots "Navajo rugs" and
+drew a distinction between nodal support and nodal stability. Sanders
+(2010) automated the approach with Cladescan (Perl), and Machado (2015)
+extended it with YBYRÁ (Python). Both produce standalone SVG files per
+node that have to be placed onto the tree by hand in a vector editor,
+and neither is maintained today. Both were also built for sensitivity
+analysis within a single analytical framework, varying parameters and
+cost schemes, rather than comparing trees from different inference
+pipelines that report support in incompatible formats (UFBoot2, SH-aLRT,
+posterior probability, ASTRAL LPP). phylorug moves this idea into R: it
+reads trees from any pipeline, bins support values against thresholds
+set for their own metric rather than forcing everything onto one scale,
+and draws the rug plot on the reference tree directly, with no manual
+placement and no outside software.
 
 ### Nodal support versus nodal stability
 
-Giribet (2003) drew a distinction worth keeping in mind when using phylorug.
-**Nodal support** is how confident a single analysis is in a clade: bootstrap
-values, posterior probabilities, local posterior probabilities. **Nodal stability** 
-is whether that clade turns up across different analytical strategies, data 
-types, and inference methods. The two can be decoupled: a clade may get 100% 
-bootstrap under one model and collapse under all others, or carry only moderate 
-support everywhere yet appear in every tree. Reporting both says more about a 
-clade's robustness than either one alone.
+Giribet (2003) drew a distinction worth keeping in mind when using
+phylorug. **Nodal support** is how confident a single analysis is in a
+clade: bootstrap values, posterior probabilities, local posterior
+probabilities. **Nodal stability** is whether that clade turns up across
+different analytical strategies, data types, and inference methods. The
+two can be decoupled: a clade may get 100% bootstrap under one model and
+collapse under all others, or carry only moderate support everywhere yet
+appear in every tree. Reporting both says more about a clade's
+robustness than either one alone.
 
-phylorug captures this directly. In `presence` mode, a node gets a black dot
-if every analysis recovers the clade, or a rug plot showing which analyses
-recover it and which do not. That is nodal stability. In `support` mode, the
-same rug plot shades each cell by how strongly that analysis supports the
-clade, which is nodal support layered on top of stability. A dot in `support`
-mode is stricter: it marks a clade that every analysis recovers and rates as
-high support. A clade recovered everywhere but not uniformly high is
-drawn as a full rug plot instead, so support and stability stay visible as
-separate facts.
+phylorug captures this directly. In `presence` mode, a node gets a black
+dot if every analysis recovers the clade, or a rug plot showing which
+analyses recover it and which do not. That is nodal stability. In
+`support` mode, the same rug plot shades each cell by how strongly that
+analysis supports the clade, which is nodal support layered on top of
+stability. A dot in `support` mode is stricter: it marks a clade that
+every analysis recovers and rates as high support. A clade recovered
+everywhere but not uniformly high is drawn as a full rug plot instead,
+so support and stability stay visible as separate facts.
 
 This tutorial covers the full workflow with `plot_phylorug()`. If you
 want to draw the tree yourself with ape or phytools (coloured branches,
 painted clades, stochastic maps), see the second tutorial,
 
-###phylorug with ape and phytools
-[phylorug with ape and phytools](https://mdrifathahamed.github.io/phylorug/articles/phylorug-phytools.html)
+###phylorug with ape and phytools [phylorug with ape and
+phytools](https://mdrifathahamed.github.io/phylorug/articles/phylorug-phytools.html)
 (`vignette("phylorug-phytools")`).
 
 # Quick start
@@ -152,10 +154,10 @@ It returns a named list: a **presence matrix** (1 = clade recovered, 0 =
 absent), plus one or more **support matrices** holding the support
 values pulled from each tree's node labels. By default it reads the
 first value in each label. If your trees carry compound labels like
-`100/98` (SH-aLRT/UFBoot2 from IQ-TREE, for example), `support_col` picks which 
-one to use: `support_col = 1` for the first, `support_col = 2` for the second, 
-or `support_col = c(1, 2)` to pull both at once and makes two 
-**support matrices**.
+`100/98` (SH-aLRT/UFBoot2 from IQ-TREE, for example), `support_col`
+picks which one to use: `support_col = 1` for the first,
+`support_col = 2` for the second, or `support_col = c(1, 2)` to pull
+both at once and makes two **support matrices**.
 
 Two more arguments belong here. `support_type` is a named character
 vector telling `node_presence_matrix()` which support metric each
@@ -190,6 +192,7 @@ support_type <- c(
 ```{r build-npm}
 npm <- node_presence_matrix(backbone, others, support_col = c(1, 2), support_type = support_type)
 ```
+
 The result is a named list. `npm$presence` is a matrix of 1s and 0s.
 `npm$support_1` and `npm$support_2` hold the raw support values. The
 list also carries `support_type` as an attribute, and all of these are
@@ -198,16 +201,17 @@ whether a cell is filled or empty; support determines its colour.
 
 ## Plot the rug plots
 
-With the node presence matrix ready, `plot_phylorug()` draws the rug plots
-on the backbone. In its simplest form, all arguments are defaults:
+With the node presence matrix ready, `plot_phylorug()` draws the rug
+plots on the backbone. In its simplest form, all arguments are defaults:
 `mode = "presence"`, `dot_identical = TRUE` (unanimous nodes get a black
 dot), `legend = TRUE`, `show_support = TRUE` (the backbone's own support
-values are shown alongside the rug plots), and `rug_position = "inside"`. 
-The internal scaling engine sizes the canvas, fonts, and cell dimensions
-automatically based on tree size. Here `show_support = FALSE` keeps this first 
-figure to presence and absence only.
+values are shown alongside the rug plots), and
+`rug_position = "inside"`. The internal scaling engine sizes the canvas,
+fonts, and cell dimensions automatically based on tree size. Here
+`show_support = FALSE` keeps this first figure to presence and absence
+only.
 
-```{r quick-presence,  fig.height=5.8, fig.width= 6.5, fig.dpi=300}
+```{r quick-presence, fig.dpi=300}
 plot_phylorug(backbone, npm, show_support = FALSE)
 ```
 
@@ -226,9 +230,10 @@ clade. Cells are shaded by binned support strength, darker means
 stronger. Support values are binned against thresholds specific to their
 own metric: a tree with LPP 0.95 and a tree with LPP 0.65 are compared
 to LPP thresholds, while a tree carrying UFBoot2 values is binned
-against UFBoot2 thresholds independently. *phylorug* never cross-compares
-values from different support metrics, because LPP 0.95 and UFBoot2 95
-do not measure the same thing despite looking numerically similar.
+against UFBoot2 thresholds independently. *phylorug* never
+cross-compares values from different support metrics, because LPP 0.95
+and UFBoot2 95 do not measure the same thing despite looking numerically
+similar.
 
 Since we already declared `support_type` when building the node presence
 matrix, `plot_phylorug()` reads it automatically from the stored
@@ -242,17 +247,17 @@ point for quick exploration, but declaring `support_type` is always
 preferred because it ensures each value is evaluated against the
 thresholds published for its own method.
 
-```{r support-default, fig.height=5.8, fig.width= 6.5, fig.dpi=300}
+```{r support-default,fig.dpi=300}
 plot_phylorug(
   backbone, npm,
   mode         = "support")
 ```
 
 In support mode a dot carries more information than in presence mode. It
-marks a clade that every comparison analysis recovers *and* rates
-high support against its own metric's thresholds. A clade recovered
-by every analysis but weaker in even one, or with no usable support
-value, is drawn as a rug plot instead, so a dot never hides uneven support.
+marks a clade that every comparison analysis recovers *and* rates high
+support against its own metric's thresholds. A clade recovered by every
+analysis but weaker in even one, or with no usable support value, is
+drawn as a rug plot instead, so a dot never hides uneven support.
 Because the rule uses the same thresholds that shade the cells, changing
 `thresholds` also changes which nodes earn a dot (see Customisation).
 
@@ -267,12 +272,12 @@ At each node you will see one of these patterns:
 
 - **Black dot**: in presence mode, all analyses recover this clade
   unanimously (`dot_identical = TRUE`, the default). In support mode a
-  dot is stricter: all analyses recover the clade and every one rates
-  it *high* support (`dot_on_high = TRUE`, the default). No rug
-  plot is drawn at a dot, to reduce clutter.
+  dot is stricter: all analyses recover the clade and every one rates it
+  *high* support (`dot_on_high = TRUE`, the default). No rug plot is
+  drawn at a dot, to reduce clutter.
 - **Rug plot with no white cells** (support mode only): every analysis
-  recovers the clade, but at least one does not rate it high, or
-  reports no usable support value.
+  recovers the clade, but at least one does not rate it high, or reports
+  no usable support value.
 - **Mixed grid**: some cells filled with solid black, some white. These
   are the interesting nodes, the position legend tells you which
   analysis agrees and which disagrees.
@@ -287,17 +292,16 @@ supports the clade, in three tiers. With the default `palette = "grey"`
 these are black (high), mid grey (moderate) and pale grey (low), so a
 lighter cell always means weaker support. White means the clade was not
 recovered, and red means it was recovered but no support value could be
-parsed. Other palettes change the colours but not the tiers (see
-*Colour palettes* below). The thresholds shown below are the
-package defaults. Different fields and journals apply different cutoffs,
-so we recommend defining your own via the `thresholds` argument (see the
-Customisation section below):
+parsed. Other palettes change the colours but not the tiers (see *Colour
+palettes* below). The thresholds shown below are the package defaults.
+Different fields and journals apply different cutoffs, so we recommend
+defining your own via the `thresholds` argument (see the Customisation
+section below):
 
 - **High** (black): UFBoot2 \>= 95, SH-aLRT \>= 80, LPP \>= 0.95.
-- **Moderate** (mid grey): UFBoot2 50-94, SH-aLRT 50-79, LPP
-  0.50-0.94.
-- **Low** (pale grey): below 50 for UFBoot2/SH-aLRT, below 0.50
-  for LPP. Present but weakly endorsed.
+- **Moderate** (mid grey): UFBoot2 50-94, SH-aLRT 50-79, LPP 0.50-0.94.
+- **Low** (pale grey): below 50 for UFBoot2/SH-aLRT, below 0.50 for LPP.
+  Present but weakly endorsed.
 - **White**: clade not recovered by that analysis.
 - **Not computed** (red): clade recovered but no support value could be
   parsed from the node label. This can happen when the tree file carries
@@ -308,18 +312,18 @@ Customisation section below):
 
 Dots in support mode follow the high-support rule described above
 (`dot_on_high`; see Customisation to turn them off).
-`hide_unsupported = FALSE` would draw all-white rug plots at nodes unique
-to the backbone; the default (`TRUE`) leaves them bare. `cell_scale`
-adjusts the size of each rug cell, `rug_position` controls whether rug
-plots sit toward the root (`"inside"`), toward the tips (`"outside"`), or
-on the node itself (`"centre"`).
-`dot_cex` scales the dot, and `show_support = TRUE` with
-`support_label_cex` and `support_label_col` overlays the backbone's own
-support labels on the tree. `cex` and `font` are passed directly to the
-tree plotter. For publication output, add `file = "output.pdf"` along
-with `width` and `height` to produce a properly scaled figure.
+`hide_unsupported = FALSE` would draw all-white rug plots at nodes
+unique to the backbone; the default (`TRUE`) leaves them bare.
+`cell_scale` adjusts the size of each rug cell, `rug_position` controls
+whether rug plots sit toward the root (`"inside"`), toward the tips
+(`"outside"`), or on the node itself (`"centre"`). `dot_cex` scales the
+dot, and `show_support = TRUE` with `support_label_cex` and
+`support_label_col` overlays the backbone's own support labels on the
+tree. `cex` and `font` are passed directly to the tree plotter. For
+publication output, add `file = "output.pdf"` along with `width` and
+`height` to produce a properly scaled figure.
 
-```{r support-refined, fig.height=5.8, fig.width= 6.5, fig.dpi=300}
+```{r support-refined, fig.dpi=300}
 # For publication output, add:
 # file = "my_support_plot.pdf"
 plot_phylorug(
@@ -328,13 +332,13 @@ plot_phylorug(
   height            = 5.8,
   mode              = "support",
   rug_position      = "inside",
-  cell_scale        = 0.38,
+  cell_scale        = 0.45,
   cex               = 0.90,
   font              = 3,
   dot_cex           = 1.3,
   show_support      = TRUE,
   support_label_col = "red",
-  support_label_cex = 0.4
+  support_label_cex = 1
 )
 ```
 
@@ -358,15 +362,15 @@ names(trees)
 ## Root and remove the outgroups
 
 The *Culicomorpha* trees include three outgroup taxa from outside the
-infraorder: *Phlebotomus chinensis* and *Clogmia albipunctata (Psychodidae)* 
-and *Coboldia fuscipes (Scatopsidae)*. Root on all three,
+infraorder: *Phlebotomus chinensis* and *Clogmia albipunctata
+(Psychodidae)* and *Coboldia fuscipes (Scatopsidae)*. Root on all three,
 then drop them. The order matters, you must root while the outgroup tips
 are still present, because `ape::root()` needs to find them in the tree.
 Always add `edgelabel = TRUE`: it tells ape that the node labels are
 support values for branches, so they move with their branches when the
 tree is rerooted. Without it, support values end up on the wrong nodes,
-and the node that used to be the root gets an empty label (drawn as
-*not computed*):
+and the node that used to be the root gets an empty label (drawn as *not
+computed*):
 
 ```{r root-culico}
 trees <- lapply(trees, function(tr) {
@@ -422,7 +426,7 @@ npm <- node_presence_matrix(backbone, others, support_type = support_type)
 
 ## Presence mode
 
-```{r plot-culico, fig.width = 8, fig.height = 10, fig.dpi=300}
+```{r plot-culico, fig.width = 10, fig.height = 10, fig.dpi=300}
 plot_phylorug(backbone, npm, show_support = FALSE)
 ```
 
@@ -434,32 +438,32 @@ position to an analysis name.
 
 Here we use `show_support = TRUE` to overlay the backbone's own node
 labels in red for cross-referencing, with `show_support_idx = 1` to
-display only the first support metric instead of the full compound
-label (e.g. showing `100` rather than `100/100`). `cell_scale = 0.3`
-shrinks the rug cells slightly for a denser tree. All-white rug plots are
-hidden by default, so only contested and stable nodes remain visible.
+display only the first support metric instead of the full compound label
+(e.g. showing `100` rather than `100/100`). `cell_scale = 0.3` shrinks
+the rug cells slightly for a denser tree. All-white rug plots are hidden
+by default, so only contested and stable nodes remain visible.
 
-```{r plot-culico-support,fig.width = 8, fig.height = 10, fig.dpi=300}
+```{r plot-culico-support,fig.width = 10, fig.height = 10, fig.dpi=300}
 plot_phylorug(backbone, npm,
               mode               = "support",
               show_support       = TRUE,
               show_support_idx   = 1,
-              support_label_cex  = 0.35,
+              support_label_cex  = 1,
               support_label_col  = "red",
-              cell_scale         = 0.3,
-              rug_position       = "outside",
+              cell_scale         = 0.45,
+              legend_cex = 1,
+              rug_position       = "centre",
               align.tip.label    = TRUE)
 ```
-
 
 ## What the rug plots reveal
 
 The rug plots immediately separate stable from contested regions of the
 *Culicomorpha* tree. Most nodes carry black dots, meaning every
-comparison analysis recovered the clade and rated it high support.
-All family-level groupings such as *Culicidae*, *Chironomidae*, *Ceratopogonidae*, 
-and the *Simuliidae* + *Thaumaleidae* clade, show complete agreement across
-every inference method and dataset.
+comparison analysis recovered the clade and rated it high support. All
+family-level groupings such as *Culicidae*, *Chironomidae*,
+*Ceratopogonidae*, and the *Simuliidae* + *Thaumaleidae* clade, show
+complete agreement across every inference method and dataset.
 
 The main exception is the node uniting *Chironomidae* and
 *Ceratopogonidae* as sister groups, the most contentious relationship in
@@ -472,12 +476,12 @@ the pattern is immediately visible in the rug plot without consulting
 multiple tree files.
 
 Two additional areas show disagreement. Near the base of *Chironomidae*,
-the rug plots at the node uniting *Podonomus* and *Parochlus steinenii* show
-mixed shading, indicating that the internal arrangement of basal chironomid
-lineages varies across methods. Near the tips, the node at *Nilodorum* +
-*Dicrotendipes* (backbone support 75.0) shows grey shading, moderate
-support in the backbone that is not unanimously endorsed by all
-comparison analyses.
+the rug plots at the node uniting *Podonomus* and *Parochlus steinenii*
+show mixed shading, indicating that the internal arrangement of basal
+chironomid lineages varies across methods. Near the tips, the node at
+*Nilodorum* + *Dicrotendipes* (backbone support 75.0) shows grey
+shading, moderate support in the backbone that is not unanimously
+endorsed by all comparison analyses.
 
 A few cells appear red at nodes within *Chironomidae*. Red means the
 analysis recovered the clade but no support value could be parsed from
@@ -503,11 +507,12 @@ beetles_70p/, each with 5 independent analyses (45 tips including 2
 outgroups) built from UCE loci retained at different completeness
 thresholds (50% and 70%). The two datasets produce slightly different
 topologies, making them a good test case for exploring how data
-filtering affects clade recovery. For this vignette we use the 70p set, but 
-users are encouraged to try both. Unlike the *Culicomorpha* trees, these trees 
-store specimen codes as tip labels (e.g., `"OntauST002"` rather than a species 
-name), so this example adds one extra step: translating tip labels using a 
-lookup table before building the rug plots.
+filtering affects clade recovery. For this vignette we use the 70p set,
+but users are encouraged to try both. Unlike the *Culicomorpha* trees,
+these trees store specimen codes as tip labels (e.g., `"OntauST002"`
+rather than a species name), so this example adds one extra step:
+translating tip labels using a lookup table before building the rug
+plots.
 
 ## Read the trees
 
@@ -545,8 +550,8 @@ biogeo <- read.csv(biogeo_path)
 head(biogeo)
 ```
 
-Now let's translate. The ordering rule from earlier applies here. First root and 
-drop outgroups before translating, because `translate_tips()`
+Now let's translate. The ordering rule from earlier applies here. First
+root and drop outgroups before translating, because `translate_tips()`
 replaces the original codes and `ape::root()` would no longer find "
 *NicorbUCE* " after translation.
 
@@ -567,8 +572,9 @@ check_taxa(backbone, others)
 ## Build the node presence matrix
 
 The beetle trees carry compound node labels (`SH-aLRT/UFBoot2` for
-`IQ-TREE trees`). Extract both support values with `support_col = c(1, 2)`.
-As before, the rug plots use the first value, SH-aLRT:
+`IQ-TREE trees`). Extract both support values with
+`support_col = c(1, 2)`. As before, the rug plots use the first value,
+SH-aLRT:
 
 ```{r support-type-beetles-70p}
 support_type <- c(
@@ -586,11 +592,12 @@ npm <- node_presence_matrix(backbone, others, support_col = c(1, 2),
 
 ## Presence mode
 
-At 43 taxa the tree is comfortably readable. All-white rug plots are hidden
-by default, and writing to a file with explicit width and height is
-strongly recommended to avoid the distortion that GUI windows introduce.
+At 43 taxa the tree is comfortably readable. All-white rug plots are
+hidden by default, and writing to a file with explicit width and height
+is strongly recommended to avoid the distortion that GUI windows
+introduce.
 
-```{r plot-presence-beetles-70p, fig.height = 12, fig.width = 8 }
+```{r plot-presence-beetles-70p, fig.height = 12, fig.width = 10 }
 plot_phylorug(backbone, npm)
 ```
 
@@ -607,7 +614,7 @@ We also use the colour palette `"classic"` and centre the rug plots on
 the nodes; the support labels are then moved beside each rug plot so
 they never cover a cell:
 
-```{r plot-support-beetles-70p, fig.height = 12, fig.width = 10, fig.dpi= 300}
+```{r plot-support-beetles-70p, fig.height = 16, fig.width = 15, fig.dpi= 300}
 # For publication output, add:
 # file = "beetles_support.pdf"
 # height = 12 
@@ -618,9 +625,10 @@ plot_phylorug(
   mode               = "support",
   show_support       = TRUE,
   show_support_idx   = c("1" = "sh_alrt", "2" = "ufboot"),
-  support_label_cex  = 0.38,
-  cell_scale         = 0.35,
+  support_label_cex  = 0.75,
+  cell_scale         = 0.5,
   cex                = 0.7,
+  legend_cex         = 2,
   palette            = "classic",
   rug_position       = "centre",
   align.tip.label    = TRUE
@@ -636,25 +644,26 @@ Presence mode shows which analyses recovered each clade; support mode
 goes further by showing how strongly each analysis backs each node.
 
 Most nodes within Onthophagina carry black dots: all four comparison
-analyses recover the clade and rate it high support. The added
-value of support mode becomes visible at nodes where not all analyses
-recover the clade, or where they recover it with uneven support.
+analyses recover the clade and rate it high support. The added value of
+support mode becomes visible at nodes where not all analyses recover the
+clade, or where they recover it with uneven support.
 
-The clade containing species of Caccobius, Cleptocaccobius, and Onthophagus 
-(backbone support 43.7/64 SH-aLRT/UFBoot2) is the most weakly supported node in 
-the entire subtribe. No dot or rug plot appears at this node,  meaning none of the 
-comparison analyses recovered this clade. This confirms that the placement of 
-*Caccobius* relative to *Onthophagus* is unresolved across methods.
+The clade containing species of Caccobius, Cleptocaccobius, and
+Onthophagus (backbone support 43.7/64 SH-aLRT/UFBoot2) is the most
+weakly supported node in the entire subtribe. No dot or rug plot appears
+at this node, meaning none of the comparison analyses recovered this
+clade. This confirms that the placement of *Caccobius* relative to
+*Onthophagus* is unresolved across methods.
 
 Weak support and partial recovery are also visible deeper within the
 *Onthophagus* radiation. The node uniting *O. giraffa* + *O. pilosus*
 with *O. bicavifrons* + *O. quadrimaculatus* (backbone support 59.8/66)
-shows moderate-to-low support in the analyses that recover the
-clade, while others fail to recover it entirely. Within this group the
-sister pair *O. quadrimaculatus* + *O. bicavifrons* is recovered with
-strong support only by the backbone and the partitioned IQ-TREE
-analysis; the GHOST analysis supports it weakly, while both ASTRAL trees
-fail to recover the clade entirely. This is a clear
+shows moderate-to-low support in the analyses that recover the clade,
+while others fail to recover it entirely. Within this group the sister
+pair *O. quadrimaculatus* + *O. bicavifrons* is recovered with strong
+support only by the backbone and the partitioned IQ-TREE analysis; the
+GHOST analysis supports it weakly, while both ASTRAL trees fail to
+recover the clade entirely. This is a clear
 coalescent-versus-concatenation disagreement that support mode makes
 visible. In presence mode alone, this node would look the same as any
 other partially recovered clade.
@@ -678,10 +687,10 @@ unanimous recovery with uncertain relationships within the group -
 capture different levels of conflict that support mode makes visible.
 
 In support mode a black dot is a complete summary: the clade was
-recovered everywhere and every analysis has high support values. Nodes 
-recovered everywhere but support is not uniformly high are drawn as rug 
-plots. To draw the grid at every node, including those that would otherwise get 
-a dot, set `dot_on_high = FALSE`.
+recovered everywhere and every analysis has high support values. Nodes
+recovered everywhere but support is not uniformly high are drawn as rug
+plots. To draw the grid at every node, including those that would
+otherwise get a dot, set `dot_on_high = FALSE`.
 
 # Customisation
 
@@ -706,9 +715,9 @@ npm <- node_presence_matrix(backbone, others, support_col = c(1, 2),
 
 By default a dot marks only the nodes that every analysis recovers and
 rates high. To draw the full grid at every node instead, set
-`dot_on_high = FALSE`. This is the most conservative option, since
-no dot can stand in for detail. It affects support mode only; in
-presence mode, `dot_identical` controls dots.
+`dot_on_high = FALSE`. This is the most conservative option, since no
+dot can stand in for detail. It affects support mode only; in presence
+mode, `dot_identical` controls dots.
 
 ```{r dot-on-high}
 plot_phylorug(backbone, npm, mode = "support", dot_on_high = FALSE)
@@ -720,20 +729,20 @@ plot_phylorug(backbone, npm, mode = "support", dot_on_high = FALSE)
 `"grey"`, prints well in black and white. `"classic"` uses green (high),
 blue (moderate), light grey (low) and yellow (not computed):
 
-````````{r palette-classic, fig.height=5.8, fig.width=6.5}
+```{r palette-classic}
 plot_phylorug(backbone, npm, mode = "support", palette = "classic")
-````````
+```
 
-Ten palettes are available: `"grey"`, `"classic"`, `"okabe_ito"`
-(safe for colour-blind readers), `"brewer_set1"`, `"brewer_paired"`,
+Ten palettes are available: `"grey"`, `"classic"`, `"okabe_ito"` (safe
+for colour-blind readers), `"brewer_set1"`, `"brewer_paired"`,
 `"brewer_dark2"` (from RColorBrewer), `"npg"`, `"lancet"`, `"nejm"`
 (from ggsci) and `"ggplot2_hue"`. In every palette, white means *not
 recovered*. Palettes only change colours in support mode; presence mode
 stays black and white.
 
-````````{r palette-okabe, fig.height=5.8, fig.width=6.5}
+```{r palette-okabe}
 plot_phylorug(backbone, npm, mode = "support", palette = "okabe_ito")
-````````
+```
 
 ## Rug plot position
 
@@ -741,10 +750,10 @@ plot_phylorug(backbone, npm, mode = "support", palette = "okabe_ito")
 support labels are then placed beside the rug plot instead of on top of
 it:
 
-````````{r rug-centre, fig.height=5.8, fig.width=6.5}
+```{r rug-centre}
 plot_phylorug(backbone, npm, mode = "support", palette = "classic",
               rug_position = "centre")
-````````
+```
 
 ## Legend size and scale bar
 
@@ -753,20 +762,19 @@ plot_phylorug(backbone, npm, mode = "support", palette = "classic",
 bottom-left corner; its value is a length in the units of the tree's
 branch lengths (substitutions per site for most trees):
 
-````````{r legend-scalebar, fig.height=5.8, fig.width=6.5}
+```{r legend-scalebar}
 plot_phylorug(backbone, npm, mode = "support", palette = "classic",
               rug_position = "centre", legend_cex = 1.3, scale_bar = 0.02)
-````````
-   
+```
+
 ## Universal thresholds (no support_type)
 
 If `support_type` is not declared when building the node presence
 matrix, `plot_phylorug()` falls back to universal thresholds. Values
-greater than 1 (such as UFBoot2 scores on the 0-100 scale) are
-divided by 100 internally so that all trees are binned against the
-same 0-1 cutoffs (0.95 / 0.80 / 0.50) regardless of metric. The
-legend displays these as percentages (>=95, 80-94, 50-79, <50) for
-readability:
+greater than 1 (such as UFBoot2 scores on the 0-100 scale) are divided
+by 100 internally so that all trees are binned against the same 0-1
+cutoffs (0.95 / 0.80 / 0.50) regardless of metric. The legend displays
+these as percentages (\>=95, 80-94, 50-79, \<50) for readability:
 
 ```{r universal-threshold }
 npm_universal <- node_presence_matrix(backbone, others, support_col = c(1, 2))
@@ -779,8 +787,8 @@ plot_phylorug(
 
 ## Grid dimensions
 
-By default, phylorug chooses a roughly square grid. Override with `n_rows` and 
-`n_cols`:
+By default, phylorug chooses a roughly square grid. Override with
+`n_rows` and `n_cols`:
 
 ```{r grid-demo}
 # rug plots with a flattened grid
@@ -788,6 +796,7 @@ plot_phylorug(backbone, npm, n_rows = 1, n_cols = 4)
 ```
 
 ## Tree appearance
+
 `plot_phylorug()` passes additional arguments through `...` to
 `ape::plot.phylo()`. Common options are `cex` (tip label size), `font`
 (`3` for italic species names), and `edge.width` (branch thickness):
@@ -796,9 +805,9 @@ plot_phylorug(backbone, npm, n_rows = 1, n_cols = 4)
 plot_phylorug(backbone, npm, cex = 0.6, font = 3, edge.width = 1.5)
 ```
 
-On phylograms with unequal branch lengths, `align.tip.label = TRUE` lines
-up all tip labels in one column, joined to their branches by dotted lines.
-Rugs, dots and support labels are unaffected:
+On phylograms with unequal branch lengths, `align.tip.label = TRUE`
+lines up all tip labels in one column, joined to their branches by
+dotted lines. Rugs, dots and support labels are unaffected:
 
 ```{r tree-appearance-aligned}
 plot_phylorug(backbone, npm, font = 3, align.tip.label = TRUE)
@@ -806,8 +815,8 @@ plot_phylorug(backbone, npm, font = 3, align.tip.label = TRUE)
 
 ## Including the backbone
 
-By default, the backbone does not occupy a cell in the rug plot (it trivially
-recovers every clade, since it defines the topology). Set
+By default, the backbone does not occupy a cell in the rug plot (it
+trivially recovers every clade, since it defines the topology). Set
 `include_backbone = TRUE` to add it as cell 1:
 
 ```{r include-bb}
@@ -815,8 +824,8 @@ plot_phylorug(backbone, npm, include_backbone = TRUE)
 ```
 
 In support mode, pass the backbone's support metric directly to
-`include_backbone` so it gets binned against the correct thresholds.
-The backbone is an IQ-TREE tree, and its first value is SH-aLRT:
+`include_backbone` so it gets binned against the correct thresholds. The
+backbone is an IQ-TREE tree, and its first value is SH-aLRT:
 
 ```{r include-bb-support}
 plot_phylorug(backbone, npm,
@@ -866,9 +875,9 @@ plot_phylorug(
 )
 ```
 
-Only these two clades get a dot or rug plot, every other node is left bare.
-If you already know the internal node ID, pass it directly as a numeric
-vector instead:
+Only these two clades get a dot or rug plot, every other node is left
+bare. If you already know the internal node ID, pass it directly as a
+numeric vector instead:
 
 ```{r nodes-by-id}
 plot_phylorug(backbone, npm, nodes = 18)
@@ -893,9 +902,10 @@ than guessing from a bare number.
 
 # Tips and best practices
 
-**Reroot with `edgelabel = TRUE`.** `ape::root(tree, outgroup,
-resolve.root = TRUE, edgelabel = TRUE)` keeps each support value on its
-own branch. Without `edgelabel = TRUE` the values shift to other nodes.
+**Reroot with `edgelabel = TRUE`.**
+`ape::root(tree, outgroup, resolve.root = TRUE, edgelabel = TRUE)` keeps
+each support value on its own branch. Without `edgelabel = TRUE` the
+values shift to other nodes.
 
 **Root and prune before translating.** `translate_tips()` replaces
 specimen codes with species names. Once translated, you cannot match
@@ -932,14 +942,13 @@ to reduce all trees to their common taxa.
 
 **A dot means different things in the two modes.** In presence mode it
 means "recovered by every analysis". In support mode it additionally
-means "rated high by every analysis". If you compare figures from
-the two modes, read the legend's dot row, which states the rule in
-effect.
+means "rated high by every analysis". If you compare figures from the
+two modes, read the legend's dot row, which states the rule in effect.
 
 **Coloured branches, mapped characters and phytools.** `plot_phylorug()`
 draws the tree with `ape::plot.phylo()`. To colour branches, paint
-clades, or show stochastic character maps or `phytools::contMap()`
-under the rug plots, draw the tree yourself and add the rug plots with
+clades, or show stochastic character maps or `phytools::contMap()` under
+the rug plots, draw the tree yourself and add the rug plots with
 `add_rug_plots()`. See `vignette("phylorug-phytools")`, also online at
 <https://mdrifathahamed.github.io/phylorug/articles/phylorug-phytools.html>.
 
@@ -947,31 +956,30 @@ under the rug plots, draw the tree yourself and add the rug plots with
 
 - Fu, Y., Du, S., Fang, X., Xu, Z. & Wang, X. (2025). Phylogenomic
   insights into the higher level relationships within Culicomorpha
-  (Diptera) revealed by whole-genome sequencing. *Insect Systematics
-  and Diversity*, 9(6), ixaf056.
-  https://doi.org/10.1093/isd/ixaf056
+  (Diptera) revealed by whole-genome sequencing. *Insect Systematics and
+  Diversity*, 9(6), ixaf056. <https://doi.org/10.1093/isd/ixaf056>
 - Giribet, G. (2003). Stability in phylogenetic formulations and its
   relationship to nodal support. *Systematic Biology*, 52(4), 554–564.
-  https://doi.org/10.1080/10635150390223730
+  <https://doi.org/10.1080/10635150390223730>
 - Machado, D.J. (2015). YBYRÁ facilitates comparison of large
   phylogenetic trees. *BMC Bioinformatics*, 16, 204.
-  https://doi.org/10.1186/s12859-015-0642-9
+  <https://doi.org/10.1186/s12859-015-0642-9>
 - Montanaro, G., Lopes, F., Gunter, N.L., Scholtz, C., Davis, A.L.,
   Losacco, F., Rossini, M., Gillett, C.P.D.T., Saxton, N.A., Stone,
   R.L., Daniel, G.M. & Tarasov, S. (2026). Phylogenomics resolves a
   200-year-old puzzle: a revised tribal classification of Afro-Eurasian
   dung beetles (Coleoptera: Scarabaeinae). *bioRxiv*.
-  https://doi.org/10.64898/2026.07.22.740134
-- Sanders, J.G. (2010). Program note: Cladescan, a program for
-  automated phylogenetic sensitivity analysis. *Cladistics*, 26(1),
-  114–116. https://doi.org/10.1111/j.1096-0031.2009.00280.x
-- Simmons, M.P. & Freudenstein, J.V. (2011). Spurious 99% bootstrap
-  and jackknife support for unsupported clades. *Molecular
-  Phylogenetics and Evolution*, 61(1), 177–191.
-  https://doi.org/10.1016/j.ympev.2011.06.003
+  <https://doi.org/10.64898/2026.07.22.740134>
+- Sanders, J.G. (2010). Program note: Cladescan, a program for automated
+  phylogenetic sensitivity analysis. *Cladistics*, 26(1), 114–116.
+  <https://doi.org/10.1111/j.1096-0031.2009.00280.x>
+- Simmons, M.P. & Freudenstein, J.V. (2011). Spurious 99% bootstrap and
+  jackknife support for unsupported clades. *Molecular Phylogenetics and
+  Evolution*, 61(1), 177–191.
+  <https://doi.org/10.1016/j.ympev.2011.06.003>
 - Steenwyk, J.L., Li, Y., Zhou, X., Shen, X.X. & Rokas, A. (2023).
   Incongruence in the phylogenomics era. *Nature Reviews Genetics*,
-  24(12), 834–850. https://doi.org/10.1038/s41576-023-00620-x
+  24(12), 834–850. <https://doi.org/10.1038/s41576-023-00620-x>
 - Wheeler, W.C. (1995). Sequence alignment, parameter sensitivity, and
   the phylogenetic analysis of molecular data. *Systematic Biology*,
-  44(3), 321–331. https://doi.org/10.2307/2413595
+  44(3), 321–331. <https://doi.org/10.2307/2413595>

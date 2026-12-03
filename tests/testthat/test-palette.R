@@ -57,11 +57,15 @@ test_that("a support label moves when its first spot covers another rug", {
   chosen <- place_support_labels("93.5", nodes = 1L, last_pp = lp,
                                  rug_ids = c(1L, 2L), rug_box = rug_box,
                                  cex = 1, col = "black")
-  expect_gt(mean(chosen[1, 3:4]), 5)           # moved above the branch
-  expect_lt(chosen[1, 2], 4.7)                  # still left of its own rug
+  # Covers neither rug, and stays next to its node.
+  ov <- function(b, r) max(0, min(b[2], r[2]) - max(b[1], r[1])) *
+    max(0, min(b[4], r[4]) - max(b[3], r[3]))
+  expect_equal(ov(chosen[1, ], rug_box[1, ]), 0)
+  expect_equal(ov(chosen[1, ], rug_box[2, ]), 0)
+  expect_lt(max(abs(range(chosen[1, 1:2]) - 5)), 1.5)
 })
 
-test_that("a support label stays in spot 1 when nothing is there", {
+test_that("a support label sits right next to its centred rug", {
   tmp <- tempfile(fileext = ".pdf")
   grDevices::pdf(tmp)
   on.exit({ grDevices::dev.off(); unlink(tmp) })
@@ -72,8 +76,12 @@ test_that("a support label stays in spot 1 when nothing is there", {
   chosen <- place_support_labels("100", nodes = 1L, last_pp = lp,
                                  rug_ids = 1L, rug_box = rug_box,
                                  cex = 1, col = "black")
-  expect_lt(mean(chosen[1, 3:4]), 5)           # below the branch
-  expect_lt(chosen[1, 2], 4.7)                  # left of the rug
+  b <- chosen[1, ]
+  # Does not cover the rug ...
+  expect_true(b[2] <= 4.7 || b[1] >= 5.3 || b[4] <= 4.7 || b[3] >= 5.3)
+  # ... and its nearest edge is within half a label height of the rug.
+  gap <- max(4.7 - b[2], b[1] - 5.3, 4.7 - b[4], b[3] - 5.3)
+  expect_lt(gap, 0.5 * (b[4] - b[3]))
 })
 
 test_that("centred rugs with support labels draw without error", {
@@ -206,4 +214,16 @@ test_that("tight layout: tip labels end at the right edge of the plot", {
     max(graphics::strwidth(bb$tip.label, "inches", cex = lp$cex, font = 3))
   expect_lt(pin - end, 0.1)                        # < 0.1 in left over
   expect_gte(pin - end, 0)                         # and nothing cut off
+})
+
+test_that("support_label_pos accepts \"auto\" and \"under\" only", {
+  bb <- ape::read.tree(text = "(((A:1,B:1)90:1,C:2)80:1,(D:2,E:2)70:1);")
+  tmp <- tempfile(fileext = ".pdf")
+  on.exit(unlink(tmp))
+  expect_error(plot_phylorug(bb, pal_npm(), support_label_pos = "under",
+                             file = tmp), NA)
+  expect_error(plot_phylorug(bb, pal_npm(), support_label_pos = "auto",
+                             file = tmp), NA)
+  expect_error(plot_phylorug(bb, pal_npm(), support_label_pos = "topleft",
+                             file = tmp), "should be one of")
 })

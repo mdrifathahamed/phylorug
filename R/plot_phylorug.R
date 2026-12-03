@@ -120,6 +120,12 @@
 #' @param support_label_col Colour of the backbone support labels. Default
 #'   `"red"`.
 #'
+#' @param support_label_pos Where the backbone support labels go.
+#'   `"auto"` (default): each label takes the closest free spot around its
+#'   node, clear of branches, rug plots, dots, tip labels and other labels.
+#'   `"under"`: every label under its branch, just left of the node, with
+#'   no collision check (the placement used before phylorug 0.1.1).
+#'
 #' @param cell_scale Numeric multiplier on cell height. Default 0.45.
 #'
 #' @param x_offset,y_offset Numeric grid shift. Default 0.
@@ -296,6 +302,7 @@ plot_phylorug <- function(backbone, npm,
                           dot_cex           = NULL,
                           support_label_cex = NULL,
                           support_label_col = "red",
+                          support_label_pos = c("auto", "under"),
                           dot_on_high      = TRUE,
                           hide_unsupported = TRUE,
                           palette          = "grey",
@@ -311,6 +318,7 @@ plot_phylorug <- function(backbone, npm,
   mode         <- match.arg(mode)
   if (identical(rug_position, "center")) rug_position <- "centre"
   rug_position <- match.arg(rug_position)
+  support_label_pos <- match.arg(support_label_pos)
   if ("dot_on_very_high" %in% names(list(...))) {
     stop("`dot_on_very_high` was renamed to `dot_on_high` in phylorug 0.1.1.",
          call. = FALSE)
@@ -980,7 +988,13 @@ plot_phylorug <- function(backbone, npm,
   }
 
   # --- 9b. Support labels ----------------------------------------------------
-  if (!is.null(label_txt)) {
+  if (!is.null(label_txt) && support_label_pos == "under") {
+    # Under the branch, just left of the node; no collision check.
+    ape::nodelabels(text = label_txt, node = label_nodes, frame = "none",
+                    cex = support_cex, col = support_label_col,
+                    adj = c(1.1, 1.4))
+  } else if (!is.null(label_txt)) {
+    # "auto": the closest free spot around each node.
     rug_ids <- as.integer(rownames(presence))[variable]
     rug_box <- rug_boxes(rug_ids, last_pp, n_cols = n_cols, n_rows = n_rows,
                          cell_w = cell_w, cell_h = cell_h,
@@ -992,16 +1006,16 @@ plot_phylorug <- function(backbone, npm,
       integer(0)
     }
     place_support_labels(label_txt, label_nodes, last_pp,
-                         rug_ids   = rug_ids,
-                         rug_box   = rug_box,
-                         dot_ids   = dot_ids,
-                         dot_r_in  = 0.065 * dot_scale,
-                         edge_lwd  = max(dots$edge.width %||% 1),
+                         rug_ids    = rug_ids,
+                         rug_box    = rug_box,
+                         dot_ids    = dot_ids,
+                         dot_r_in   = 0.065 * dot_scale,
+                         edge_lwd   = max(dots$edge.width %||% 1),
                          tip_labels = backbone$tip.label,
-                         tip_cex   = taxa_cex,
-                         tip_font  = dots$font %||% 3,
-                         cex       = support_cex,
-                         col       = support_label_col)
+                         tip_cex    = taxa_cex,
+                         tip_font   = dots$font %||% 3,
+                         cex        = support_cex,
+                         col        = support_label_col)
   }
   # --- 9c. Scale bar -----------------------------------------------------------
   # Drawn here, while the tree's coordinates are still active: after
@@ -1102,16 +1116,18 @@ plot_phylorug <- function(backbone, npm,
 
 #' Place backbone support labels in free space
 #'
-#' Each label is tried in six spots around its node, in this order of
-#' preference: (1) left of the node, below the branch; (2) left, above the
-#' branch; (3) right, below; (4) right, above; (5) below the rug or dot;
-#' (6) above it. Every spot is scored by how much it overlaps what is
-#' already on the plot: branches, rug plots, dots, tip labels, labels placed
-#' before it, and the plot edge. Except for its own node's branches and rug,
-#' a label must also keep a small clearance (30 % of its height) from all of
-#' these, so it never sits flush against a line. The spot with the smallest overlap wins;
-#' among free spots the earliest one wins, so labels stay in the usual
-#' left-below position wherever there is room.
+#' The node is the centre of the search. Candidate spots lie in eight
+#' directions around it (bottom-left, top-left, bottom-right, top-right,
+#' below, above, left, right), each at a series of distances, from right
+#' next to the node out to just past its own rug plot or dot. Every spot is
+#' scored by how much it covers what is already on the plot: branches, rug
+#' plots and dots of this and nearby nodes, tip labels, labels placed
+#' before it, and the plot edge. Except for its own node's branches and
+#' rug, a label also keeps a clearance of 30 % of its height from all of
+#' these. The search grows outwards from the node and stops at the first
+#' distance where some direction is free; at that distance the direction
+#' order above decides, so labels sit bottom-left wherever that is as close
+#' as anything else.
 #'
 #' @param txt Character vector of labels.
 #' @param nodes Integer node ids, one per label.
@@ -1173,11 +1189,13 @@ place_support_labels <- function(txt, nodes, last_pp,
   # gap, and against everything else with one.
   owner <- c(e[, 2], e[, 1], dot_ids, rug_ids, rep(0L, nrow(tp)))
 
-  overlap <- function(b, m) {
-    if (!nrow(m)) return(0)
-    w <- pmin(b[2], m[, 2]) - pmax(b[1], m[, 1])
-    h <- pmin(b[4], m[, 4]) - pmax(b[3], m[, 3])
-    sum(pmax(w, 0) * pmax(h, 0))
+  # Total overlap of every box in `cb` (rows) with the boxes in `m`.
+  overlap_all <- function(cb, m) {
+    if (!nrow(m) || !nrow(cb)) return(numeric(nrow(cb)))
+    w <- outer(cb[, 2], m[, 2], pmin) -
+      outer(cb[, 1], m[, 1], pmax)
+    h <- outer(cb[, 4], m[, 4], pmin) - outer(cb[, 3], m[, 3], pmax)
+    rowSums(pmax(w, 0) * pmax(h, 0))
   }
   outside <- function(b) {
     w <- max(0, usr[1] - b[1]) + max(0, b[2] - usr[2])
@@ -1186,16 +1204,31 @@ place_support_labels <- function(txt, nodes, last_pp,
   }
 
   placed <- matrix(NA_real_, nrow = length(txt), ncol = 4)
+  # Inches -> user units on each axis.
+  ux <- graphics::xinch(1)
+  uy <- graphics::yinch(1)
+
+  # Eight directions around the node, in order of preference (used only to
+  # break ties between spots that are equally close to the node).
+  dirs <- rbind(
+    bottomleft  = c(-1, -1), topleft  = c(-1, 1),
+    bottomright = c( 1, -1), topright = c( 1, 1),
+    below       = c( 0, -1), above    = c( 0, 1),
+    left        = c(-1,  0), right    = c( 1, 0)
+  )
+
   for (i in seq_along(txt)) {
     nd <- nodes[i]
     x  <- xx[nd]
     y  <- yy[nd]
     w  <- graphics::strwidth(txt[i], cex = cex)
     h  <- graphics::strheight(txt[i], cex = cex)
-    px <- w * 0.12
-    py <- h * 0.30
+    h_in <- h / uy
+    px <- 0.25 * h_in * ux                  # gap between node and label
+    py <- 0.25 * h_in * uy
 
-    # What already sits on the node: its rug, its dot, or nothing.
+    # The node's own rug or dot: only used to know how far the search must
+    # reach to get past it.
     r <- match(nd, rug_ids)
     occ <- if (!is.na(r)) {
       rug_box[r, ]
@@ -1204,33 +1237,52 @@ place_support_labels <- function(txt, nodes, last_pp,
     } else {
       c(x - tx, x + tx, y - ty, y + ty)
     }
-    lx <- min(x - tx, occ[1]) - px      # right edge of a left-side label
-    rx0 <- max(x + tx, occ[2]) + px     # left edge of a right-side label
-    ox  <- mean(occ[1:2])               # centre of the rug (or the node)
-    cands <- rbind(
-      c(lx - w, lx, y - ty - py - h, y - ty - py),        # 1 left, below
-      c(lx - w, lx, y + ty + py, y + ty + py + h),        # 2 left, above
-      c(rx0, rx0 + w, y - ty - py - h, y - ty - py),      # 3 right, below
-      c(rx0, rx0 + w, y + ty + py, y + ty + py + h),      # 4 right, above
-      c(ox - w / 2, ox + w / 2, occ[3] - py - h, occ[3] - py),  # 5 below
-      c(ox - w / 2, ox + w / 2, occ[4] + py, occ[4] + py + h)   # 6 above
-    )
-    taken <- placed[seq_len(i - 1L), , drop = FALSE]
-    own   <- owner == nd
-    # Clearance: a label keeps 30 % of its height (same distance in x and
-    # y) away from other branches, rug plots, dots, tip labels and labels,
-    # so it never sits flush against a line.
+    reach_in <- max((occ[2] - occ[1]) / ux, (occ[4] - occ[3]) / uy) +
+      3 * h_in
+    radii_in <- seq(0, reach_in, by = 0.25 * h_in)
+
+    # Every candidate spot: each direction at each distance from the node.
+    # The node is the centre; a spot's corner (or edge middle) sits at that
+    # distance from it.
+    cand <- do.call(rbind, lapply(seq_len(nrow(dirs)), function(d) {
+      dx <- dirs[d, 1]
+      dy <- dirs[d, 2]
+      ax <- x + dx * (tx + px + radii_in * ux)
+      ay <- y + dy * (ty + py + radii_in * uy)
+      x1 <- if (dx < 0) ax - w else if (dx > 0) ax else ax - w / 2
+      y1 <- if (dy < 0) ay - h else if (dy > 0) ay else ay - h / 2
+      cbind(x1, x1 + w, y1, y1 + h, d, radii_in)
+    }))
+
+    # Only obstacles near the node matter (keeps large trees fast).
+    span_x <- (reach_in + 2 * h_in) * ux + w
+    span_y <- (reach_in + 2 * h_in) * uy + h
+    near <- obstacles[, 2] >= x - span_x & obstacles[, 1] <= x + span_x &
+      obstacles[, 4] >= y - span_y & obstacles[, 3] <= y + span_y
+    own   <- near & owner == nd
+    other <- near & owner != nd
+    taken <- placed[!is.na(placed[, 1]), , drop = FALSE]
+
+    # Clearance from everything except the node's own branches and rug:
+    # 30 % of the label height, the same distance in x and y.
     cy <- 0.3 * h
-    cx <- graphics::xinch(cy / graphics::yinch(1))
-    cost <- vapply(seq_len(nrow(cands)), function(k) {
-      b  <- cands[k, ]
-      bc <- b + c(-cx, cx, -cy, cy)
-      overlap(b, obstacles[own, , drop = FALSE]) +
-        overlap(bc, obstacles[!own, , drop = FALSE]) +
-        2 * overlap(bc, taken) + outside(b)
-    }, numeric(1))
-    best <- which(cost <= min(cost) + 1e-12)[1L]
-    b <- cands[best, ]
+    cx <- 0.3 * h_in * ux
+    cb <- cand[, 1:4, drop = FALSE]
+    cc <- cb + rep(c(-cx, cx, -cy, cy), each = nrow(cb))
+    own_c <- overlap_all(cb, obstacles[own, , drop = FALSE])
+    cost  <- own_c +
+      overlap_all(cc, obstacles[other, , drop = FALSE]) +
+      2 * overlap_all(cc, taken) +
+      vapply(seq_len(nrow(cb)), function(k) outside(cb[k, ]), numeric(1))
+
+    # Ring search: the smallest distance from the node at which some
+    # direction is free (or, if none ever is, least covered); at that
+    # distance the direction order decides, so labels sit bottom-left of
+    # the node whenever that is as close as anything else.
+    ok   <- which(cost <= min(cost) + 1e-12)
+    ring <- ok[cand[ok, 6] <= min(cand[ok, 6]) + 1e-9]
+    best <- ring[order(cand[ring, 5])][1L]
+    b <- cand[best, 1:4]
     placed[i, ] <- b
     graphics::text(mean(b[1:2]), mean(b[3:4]), txt[i], cex = cex, col = col,
                    family = "sans")
@@ -1431,10 +1483,17 @@ draw_position_legend <- function(analyses, n_cols, cell_w, cell_h,
   padx        <- cell_w * 0.4
 
   # --- 1. Numbered grid: square cells spanning the analysis rows ---------
-  g_scale <- n_an / n_grid_rows
+  # Each grid cell is as tall as (rows / grid rows) text rows, but never
+  # more than 2, so a 3 x 3 grid for 9 analyses stays the size of a 2 x 2.
+  g_scale <- min(2, n_an / n_grid_rows)
   g_w     <- cell_w * g_scale
   g_h     <- cell_h * g_scale
   support_fills <- unname(pal[c("high", "moderate", "low")])
+  # Chessboard squares: "white" ones are where row + column is odd. In
+  # support mode they alternate moderate and low, in order (white_rank).
+  ks         <- seq_len(n_an)
+  is_white   <- ((ceiling(ks / n_cols) + ((ks - 1) %% n_cols) + 1) %% 2) == 1
+  white_rank <- cumsum(is_white)
 
   for (k in seq_len(n_an)) {
     row_idx <- ceiling(k / n_cols)
@@ -1446,8 +1505,18 @@ draw_position_legend <- function(analyses, n_cols, cell_w, cell_h,
       cell_fill <- if ((row_idx + col_idx) %% 2 == 0) "black" else "white"
       text_col  <- if (cell_fill == "black") "white" else "black"
     } else {
-      cell_fill <- support_fills[((k - 1) %% 3) + 1]
-      text_col  <- if (k %% 3 %in% c(1, 2)) "white" else "black"
+      # Chessboard, like the presence legend: the "black" squares take the
+      # high colour, and the "white" squares alternate moderate and low.
+      # For a 2 x 2 grid this gives high, moderate / low, high.
+      fill_idx <- if (!is_white[k]) {
+        1L
+      } else if (white_rank[k] %% 2 == 1) {
+        2L
+      } else {
+        3L
+      }
+      cell_fill <- support_fills[fill_idx]
+      text_col  <- if (fill_idx %in% c(1, 2)) "white" else "black"
     }
 
     graphics::rect(xleft, ytop - g_h, xleft + g_w, ytop,
