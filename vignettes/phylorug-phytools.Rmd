@@ -81,7 +81,7 @@ clade from its tips. Here we colour the five-species clade that contains
 `STL10302Laevis` and `STL10298Muell`). Its rug plot shows that neither
 ASTRAL analysis recovers this clade. The other arguments are those of
 the beetle figure in the main tutorial.
-```{r colour-clade, fig.height = 16, fig.width = 15, dev = vec_dev, fig.dpi = hi_dpi}
+```{r colour-clade, fig.height = 16, fig.width = 15, fig.dpi = 300}
 node  <- getMRCA(backbone, c("STL10302Laevis", "STL10298Muell"))
 clade <- extract.clade(backbone, node)
 cols  <- rep("black", nrow(backbone$edge))
@@ -116,7 +116,7 @@ every plot, so the plotted tree must be the backbone used in
 
 ### ape
 
-```{r ape-layer, fig.height = 16, fig.width = 15, fig.dpi = hi_dpi}
+```{r ape-layer, fig.height = 16, fig.width = 15, fig.dpi = 200}
 plot.phylo(backbone, edge.color = cols, edge.width = 2, cex = 0.6,
            y.lim = c(0, Ntip(backbone) + 8))      # room for the legends
 add_rug_plots(npm, backbone, palette = "classic", cell_scale = 0.6, legend_cex = 2,
@@ -125,7 +125,7 @@ add_rug_plots(npm, backbone, palette = "classic", cell_scale = 0.6, legend_cex =
 
 ### phytools: plotTree()
 
-```{r plottree, eval = has_phytools, fig.height = 16, fig.width = 15, fig.dpi = hi_dpi}
+```{r plottree, eval = has_phytools, fig.height = 16, fig.width = 15, fig.dpi = 200}
 library(phytools)
 
 plotTree(backbone, fsize = 0.6, ftype = "i", lwd = 2,
