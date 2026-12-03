@@ -15,13 +15,15 @@ editor_options:
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>",
-  fig.width = 7,
-  fig.height = 5,
-  dpi = 96
+  collapse   = TRUE,
+  comment    = "#>",
+  fig.width  = 8,
+  fig.height = 8,
+  dpi        = 96
 )
-hi_dpi <- if (identical(Sys.getenv("IN_PKGDOWN"), "true")) 200 else 120
+hi_dpi  <- if (identical(Sys.getenv("IN_PKGDOWN"), "true")) 300 else 150
+vec_dev <- if (requireNamespace("svglite", quietly = TRUE)) "svglite" else "png"
+has_phytools <- requireNamespace("phytools", quietly = TRUE)
 ```
 
 # What problem does phylorug solve?
@@ -448,7 +450,7 @@ npm <- node_presence_matrix(backbone, others, support_type = support_type)
 
 ## Presence mode
 
-```{r plot-culico, fig.width = 10, fig.height = 10, dev = "svg"}
+```{r plot-culico, fig.width = 10, fig.height = 10, dev = vec_dev, fig.dpi = hi_dpi}
 plot_phylorug(backbone, npm, show_support = FALSE)
 ```
 
@@ -464,7 +466,7 @@ display only the first support metric instead of the full compound label
 (e.g. showing `100` rather than `100/100`). All-white rug plots are hidden
 by default, so only contested and stable nodes remain visible.
 
-```{r plot-culico-support, fig.width = 10, fig.height = 10, dev = "svg"}
+```{r plot-culico-support, fig.width = 10, fig.height = 10, dev = vec_dev, fig.dpi = hi_dpi}
 plot_phylorug(backbone, npm,
               mode               = "support",
               show_support       = TRUE,
@@ -611,7 +613,7 @@ hidden by default, and writing to a file with explicit width and height
 is strongly recommended to avoid the distortion that GUI windows
 introduce.
 
-```{r plot-presence-beetles-70p, fig.height = 16, fig.width = 15, dev = "svg"}
+```{r plot-presence-beetles-70p, fig.height = 16, fig.width = 15, dev = vec_dev, fig.dpi = hi_dpi}
 plot_phylorug(backbone, npm)
 ```
 
@@ -628,7 +630,7 @@ We also use the colour palette `"classic"` and centre the rug plots on
 the nodes; each support label is then placed in the free space next to
 its node, so it never covers a cell:
 
-```{r plot-support-beetles-70p, fig.height = 16, fig.width = 15, dev = "svg"}
+```{r plot-support-beetles-70p, fig.height = 16, fig.width = 15, dev = vec_dev, fig.dpi = hi_dpi}
 # For publication output, add:
 # file = "beetles_support.pdf"
 # height = 12 
