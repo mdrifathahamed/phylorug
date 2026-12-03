@@ -81,6 +81,7 @@ font scaling automatically.</p>
 <span>  dot_cex <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  support_label_cex <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  support_label_col <span class="op">=</span> <span class="st">"red"</span>,</span>
+<span>  support_label_pos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"under"</span><span class="op">)</span>,</span>
 <span>  dot_on_high <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  hide_unsupported <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  palette <span class="op">=</span> <span class="st">"grey"</span>,</span>
@@ -252,6 +253,21 @@ labels. Default <code>NULL</code> auto-scales with tree size.</p></dd>
 <code>"red"</code>.</p></dd>
 
 
+<dt id="arg-support-label-pos">support_label_pos<a class="anchor" aria-label="anchor" href="#arg-support-label-pos"></a></dt>
+<dd><p>Where the backbone support labels go.
+<code>"auto"</code> (default): each label takes the closest free spot around its
+node, clear of branches, rug plots, dots, tip labels and other labels.
+<code>"under"</code>: every label under its branch, just left of the node, with
+no collision check (the placement used before phylorug 0.1.1).
+In large trees with very short internal branches, nodes sit almost on
+top of each other, so their rug plots and labels crowd whatever the
+placement. Drawing the backbone as a cladogram with evenly spaced
+nodes (<code>use.edge.length = FALSE, node.depth = 2</code>, both passed to
+<code><a href="https://rdrr.io/pkg/ape/man/plot.phylo.html" class="external-link">ape::plot.phylo()</a></code>) gives every node its own space; rug plots compare
+clades, so branch lengths are not needed. The scale bar is then left
+out automatically.</p></dd>
+
+
 <dt id="arg-dot-on-high">dot_on_high<a class="anchor" aria-label="anchor" href="#arg-dot-on-high"></a></dt>
 <dd><p>Logical. Default <code>TRUE</code>. <strong>Support mode only.</strong>
 Controls what a dot means there. When <code>TRUE</code>, a dot is drawn only where
@@ -307,13 +323,19 @@ and text). Default <code>1</code> keeps the automatic size; <code>2</code> doubl
 <dt id="arg-scale-bar">scale_bar<a class="anchor" aria-label="anchor" href="#arg-scale-bar"></a></dt>
 <dd><p>Numeric or <code>NULL</code> (default). Length of a branch-length
 scale bar in tree units, e.g. <code>0.02</code>, drawn at the bottom left. <code>NULL</code>
-draws no scale bar. Ignored for trees without branch lengths.</p></dd>
+draws no scale bar. Ignored for trees without branch lengths and when
+the tree is drawn as a cladogram (<code>use.edge.length = FALSE</code>).</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Additional arguments passed to <code><a href="https://rdrr.io/pkg/ape/man/plot.phylo.html" class="external-link">ape::plot.phylo()</a></code>, such as
 <code>cex</code>, <code>edge.width</code>, <code>font</code>, <code>label.offset</code>, or <code>align.tip.label</code>.
-These override the automatic scaling when provided.</p></dd>
+These override the automatic scaling when provided. The layout is fitted
+to the device: the outer margin is 2.5 % of the longer side of the page,
+between 0.15 and 0.5 in (set <code>mar</code> to change it), the tip labels end at
+the right edge of the plot area, and the legends take only the band
+they need. Supply <code>x.lim</code> or <code>y.lim</code> to set the limits
+yourself.</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -34,6 +34,7 @@ plot_phylorug(
   dot_cex = NULL,
   support_label_cex = NULL,
   support_label_col = "red",
+  support_label_pos = c("auto", "under"),
   dot_on_high = TRUE,
   hide_unsupported = TRUE,
   palette = "grey",
@@ -215,6 +216,21 @@ plot_phylorug(
 
   Colour of the backbone support labels. Default `"red"`.
 
+- support_label_pos:
+
+  Where the backbone support labels go. `"auto"` (default): each label
+  takes the closest free spot around its node, clear of branches, rug
+  plots, dots, tip labels and other labels. `"under"`: every label under
+  its branch, just left of the node, with no collision check (the
+  placement used before phylorug 0.1.1). In large trees with very short
+  internal branches, nodes sit almost on top of each other, so their rug
+  plots and labels crowd whatever the placement. Drawing the backbone as
+  a cladogram with evenly spaced nodes
+  (`use.edge.length = FALSE, node.depth = 2`, both passed to
+  [`ape::plot.phylo()`](https://rdrr.io/pkg/ape/man/plot.phylo.html))
+  gives every node its own space; rug plots compare clades, so branch
+  lengths are not needed. The scale bar is then left out automatically.
+
 - dot_on_high:
 
   Logical. Default `TRUE`. **Support mode only.** Controls what a dot
@@ -277,7 +293,8 @@ plot_phylorug(
 
   Numeric or `NULL` (default). Length of a branch-length scale bar in
   tree units, e.g. `0.02`, drawn at the bottom left. `NULL` draws no
-  scale bar. Ignored for trees without branch lengths.
+  scale bar. Ignored for trees without branch lengths and when the tree
+  is drawn as a cladogram (`use.edge.length = FALSE`).
 
 - ...:
 
@@ -285,6 +302,11 @@ plot_phylorug(
   [`ape::plot.phylo()`](https://rdrr.io/pkg/ape/man/plot.phylo.html),
   such as `cex`, `edge.width`, `font`, `label.offset`, or
   `align.tip.label`. These override the automatic scaling when provided.
+  The layout is fitted to the device: the outer margin is 2.5 % of the
+  longer side of the page, between 0.15 and 0.5 in (set `mar` to change
+  it), the tip labels end at the right edge of the plot area, and the
+  legends take only the band they need. Supply `x.lim` or `y.lim` to set
+  the limits yourself.
 
 ## Value
 
