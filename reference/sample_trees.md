@@ -2,8 +2,8 @@
 
 A named list (the same structure returned by
 [`read_trees()`](https://mdrifathahamed.github.io/phylorug/reference/read_trees.md))
-of five phylogenetic trees from a dung beetle phylogenomic study,
-Montanaro et al. (2026), pruned to 15 taxa for compact demonstration of
+of five phylogenetic trees from a dung beetle phylogenomic study
+(Montanaro et al., 2026), pruned to 15 taxa for compact demonstration of
 the `phylorug` workflow. The trees are already rooted, outgroup-removed,
 and tip labels translated from museum codes to species names. Users can
 select a backbone tree and comparison trees, then pass them directly to

@@ -199,7 +199,7 @@ npmatrix$support_1    # support values (from column 1 of the node labels)
 # IQ-TREE stores SH-aLRT and UFBoot2 as "80/95". Pass their column positions
 # to support_col to extract both in a single pass:
 rugmt <- node_presence_matrix(backbone, others, support_col = c(1, 2))
-rugmt$support_1       # first metric (SH-aLRT)
+rugmt$support_1       # first value: SH-aLRT (IQ-TREE), LPP (ASTRAL)
 #>    70p_ASTRAL_partition_entropy 70p_ASTRAL_uce 70p_ghost 70p_partition_entropy
 #> 16                         0.00           0.01       100                   100
 #> 17                         1.00           1.00        NA                   100
@@ -215,7 +215,7 @@ rugmt$support_1       # first metric (SH-aLRT)
 #> 27                         1.00           1.00       100                   100
 #> 28                         1.00           1.00       100                   100
 #> 29                         0.91           1.00       100                   100
-rugmt$support_2       # second metric (UFBoot2)
+rugmt$support_2       # second value: UFBoot2 (none in ASTRAL trees)
 #>    70p_ASTRAL_partition_entropy 70p_ASTRAL_uce 70p_ghost 70p_partition_entropy
 #> 16                           NA             NA       100                   100
 #> 17                           NA             NA        NA                   100

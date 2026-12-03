@@ -75,7 +75,7 @@ result as rug plots on a reference tree. <code><a href="../reference/plot_phylor
 draws the tree, the rug plots and the legends in one call. Many users,
 however, already draw their trees with ape or phytools: to colour
 branches, to paint regimes on the tree, to show stochastic character
-maps or to map a continuous trait This tutorial shows two ways to
+maps or to map a continuous trait. This tutorial shows two ways to
 combine those plots with phylorug rug plots:</p>
 <ol style="list-style-type: decimal">
 <li>pass branch colours (and other <code><a href="https://rdrr.io/pkg/ape/man/plot.phylo.html" class="external-link">ape::plot.phylo()</a></code>
@@ -170,7 +170,7 @@ is not.</p>
 <span>           y.lim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/pkg/ape/man/summary.phylo.html" class="external-link">Ntip</a></span><span class="op">(</span><span class="va">backbone</span><span class="op">)</span> <span class="op">+</span> <span class="fl">8</span><span class="op">)</span><span class="op">)</span>      <span class="co"># room for the legends</span></span>
 <span><span class="fu"><a href="../reference/add_rug_plots.html">add_rug_plots</a></span><span class="op">(</span><span class="va">npm</span>, <span class="va">backbone</span>, palette <span class="op">=</span> <span class="st">"classic"</span>, cell_scale <span class="op">=</span> <span class="fl">0.6</span>, legend_cex <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>         legend <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="phylorug-phytools_files/figure-html/ape-layer-1.png" class="r-plt" alt="" width="3000"></p>
+<p><img src="phylorug-phytools_files/figure-html/ape-layer-1.png" class="r-plt" alt="" width="2250"></p>
 </div>
 <div class="section level3">
 <h3 id="phytools-plottree">phytools: plotTree()<a class="anchor" aria-label="anchor" href="#phytools-plottree"></a>
@@ -183,7 +183,7 @@ is not.</p>
 <span>         ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/pkg/ape/man/summary.phylo.html" class="external-link">Ntip</a></span><span class="op">(</span><span class="va">backbone</span><span class="op">)</span> <span class="op">+</span> <span class="fl">8</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/add_rug_plots.html">add_rug_plots</a></span><span class="op">(</span><span class="va">npm</span>, <span class="va">backbone</span>, palette <span class="op">=</span> <span class="st">"okabe_ito"</span>, cell_scale <span class="op">=</span> <span class="fl">0.6</span>, legend_cex <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>         legend <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="phylorug-phytools_files/figure-html/plottree-1.png" class="r-plt" alt="" width="3000"></p>
+<p><img src="phylorug-phytools_files/figure-html/plottree-1.png" class="r-plt" alt="" width="2250"></p>
 </div>
 <div class="section level3">
 <h3 id="phytools-a-painted-clade-with-plotsimmap">phytools: a painted clade with plotSimmap()<a class="anchor" aria-label="anchor" href="#phytools-a-painted-clade-with-plotsimmap"></a>
@@ -216,8 +216,9 @@ top of it.</p>
 <span><span class="va">cmap</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/phytools/man/setMap.html" class="external-link">setMap</a></span><span class="op">(</span><span class="va">cmap</span>, <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/grDevices/palettes.html" class="external-link">hcl.colors</a></span><span class="op">(</span><span class="fl">100</span>, <span class="st">"Spectral"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ape/man/summary.phylo.html" class="external-link">Ntip</a></span><span class="op">(</span><span class="va">backbone</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cmap</span>, fsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1.5</span><span class="op">)</span>, ftype <span class="op">=</span> <span class="st">"i"</span>, lwd <span class="op">=</span> <span class="fl">8</span>, sig <span class="op">=</span> <span class="fl">2</span>,</span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cmap</span>, fsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1.5</span><span class="op">)</span>, ftype <span class="op">=</span> <span class="st">"i"</span>, lwd <span class="op">=</span> <span class="fl">10</span>, sig <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>     legend  <span class="op">=</span> <span class="fl">0.4</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/phytools/man/nodeHeights.html" class="external-link">nodeHeights</a></span><span class="op">(</span><span class="va">backbone</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>     outline <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>     leg.txt <span class="op">=</span> <span class="st">"simulated trait"</span>,</span>
 <span>     ylim    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.12</span> <span class="op">*</span> <span class="op">(</span><span class="va">n</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>, <span class="va">n</span> <span class="op">+</span> <span class="fl">8</span><span class="op">)</span><span class="op">)</span>  <span class="co"># room for both legends</span></span>
 <span><span class="fu"><a href="../reference/add_rug_plots.html">add_rug_plots</a></span><span class="op">(</span><span class="va">npm</span>, <span class="va">backbone</span>, palette <span class="op">=</span> <span class="st">"grey"</span>, cell_scale <span class="op">=</span> <span class="fl">0.6</span>,</span>

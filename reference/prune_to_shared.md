@@ -84,7 +84,7 @@ check_taxa(backbone, others)
 
 # Trim the backbone and every comparison tree to their shared taxa:
 shared <- prune_to_shared(backbone, others)
-#> Dropped 2 of 10 taxa, leaving 8: I, J. Any clade containing a dropped taxon can no longer be reported.
+#> Dropped 2 of 10 taxa (I, J), leaving 8. Any clade containing a dropped taxon can no longer be reported.
 
 # Which taxa were dropped:
 attr(shared, "dropped")

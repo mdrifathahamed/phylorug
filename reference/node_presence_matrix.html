@@ -230,7 +230,7 @@ matrix without recomputing it from scratch.</p></div>
 <span class="r-in"><span><span class="co"># IQ-TREE stores SH-aLRT and UFBoot2 as "80/95". Pass their column positions</span></span></span>
 <span class="r-in"><span><span class="co"># to support_col to extract both in a single pass:</span></span></span>
 <span class="r-in"><span><span class="va">rugmt</span> <span class="op">&lt;-</span> <span class="fu">node_presence_matrix</span><span class="op">(</span><span class="va">backbone</span>, <span class="va">others</span>, support_col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">rugmt</span><span class="op">$</span><span class="va">support_1</span>       <span class="co"># first metric (SH-aLRT)</span></span></span>
+<span class="r-in"><span><span class="va">rugmt</span><span class="op">$</span><span class="va">support_1</span>       <span class="co"># first value: SH-aLRT (IQ-TREE), LPP (ASTRAL)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    70p_ASTRAL_partition_entropy 70p_ASTRAL_uce 70p_ghost 70p_partition_entropy</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 16                         0.00           0.01       100                   100</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 17                         1.00           1.00        NA                   100</span>
@@ -246,7 +246,7 @@ matrix without recomputing it from scratch.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 27                         1.00           1.00       100                   100</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 28                         1.00           1.00       100                   100</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 29                         0.91           1.00       100                   100</span>
-<span class="r-in"><span><span class="va">rugmt</span><span class="op">$</span><span class="va">support_2</span>       <span class="co"># second metric (UFBoot2)</span></span></span>
+<span class="r-in"><span><span class="va">rugmt</span><span class="op">$</span><span class="va">support_2</span>       <span class="co"># second value: UFBoot2 (none in ASTRAL trees)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    70p_ASTRAL_partition_entropy 70p_ASTRAL_uce 70p_ghost 70p_partition_entropy</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 16                           NA             NA       100                   100</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 17                           NA             NA        NA                   100</span>

@@ -6,7 +6,7 @@ as rug plots on a reference tree.
 draws the tree, the rug plots and the legends in one call. Many users,
 however, already draw their trees with ape or phytools: to colour
 branches, to paint regimes on the tree, to show stochastic character
-maps or to map a continuous trait This tutorial shows two ways to
+maps or to map a continuous trait. This tutorial shows two ways to
 combine those plots with phylorug rug plots:
 
 1.  pass branch colours (and other
@@ -166,8 +166,9 @@ cmap  <- contMap(backbone, trait, plot = FALSE)
 cmap  <- setMap(cmap, rev(hcl.colors(100, "Spectral")))
 
 n <- Ntip(backbone)
-plot(cmap, fsize = c(1, 1.5), ftype = "i", lwd = 8, sig = 2,
+plot(cmap, fsize = c(1, 1.5), ftype = "i", lwd = 10, sig = 2,
      legend  = 0.4 * max(nodeHeights(backbone)),
+     outline = FALSE,
      leg.txt = "simulated trait",
      ylim    = c(1 - 0.12 * (n - 1), n + 8))  # room for both legends
 add_rug_plots(npm, backbone, palette = "grey", cell_scale = 0.6,
