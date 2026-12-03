@@ -144,7 +144,7 @@ if (requireNamespace("phytools", quietly = TRUE)) {
   add_rug_plots(npm, backbone, palette = "okabe_ito", legend = TRUE)
 }
 grDevices::dev.off()
-#> agg_record_1d7e749cd0fb 
-#>                       2 
+#> agg_record_1d63f402170 
+#>                      2 
 unlink(tmp)
 ```

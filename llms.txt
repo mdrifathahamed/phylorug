@@ -22,12 +22,12 @@ Support mode: rug plots comparing five phylogenetic trees of 43
 Onthophagina taxa from the bundled beetles_70p data
 
 Five analyses of 43 dung beetle taxa from the bundled `beetles_70p` data
-(Montanaro, Lopes et al. 2026): an IQ-TREE backbone compared with a
-partitioned IQ-TREE, a GHOST and two ASTRAL analyses, in support mode
-with the `"classic"` palette and rug plots centred on the nodes. Each
-cell is one comparison tree: green, blue and light grey mark high,
-moderate and low support, and white means the clade was not recovered.
-One very long branch is shortened for display.
+(Montanaro et al. 2026): an IQ-TREE backbone compared with a partitioned
+IQ-TREE, a GHOST and two ASTRAL analyses, in support mode with the
+`"classic"` palette and rug plots centred on the nodes. Each cell is one
+comparison tree: green, blue and light grey mark high, moderate and low
+support, and white means the clade was not recovered. One very long
+branch is shortened for display.
 
 High support is not the same as stability: 11 of the 36 clades with full
 backbone support (SH-aLRT/UFBoot2 100/100) are missing from at least one
@@ -105,8 +105,8 @@ in even one analysis is drawn as a full **rug plot** instead. Set
 
 The entire workflow runs in R, from reading raw tree files to
 publication-ready figures. The package was developed around a dung
-beetle phylogenomic dataset (Montanaro, Lopes et al. 2026) and includes
-three bundled datasets so users can try the pipeline on real data before
+beetle phylogenomic dataset (Montanaro et al. 2026) and includes three
+bundled datasets so users can try the pipeline on real data before
 applying it to their own.
 
 **Figures show a 9-taxon subset of `sample_trees` (tip labels cleaned)

@@ -3,11 +3,10 @@
 A named list (the same structure returned by
 [`read_trees()`](https://mdrifathahamed.github.io/phylorug/reference/read_trees.md))
 of five phylogenetic trees from a dung beetle phylogenomic study,
-Montanaro, Lopes et al. (2026), pruned to 15 taxa for compact
-demonstration of the `phylorug` workflow. The trees are already rooted,
-outgroup-removed, and tip labels translated from museum codes to species
-names. Users can select a backbone tree and comparison trees, then pass
-them directly to
+Montanaro et al. (2026), pruned to 15 taxa for compact demonstration of
+the `phylorug` workflow. The trees are already rooted, outgroup-removed,
+and tip labels translated from museum codes to species names. Users can
+select a backbone tree and comparison trees, then pass them directly to
 [`check_taxa()`](https://mdrifathahamed.github.io/phylorug/reference/check_taxa.md),
 [`node_presence_matrix()`](https://mdrifathahamed.github.io/phylorug/reference/node_presence_matrix.md)
 and

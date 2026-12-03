@@ -233,10 +233,9 @@ draws the rug plots on the backbone. In its simplest form, all arguments
 are defaults: `mode = "presence"`, `dot_identical = TRUE` (unanimous
 nodes get a black dot), `legend = TRUE`, `show_support = TRUE` (the
 backbone’s own support values are shown alongside the rug plots), and
-`rug_position = "inside"`. The internal scaling engine sizes the canvas,
-fonts, and cell dimensions automatically based on tree size. Here
-`show_support = FALSE` keeps this first figure to presence and absence
-only.
+`rug_position = "inside"`. phylorug fits the tree, the rug plots and
+both legends into the figure automatically. Here `show_support = FALSE`
+keeps this first figure to presence and absence only.
 
 ``` r
 
@@ -387,8 +386,9 @@ plot_phylorug(
 ## Working with real data: Culicomorpha
 
 The built-in Culicomorpha dataset contains 10 phylogenomic analyses of
-46 taxa from eight Diptera families (Fu et al., 2025), covering IQ-TREE
-partitioned, PMSF, LG+C20+F+R, and ASTRAL strategies.
+43 culicomorph taxa from eight families, plus three outgroups (Fu et
+al., 2025). The analyses cover partitioned IQ-TREE, PMSF, LG+C20+F+R and
+ASTRAL strategies on two data matrices.
 
 ### Read the trees
 
@@ -510,9 +510,8 @@ position to an analysis name.
 Here we use `show_support = TRUE` to overlay the backbone’s own node
 labels in red for cross-referencing, with `show_support_idx = 1` to
 display only the first support metric instead of the full compound label
-(e.g. showing `100` rather than `100/100`). `cell_scale = 0.3` shrinks
-the rug cells slightly for a denser tree. All-white rug plots are hidden
-by default, so only contested and stable nodes remain visible.
+(e.g. showing `100` rather than `100/100`). All-white rug plots are
+hidden by default, so only contested and stable nodes remain visible.
 
 ``` r
 
@@ -539,33 +538,26 @@ family-level groupings such as *Culicidae*, *Chironomidae*,
 *Ceratopogonidae*, and the *Simuliidae* + *Thaumaleidae* clade, show
 complete agreement across every inference method and dataset.
 
-The main exception is the node uniting *Chironomidae* and
-*Ceratopogonidae* as sister groups, the most contentious relationship in
-culicomorph systematics. Eight of nine comparison analyses recover this
-clade with strong support, but the site-homogeneous partitioned analysis
-of the kpi-trimmed matrix (Matrix1-kpi_partitioning) fails to recover it
-entirely. This is consistent with the finding of Fu et al. (2025) that
-site-homogeneous models are more prone to missing this relationship, and
-the pattern is immediately visible in the rug plot without consulting
-multiple tree files.
+The clearest conflict is at the node uniting Chironomidae and
+Ceratopogonidae, the most contentious relationship in culicomorph
+systematics. Eight of the nine comparison analyses recover this clade:
+six with high support and two (the ASTRAL and PMSF(H2) analyses of the
+kpi-trimmed matrix) with moderate support. The partitioned
+site-homogeneous analysis of the same matrix
+(`Matrix1-kpi_partitioning`) does not recover it. Fu et al. (2025)
+report this topology as their hypothesis H2, which their topology tests
+rejected. The rug plot shows the pattern without opening a single tree
+file.
 
-Two additional areas show disagreement. Near the base of *Chironomidae*,
-the rug plots at the node uniting *Podonomus* and *Parochlus steinenii*
-show mixed shading, indicating that the internal arrangement of basal
-chironomid lineages varies across methods. Near the tips, the node at
-*Nilodorum* + *Dicrotendipes* (backbone support 75.0) shows grey
-shading, moderate support in the backbone that is not unanimously
-endorsed by all comparison analyses.
-
-A few cells appear red at nodes within *Chironomidae*. Red means the
-analysis recovered the clade but no support value could be parsed from
-the node label. In this dataset, the original tree files do not carry
-support values at those nodes, so phylorug correctly marks them as not
-computed.
-
-In contrast, the placement of *Dixidae* relative to the core
-*Culicoidea* clade is stable across all methods, a finding that would
-require checking each tree individually without phylorug.
+The same analysis is also the only one that does not recover Culicoidea
+(Dixidae plus the other three culicoid families). A second pattern comes
+from `Matrix2_partitioning`, the only analysis of the second data
+matrix: it does not recover six clades within Chironomidae, nor the
+clade uniting Culicoidea with Simuliidae + Thaumaleidae, although every
+analysis of the first matrix recovers them. Near the tips, *Nilodorum* +
+*Dicrotendipes* (backbone SH-aLRT 75.9) is recovered by only five of the
+nine analyses, and one of them (`Matrix1_LG_C20_F_R`) gives it low
+support.
 
 This is the core value of `phylorug`: patterns that required opening 10
 separate tree files side by side in the original study are condensed
@@ -575,7 +567,7 @@ robust to analytical choice and which deserve further investigation.
 ## Full pipeline: beetles with tip translation
 
 The beetle dataset ships with `phylorug` in `inst/extdata/`. It contains
-two sets of trees, a 43-taxon subset of Montanaro, Lopes et al. (2026)
+two sets of trees, a 43-taxon subset of Montanaro et al. (2026)
 representing the subtribe Onthophagina *sensu lato*: beetles_50p/ and
 beetles_70p/, each with 5 independent analyses (45 tips including 2
 outgroups) built from UCE loci retained at different completeness
@@ -643,7 +635,7 @@ root and drop outgroups before translating, because
 [`translate_tips()`](https://mdrifathahamed.github.io/phylorug/reference/translate_tips.md)
 replaces the original codes and
 [`ape::root()`](https://rdrr.io/pkg/ape/man/root.html) would no longer
-find ” *NicorbUCE* ” after translation.
+find `"NicorbUCE"` after translation.
 
 ``` r
 
@@ -751,15 +743,17 @@ plot_phylorug(
 ### What the rug plots reveal
 
 The 43-taxon subset corresponds exactly to the subtribe Onthophagina
-*sensu lato* as defined by Montanaro, Lopes et al. (2026, Fig. 2). Above
-we applied both presence mode and support mode to the same dataset.
+*sensu lato* as defined by Montanaro et al. (2026, Fig. 2). Above we
+applied both presence mode and support mode to the same dataset.
 Presence mode shows which analyses recovered each clade; support mode
 goes further by showing how strongly each analysis backs each node.
 
-Most nodes within Onthophagina carry black dots: all four comparison
-analyses recover the clade and rate it high support. The added value of
-support mode becomes visible at nodes where not all analyses recover the
-clade, or where they recover it with uneven support.
+Half of the 42 nodes carry black dots: all four comparison analyses
+recover the clade and rate it high support. Support mode adds most at
+the other half, where not all analyses recover the clade or they support
+it unevenly. It also shows that support is not stability: 11 of the 36
+clades with full backbone support (SH-aLRT/UFBoot2 100/100) are missing
+from at least one comparison analysis.
 
 The clade containing species of Caccobius, Cleptocaccobius, and
 Onthophagus (backbone support 43.7/64 SH-aLRT/UFBoot2) is the most
@@ -771,8 +765,8 @@ clade. This confirms that the placement of *Caccobius* relative to
 Weak support and partial recovery are also visible deeper within the
 *Onthophagus* radiation. The node uniting *O. giraffa* + *O. pilosus*
 with *O. bicavifrons* + *O. quadrimaculatus* (backbone support 59.8/66)
-shows moderate-to-low support in the analyses that recover the clade,
-while others fail to recover it entirely. Within this group the sister
+is recovered only by the two ASTRAL analyses, both with low support; the
+two IQ-TREE analyses do not recover it. Within this group the sister
 pair *O. quadrimaculatus* + *O. bicavifrons* is recovered with strong
 support only by the backbone and the partitioned IQ-TREE analysis; the
 GHOST analysis supports it weakly, while both ASTRAL trees fail to
@@ -786,14 +780,15 @@ The Phalops group (*Kurtops*, *Hamonthophagus*, *Digitonthophagus*,
 a clade by all five analyses. However, the relationships inside the
 group tell a different story. The rug plot at the node uniting
 *Hamonthophagus* with *Digitonthophagus* + *Phalops* + *O. probus*
-(backbone support 63.8/73) shows mixed colours, meaning some analyses
-support this placement only weakly. One step deeper, the node grouping
-*Digitonthophagus*, *Phalops*, and *O. probus* (backbone support
-99.9/97) also shows disagreement, high backbone support does not
-guarantee agreement across methods. Even the *Digitonthophagus* +
-*Phalops* pair (backbone support 100/100) is not recovered by the ASTRAL
-partitioned analysis. The Phalops group itself is stable, but the
-relationships among its members depend on the method.
+(backbone support 63.8/73) is not recovered by the partitioned IQ-TREE
+analysis and is only moderately supported by the partitioned ASTRAL
+analysis. One step deeper, the node grouping *Digitonthophagus*,
+*Phalops*, and *O. probus* (backbone support 99.9/97) also shows
+disagreement, high backbone support does not guarantee agreement across
+methods. Even the *Digitonthophagus* + *Phalops* pair (backbone support
+100/100) is not recovered by the ASTRAL partitioned analysis. The
+Phalops group itself is stable, but the relationships among its members
+depend on the method.
 
 These three cases: complete absence, partial weak recovery, and
 unanimous recovery with uncertain relationships within the group -
@@ -907,9 +902,9 @@ matrix,
 [`plot_phylorug()`](https://mdrifathahamed.github.io/phylorug/reference/plot_phylorug.md)
 falls back to universal thresholds. Values greater than 1 (such as
 UFBoot2 scores on the 0-100 scale) are divided by 100 internally so that
-all trees are binned against the same 0-1 cutoffs (0.95 / 0.80 / 0.50)
-regardless of metric. The legend displays these as percentages (\>=95,
-80-94, 50-79, \<50) for readability:
+all trees are binned against the same 0-1 cutoffs (high \>= 0.95,
+moderate \>= 0.50) regardless of metric. The legend shows them as
+percentages (\>=95, 50-94, \<50):
 
 ``` r
 
@@ -954,7 +949,7 @@ plot_phylorug(backbone, npm, cex = 0.6, font = 3, edge.width = 1.5)
 
 On phylograms with unequal branch lengths, `align.tip.label = TRUE`
 lines up all tip labels in one column, joined to their branches by
-dotted lines. Rugs, dots and support labels are unaffected:
+dotted lines. Rug plots, dots and support labels are unaffected:
 
 ``` r
 
