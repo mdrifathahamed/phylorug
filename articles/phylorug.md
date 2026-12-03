@@ -499,7 +499,7 @@ npm <- node_presence_matrix(backbone, others, support_type = support_type)
 plot_phylorug(backbone, npm, show_support = FALSE)
 ```
 
-![](phylorug_files/figure-html/plot-culico-1.png)
+![](phylorug_files/figure-html/plot-culico-1.svg)
 
 With 9 comparison trees, phylorug automatically arranges the rug grid (3
 columns by 3 rows in this case). The position legend maps each cell
@@ -527,7 +527,7 @@ plot_phylorug(backbone, npm,
               align.tip.label    = TRUE)
 ```
 
-![](phylorug_files/figure-html/plot-culico-support-1.png)
+![](phylorug_files/figure-html/plot-culico-support-1.svg)
 
 ### What the rug plots reveal
 
@@ -701,7 +701,7 @@ introduce.
 plot_phylorug(backbone, npm)
 ```
 
-![](phylorug_files/figure-html/plot-presence-beetles-70p-1.png)
+![](phylorug_files/figure-html/plot-presence-beetles-70p-1.svg)
 
 ### Support mode
 
@@ -738,7 +738,7 @@ plot_phylorug(
 )
 ```
 
-![](phylorug_files/figure-html/plot-support-beetles-70p-1.png)
+![](phylorug_files/figure-html/plot-support-beetles-70p-1.svg)
 
 ### What the rug plots reveal
 

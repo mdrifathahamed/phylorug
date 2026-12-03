@@ -90,7 +90,7 @@ plot_phylorug(
 )
 ```
 
-![](phylorug-phytools_files/figure-html/colour-clade-1.png)
+![](phylorug-phytools_files/figure-html/colour-clade-1.svg)
 
 The same way works for `edge.width`, `edge.lty` and `tip.color`.
 
@@ -147,7 +147,7 @@ add_rug_plots(npm, backbone, palette = "classic", cell_scale = 0.6,
               legend = TRUE, legend_cex = 2)
 ```
 
-![](phylorug-phytools_files/figure-html/simmap-1.png)
+![](phylorug-phytools_files/figure-html/simmap-1.svg)
 
 ### phytools: a continuous trait with contMap()
 
@@ -174,7 +174,7 @@ add_rug_plots(npm, backbone, palette = "grey", cell_scale = 0.6,
               legend = TRUE, legend_cex = 2)
 ```
 
-![](phylorug-phytools_files/figure-html/contmap-1.png)
+![](phylorug-phytools_files/figure-html/contmap-1.svg)
 
 ## Which to use
 
