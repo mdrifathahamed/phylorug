@@ -13,7 +13,11 @@ the old name stops with an error that gives the new one).
 
 ## R CMD check results
 
-0 errors | 0 warnings | 0 notes
+0 errors | 0 warnings | 1 notes
+
+* Possibly misspelled words in DESCRIPTION: incongruence.
+  This is the correct technical term in phylogenetics for conflict
+  among trees inferred from different data or methods.
 
 ## Reverse dependencies
 
