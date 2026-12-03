@@ -76,7 +76,7 @@ This tutorial covers the full workflow with
 If you want to draw the tree yourself with ape or phytools (coloured
 branches, painted clades, stochastic maps), see the second tutorial,
 
-\###phylorug with ape and phytools [phylorug with ape and
+[phylorug with ape and
 phytools](https://mdrifathahamed.github.io/phylorug/articles/phylorug-phytools.html)
 ([`vignette("phylorug-phytools")`](https://mdrifathahamed.github.io/phylorug/articles/phylorug-phytools.md)).
 
@@ -337,9 +337,11 @@ whether rug plots sit toward the root (`"inside"`), toward the tips
 (`"outside"`), or on the node itself (`"centre"`). `dot_cex` scales the
 dot, and `show_support = TRUE` with `support_label_cex` and
 `support_label_col` overlays the backbone’s own support labels on the
-tree. `cex` and `font` are passed directly to the tree plotter. For
-publication output, add `file = "output.pdf"` along with `width` and
-`height` to produce a properly scaled figure.
+tree; each label is placed in the closest free spot around its node
+(`support_label_pos = "auto"`) or under its branch
+(`support_label_pos = "under"`). `cex` and `font` are passed directly to
+the tree plotter. For publication output, add `file = "output.pdf"`
+along with `width` and `height` to produce a properly scaled figure.
 
 ``` r
 
@@ -351,13 +353,13 @@ plot_phylorug(
   height            = 5.8,
   mode              = "support",
   rug_position      = "inside",
-  cell_scale        = 0.38,
+  cell_scale        = 0.45,
   cex               = 0.90,
   font              = 3,
   dot_cex           = 1.3,
   show_support      = TRUE,
   support_label_col = "red",
-  support_label_cex = 0.4
+  support_label_cex = 1
 )
 ```
 
@@ -499,10 +501,11 @@ plot_phylorug(backbone, npm,
               mode               = "support",
               show_support       = TRUE,
               show_support_idx   = 1,
-              support_label_cex  = 0.35,
+              support_label_cex  = 1,
               support_label_col  = "red",
-              cell_scale         = 0.3,
-              rug_position       = "outside",
+              cell_scale         = 0.45,
+              legend_cex         = 1,
+              rug_position       = "centre",
               align.tip.label    = TRUE)
 ```
 
@@ -699,8 +702,8 @@ label appears on the tree: `show_support_idx = 1` shows only SH-aLRT,
 `c("1" = "sh_alrt", "2" = "ufboot")` shows both and names them in the
 legend. Here we use the named form so the legend identifies each metric.
 We also use the colour palette `"classic"` and centre the rug plots on
-the nodes; the support labels are then moved beside each rug plot so
-they never cover a cell:
+the nodes; each support label is then placed in the free space next to
+its node, so it never covers a cell:
 
 ``` r
 
@@ -714,9 +717,10 @@ plot_phylorug(
   mode               = "support",
   show_support       = TRUE,
   show_support_idx   = c("1" = "sh_alrt", "2" = "ufboot"),
-  support_label_cex  = 0.38,
-  cell_scale         = 0.35,
+  support_label_cex  = 0.75,
+  cell_scale         = 0.5,
   cex                = 0.7,
+  legend_cex         = 2,
   palette            = "classic",
   rug_position       = "centre",
   align.tip.label    = TRUE
@@ -846,14 +850,18 @@ plot_phylorug(backbone, npm, mode = "support", palette = "okabe_ito")
 
 ### Rug plot position
 
-`rug_position = "centre"` draws each rug plot on its node. The backbone
-support labels are then placed beside the rug plot instead of on top of
-it:
+`rug_position = "centre"` draws each rug plot on its node. With
+`show_support = TRUE`, each backbone support label takes the closest
+free spot around its node, clear of branches, rug plots, dots, tip
+labels and other labels (`support_label_pos = "auto"`, the default). Set
+`support_label_pos = "under"` to put every label under its branch, just
+left of the node, without the collision check:
 
 ``` r
 
 plot_phylorug(backbone, npm, mode = "support", palette = "classic",
-              rug_position = "centre")
+              rug_position = "centre", show_support = TRUE,
+              show_support_idx = 1)
 ```
 
 ![](phylorug_files/figure-html/rug-centre-1.png)
@@ -935,6 +943,28 @@ plot_phylorug(backbone, npm, font = 3, align.tip.label = TRUE)
 ```
 
 ![](phylorug_files/figure-html/tree-appearance-aligned-1.png)
+
+### Large trees: draw a cladogram
+
+In large trees (roughly 100 taxa or more), many internal branches are
+very short, so neighbouring nodes sit almost on top of each other and
+their rug plots and support labels crowd together. Drawing the backbone
+as a cladogram gives every node its own space. Pass two
+[`ape::plot.phylo()`](https://rdrr.io/pkg/ape/man/plot.phylo.html)
+arguments: `use.edge.length = FALSE` ignores the branch lengths, and
+`node.depth = 2` spaces the nodes evenly from root to tips. Rug plots
+compare clades, not branch lengths, so nothing is lost. The scale bar is
+left out automatically, because a cladogram has no branch-length scale.
+The same call on the sample data:
+
+``` r
+
+plot_phylorug(backbone, npm, mode = "support", show_support = TRUE,
+              show_support_idx = 1, use.edge.length = FALSE,
+              node.depth = 2)
+```
+
+![](phylorug_files/figure-html/cladogram-1.png)
 
 ### Including the backbone
 
@@ -1122,6 +1152,12 @@ evaluated). Run
 first to see the discrepancies, then
 [`prune_to_shared()`](https://mdrifathahamed.github.io/phylorug/reference/prune_to_shared.md)
 to reduce all trees to their common taxa.
+
+**Large trees: draw a cladogram.** Above about 100 taxa, add
+`use.edge.length = FALSE, node.depth = 2` to
+[`plot_phylorug()`](https://mdrifathahamed.github.io/phylorug/reference/plot_phylorug.md)
+so every node gets its own space (see “Large trees: draw a cladogram”
+under Customisation).
 
 **A dot means different things in the two modes.** In presence mode it
 means “recovered by every analysis”. In support mode it additionally
