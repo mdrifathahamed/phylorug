@@ -2,90 +2,109 @@
 
 ## What problem does phylorug solve?
 
-Phylogenomic studies routinely apply multiple analytical approaches to
-infer relationships within a focal group of organisms. Different
-inference methods (IQ-TREE, ASTRAL, MrBayes), different data types
-(UCEs, transcriptomes, whole genomes), and different models
-(site-homogeneous, site-heterogeneous, coalescent) each yield a tree
-that may differ in topology and report clade support using different
-metrics and formats (Steenwyk et al., 2023).
+Phylogenetic studies routinely analyse the same group of taxa in several
+ways: with different inference methods (maximum likelihood, Bayesian
+inference, parsimony, multispecies coalescent) run in different programs
+(e.g. IQ-TREE, MrBayes, TNT, ASTRAL), different data types (UCEs,
+transcriptomes, whole genomes) and different models (site-homogeneous,
+site-heterogeneous). Each analysis yields its own tree. The trees may
+differ in topology, a problem known as phylogenomic incongruence
+(Steenwyk et al., 2023), and they report nodal support with different
+metrics and formats.
 
-The question this creates at every node is simple: Does this clade
-appear in all analyses, and how strongly does each one support it?
+Comparing these trees side by side is tedious and time-consuming. For
+every clade, one has to find it in each tree, check whether it is there
+and read its support value. The work grows quickly with the size of the
+study: the Culicomorpha example below, with 43 taxa and 10 analyses,
+already needs 378 such checks (42 clades in nine comparison trees).
 
-Answering that by opening tree files side by side is tedious and
-error-prone, especially as taxon counts and the number of analyses grow.
-Additionally, existing tools only measure overall topological distance
-between two trees, or quantify gene-tree conflict within a single
-pipeline, but neither shows you which clades hold up across analytical
-choices and which do not.
+A convenient way to make such comparisons is the phylogenetic rug plot:
+a small grid drawn at a node of a reference tree, with one cell per
+analysis. It gives a node-level view of agreement among the analyses; at
+a glance, it shows whether the clade is recovered by every analysis or
+only by some and, when the cells are shaded, how strong the node support
+is in each. However, building rug plots by hand is slow and error-prone.
+Each cell has to be scored by checking the clade in one tree, and each
+grid has to be drawn and placed on its node. Earlier programs automated
+part of this process (see Brief history), but to our knowledge no
+current tool or R package draws rug plots directly on a phylogenetic
+tree.
 
-*phylorug* fills this gap. It draws a compact coloured grid, a **rug
-plot** at every internal node of a reference tree. Each cell represents
-one analysis, its colour shows whether that analysis recovered the clade
-and, in support mode, how strongly it supported it.
+phylorug fills this gap in R. It compares any number of phylogenetic
+trees clade by clade against one reference tree (the backbone), records
+whether each tree recovers each clade and with what support, and draws a
+rug plot at every internal node of the backbone. Each cell stands for
+one analysis; its colour shows whether that analysis recovered the clade
+and, in support mode, how strongly it supported it. Support values from
+different programs (UFBoot2, SH-aLRT, posterior probability, ASTRAL LPP)
+are each binned against thresholds for their own metric rather than
+forced onto one scale. Thus, a single figure shows node by node where
+the analyses agree and where they conflict (e.g. between concatenation
+and coalescent analyses). The figure is ready for publication: it
+carries its own legends and an optional scale bar, and can be written
+directly to a PDF file that stays editable in vector editors such as
+Inkscape or Adobe Illustrator. phylorug can also serve as a
+general-purpose tool for comparing phylogenetic trees, whatever method
+or program produced them.
 
 ### Brief history
 
-Wheeler (1995) introduced a matrix to show how clade recovery varied
-across analytical parameters. Each cell represented a combination of gap
-cost and transversion-transition ratio, and was marked according to
-whether the clade was recovered as monophyletic, left unresolved, or
-resolved as nonmonophyletic under that parameter set. By plotting these
-matrices for individual clades across the full parameter space, Wheeler
-showed which groups were robust to analytical choices and which were
-sensitive to them. Giribet (2003) named these plots “Navajo rugs” and
-drew a distinction between nodal support and nodal stability. Sanders
-(2010) automated the approach with Cladescan (Perl), and Machado (2015)
-extended it with YBYRÁ (Python). Both produce standalone SVG files per
-node that have to be placed onto the tree by hand in a vector editor,
-and neither is maintained today. Both were also built for sensitivity
-analysis within a single analytical framework, varying parameters and
-cost schemes, rather than comparing trees from different inference
-pipelines that report support in incompatible formats (UFBoot2, SH-aLRT,
-posterior probability, ASTRAL LPP). phylorug moves this idea into R: it
-reads trees from any pipeline, bins support values against thresholds
-set for their own metric rather than forcing everything onto one scale,
-and draws the rug plot on the reference tree directly, with no manual
-placement and no outside software.
+The history of phylogenetic rug plots dates back to Wheeler (1995). To
+test how sensitive a phylogenetic result is to the analysis parameters,
+Wheeler aligned and analysed the same data under 36 combinations of
+gap-change and transversion-transition cost ratios, which together form
+the “analysis space”. For each of 15 groups, he recorded whether the
+group was monophyletic, unresolved or non-monophyletic under each
+combination, and drew the result as a small grid with one cell per
+combination. Wheeler called these grids “analysis space plots” and
+presented them as a separate gallery, one plot per group, which served
+as a lookup summary of Table 2 rather than being drawn on the nodes of a
+tree. Giribet (2003) later named the plots “Navajo rugs” and
+distinguished nodal support from nodal stability.
+
+Sanders (2010) automated the plots with Cladescan, and Machado (2015)
+reimplemented the same analysis in YBYRÁ, which runs faster and uses
+less memory on large trees. Both programs record whether each clade
+occurs in each tree, but write every rug plot as a separate SVG graphic
+that has to be placed on the tree by hand in a vector editor. Cladescan
+is no longer available, and YBYRÁ has been archived.
 
 #### Nodal support versus nodal stability
 
-Giribet (2003) drew a distinction worth keeping in mind when using
-phylorug. **Nodal support** is how confident a single analysis is in a
+Giribet (2003) drew a distinction worth keeping in mind when reading a
+rug plot. **Nodal support** is how confident a single analysis is in a
 clade: bootstrap values, posterior probabilities, local posterior
-probabilities. **Nodal stability** is whether that clade turns up across
-different analytical strategies, data types, and inference methods. The
-two can be decoupled: a clade may get 100% bootstrap under one model and
+probabilities. **Nodal stability** is whether the clade turns up across
+different analytical strategies, data types and inference methods. The
+two can come apart: a clade may get 100% bootstrap under one model and
 collapse under all others, or carry only moderate support everywhere yet
-appear in every tree. Reporting both says more about a clade’s
-robustness than either one alone.
+appear in every tree. Support is not stability, and reporting both says
+more about the robustness of a clade than either one alone.
 
-phylorug captures this directly. In `presence` mode, a node gets a black
-dot if every analysis recovers the clade, or a rug plot showing which
-analyses recover it and which do not. That is nodal stability. In
-`support` mode, the same rug plot shades each cell by how strongly that
-analysis supports the clade, which is nodal support layered on top of
-stability. A dot in `support` mode is stricter: it marks a clade that
-every analysis recovers and rates as high support. A clade recovered
-everywhere but not uniformly high is drawn as a full rug plot instead,
-so support and stability stay visible as separate facts.
+phylorug shows both. In `presence` mode, a node gets a black dot if
+every analysis recovers the clade, or a rug plot showing which analyses
+recover it and which do not. This is nodal stability. In `support` mode,
+the same rug plot shades each cell by how strongly that analysis
+supports the clade, adding nodal support on top of stability. A dot in
+`support` mode is stricter: it marks a clade that every analysis
+recovers *and* rates as high support. A clade recovered everywhere but
+not uniformly high is drawn as a full rug plot instead, so support and
+stability stay visible as separate facts.
 
 This tutorial covers the full workflow with
 [`plot_phylorug()`](https://mdrifathahamed.github.io/phylorug/reference/plot_phylorug.md).
-If you want to draw the tree yourself with ape or phytools (coloured
-branches, painted clades, stochastic maps), see the second tutorial,
-
-[phylorug with ape and
+To draw the tree yourself with ape or phytools (coloured branches,
+painted clades, stochastic character maps) and add the rug plots on top,
+see the second tutorial, [phylorug with ape and
 phytools](https://mdrifathahamed.github.io/phylorug/articles/phylorug-phytools.html)
 ([`vignette("phylorug-phytools")`](https://mdrifathahamed.github.io/phylorug/articles/phylorug-phytools.md)).
 
 ## Quick start
 
 The fastest way to see phylorug in action is with the built-in
-`sample_trees` dataset, a 15-taxon subset of the beetle data (Montanaro,
-Lopes et al., 2026), already rooted, pruned, and with tip labels
-translated to scientific names. Let’s start with attaching the package :
+`sample_trees` dataset, a 15-taxon subset of the beetle data (Montanaro
+et al., 2026), already rooted, pruned, and with tip labels translated to
+scientific names. Let’s start with attaching the package :
 
 ``` r
 
@@ -717,7 +736,7 @@ plot_phylorug(
   mode               = "support",
   show_support       = TRUE,
   show_support_idx   = c("1" = "sh_alrt", "2" = "ufboot"),
-  support_label_cex  = 0.75,
+  support_label_cex  = 0.8,
   cell_scale         = 0.5,
   cex                = 0.7,
   legend_cex         = 2,
@@ -876,7 +895,7 @@ branch lengths (substitutions per site for most trees):
 ``` r
 
 plot_phylorug(backbone, npm, mode = "support", palette = "classic",
-              rug_position = "centre", legend_cex = 1.3, scale_bar = 0.02)
+              rug_position = "centre", scale_bar = 0.02)
 ```
 
 ![](phylorug_files/figure-html/legend-scalebar-1.png)
@@ -959,8 +978,10 @@ The same call on the sample data:
 
 ``` r
 
-plot_phylorug(backbone, npm, mode = "support", show_support = TRUE,
+plot_phylorug(backbone, npm, mode = "support",
               show_support_idx = 1, use.edge.length = FALSE,
+              support_label_cex = 1,
+              cell_scale = 0.65,
               node.depth = 2)
 ```
 
