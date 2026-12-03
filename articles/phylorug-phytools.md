@@ -90,7 +90,7 @@ plot_phylorug(
 )
 ```
 
-![](phylorug-phytools_files/figure-html/colour-clade-1.svg)
+![](phylorug-phytools_files/figure-html/colour-clade-1.png)
 
 The same way works for `edge.width`, `edge.lty` and `tip.color`.
 
