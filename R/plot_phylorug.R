@@ -125,6 +125,13 @@
 #'   node, clear of branches, rug plots, dots, tip labels and other labels.
 #'   `"under"`: every label under its branch, just left of the node, with
 #'   no collision check (the placement used before phylorug 0.1.1).
+#'   In large trees with very short internal branches, nodes sit almost on
+#'   top of each other, so their rug plots and labels crowd whatever the
+#'   placement. Drawing the backbone as a cladogram with evenly spaced
+#'   nodes (`use.edge.length = FALSE, node.depth = 2`, both passed to
+#'   [ape::plot.phylo()]) gives every node its own space; rug plots compare
+#'   clades, so branch lengths are not needed. The scale bar is then left
+#'   out automatically.
 #'
 #' @param cell_scale Numeric multiplier on cell height. Default 0.45.
 #'
@@ -167,7 +174,8 @@
 #'
 #' @param scale_bar Numeric or `NULL` (default). Length of a branch-length
 #'  scale bar in tree units, e.g. `0.02`, drawn at the bottom left. `NULL`
-#'  draws no scale bar. Ignored for trees without branch lengths.
+#'  draws no scale bar. Ignored for trees without branch lengths and when
+#'  the tree is drawn as a cladogram (`use.edge.length = FALSE`).
 #'
 #' @param dot_identical Logical. Default `TRUE`. **Presence mode only.** draws
 #'  a small dot on backbone nodes where every comparison tree is identical in
@@ -739,7 +747,8 @@ plot_phylorug <- function(backbone, npm,
     (is.null(dots$direction) || dots$direction == "rightwards")
   if (is.null(dots$x.lim) && is_rightward) {
     tip_x <- tip_depths(backbone, use_bl = has_bl,
-                        root_edge = isTRUE(dots$root.edge))
+                        root_edge = isTRUE(dots$root.edge),
+                        node_depth = dots$node.depth %||% 1)
     if (isTRUE(dots$align.tip.label) || is.numeric(dots$align.tip.label))
       tip_x[] <- max(tip_x)
     show_tips <- !isFALSE(dots$show.tip.label)
@@ -988,13 +997,9 @@ plot_phylorug <- function(backbone, npm,
   }
 
   # --- 9b. Support labels ----------------------------------------------------
-  if (!is.null(label_txt) && support_label_pos == "under") {
-    # Under the branch, just left of the node; no collision check.
-    ape::nodelabels(text = label_txt, node = label_nodes, frame = "none",
-                    cex = support_cex, col = support_label_col,
-                    adj = c(1.1, 1.4))
-  } else if (!is.null(label_txt)) {
-    # "auto": the closest free spot around each node.
+  if (!is.null(label_txt)) {
+    # "auto": the closest free spot around each node. "under": every label
+    # under its branch, just left of the node, with no search.
     rug_ids <- as.integer(rownames(presence))[variable]
     rug_box <- rug_boxes(rug_ids, last_pp, n_cols = n_cols, n_rows = n_rows,
                          cell_w = cell_w, cell_h = cell_h,
@@ -1006,6 +1011,7 @@ plot_phylorug <- function(backbone, npm,
       integer(0)
     }
     place_support_labels(label_txt, label_nodes, last_pp,
+                         under      = support_label_pos == "under",
                          rug_ids    = rug_ids,
                          rug_box    = rug_box,
                          dot_ids    = dot_ids,
@@ -1021,7 +1027,8 @@ plot_phylorug <- function(backbone, npm,
   # Drawn here, while the tree's coordinates are still active: after
   # plot_phylorug() returns, par() is restored and a bar added by the user
   # would no longer be in branch-length units.
-  if (!is.null(scale_bar) && !is.null(backbone$edge.length)) {
+  # No scale bar without branch lengths, including use.edge.length = FALSE.
+  if (!is.null(scale_bar) && has_bl) {
     # Sits in the band reserved for it in Section 4.
     y_bar <- min(last_pp$yy) - 0.5 - graphics::yinch(scale_gap_in)
     graphics::segments(0, y_bar, scale_bar, y_bar, lwd = scale_lwd)
@@ -1116,21 +1123,30 @@ plot_phylorug <- function(backbone, npm,
 
 #' Place backbone support labels in free space
 #'
-#' The node is the centre of the search. Candidate spots lie in eight
+#' The node is the centre of the search. Candidate spots lie in seven
 #' directions around it (bottom-left, top-left, bottom-right, top-right,
-#' below, above, left, right), each at a series of distances, from right
+#' below, above, right), each at a series of distances, from right
 #' next to the node out to just past its own rug plot or dot. Every spot is
 #' scored by how much it covers what is already on the plot: branches, rug
 #' plots and dots of this and nearby nodes, tip labels, labels placed
 #' before it, and the plot edge. Except for its own node's branches and
 #' rug, a label also keeps a clearance of 30 % of its height from all of
-#' these. The search grows outwards from the node and stops at the first
-#' distance where some direction is free; at that distance the direction
-#' order above decides, so labels sit bottom-left wherever that is as close
-#' as anything else.
+#' these. A spot must also be closer to its own node's rug plot, dot or
+#' point than to any other node's, so it is always clear whose support a
+#' label is. Among the
+#' free and owned spots, the one with the lowest score wins: its distance
+#' from the node (in label heights) plus a penalty for leaving the usual
+#' place (bottom-left 0, below 0.6, top-left and bottom-right 1, the rest
+#' 1.5), so a label first slides a little further out bottom-left before
+#' it flips to another side. If no spot is free and owned, the
+#' least-covered owned spot that does not touch another label is used;
+#' failing that, the label goes under the branch, left of the node (the
+#' `"under"` spot).
 #'
 #' @param txt Character vector of labels.
 #' @param nodes Integer node ids, one per label.
+#' @param under Logical. `TRUE` puts every label in the "under" spot (under
+#'   the branch, just left of the node) with no search.
 #' @param last_pp Plot coordinates from [ape::plot.phylo()].
 #' @param rug_ids,rug_box Node ids that carry a rug, and a matrix with one
 #'   row per rug: xmin, xmax, ymin, ymax.
@@ -1143,6 +1159,7 @@ plot_phylorug <- function(backbone, npm,
 #'   of each label.
 #' @noRd
 place_support_labels <- function(txt, nodes, last_pp,
+                                 under = FALSE,
                                  rug_ids = integer(0),
                                  rug_box = matrix(numeric(0), ncol = 4),
                                  dot_ids = integer(0), dot_r_in = 0.06,
@@ -1210,22 +1227,36 @@ place_support_labels <- function(txt, nodes, last_pp,
 
   # Eight directions around the node, in order of preference (used only to
   # break ties between spots that are equally close to the node).
+  # (No "left": that is on the node's own incoming branch.)
   dirs <- rbind(
     bottomleft  = c(-1, -1), topleft  = c(-1, 1),
     bottomright = c( 1, -1), topright = c( 1, 1),
     below       = c( 0, -1), above    = c( 0, 1),
-    left        = c(-1,  0), right    = c( 1, 0)
+    right       = c( 1,  0)
   )
+  # Internal nodes: a label must be closer to its own node than to any of
+  # these, so a reader can tell whose support it is.
+  int_ids <- if (ntip > 0L) seq.int(ntip + 1L, length(xx)) else seq_along(xx)
+  # What a reader sees at each internal node: its rug plot, its dot, or
+  # just the node point. A label belongs to the nearest of these.
+  occ_box <- cbind(xx[int_ids], xx[int_ids], yy[int_ids], yy[int_ids])
+  is_dot  <- int_ids %in% dot_ids
+  occ_box[is_dot, ] <- cbind(xx[int_ids][is_dot] - rx, xx[int_ids][is_dot] + rx,
+                             yy[int_ids][is_dot] - ry, yy[int_ids][is_dot] + ry)
+  r_hit <- match(int_ids, rug_ids)
+  occ_box[!is.na(r_hit), ] <- rug_box[r_hit[!is.na(r_hit)], , drop = FALSE]
 
-  for (i in seq_along(txt)) {
+  # Top of the page first: each label claims the space under its own
+  # branch before the node below it is placed.
+  for (i in order(-yy[nodes], xx[nodes])) {
     nd <- nodes[i]
     x  <- xx[nd]
     y  <- yy[nd]
     w  <- graphics::strwidth(txt[i], cex = cex)
     h  <- graphics::strheight(txt[i], cex = cex)
     h_in <- h / uy
-    px <- 0.25 * h_in * ux                  # gap between node and label
-    py <- 0.25 * h_in * uy
+    px <- 0.125 * h_in * ux                 # gap between node and label
+    py <- 0.125 * h_in * uy
 
     # The node's own rug or dot: only used to know how far the search must
     # reach to get past it.
@@ -1270,19 +1301,55 @@ place_support_labels <- function(txt, nodes, last_pp,
     cb <- cand[, 1:4, drop = FALSE]
     cc <- cb + rep(c(-cx, cx, -cy, cy), each = nrow(cb))
     own_c <- overlap_all(cb, obstacles[own, , drop = FALSE])
+    lab_c <- overlap_all(cc, taken)
     cost  <- own_c +
       overlap_all(cc, obstacles[other, , drop = FALSE]) +
-      2 * overlap_all(cc, taken) +
+      2 * lab_c +
       vapply(seq_len(nrow(cb)), function(k) outside(cb[k, ]), numeric(1))
 
-    # Ring search: the smallest distance from the node at which some
-    # direction is free (or, if none ever is, least covered); at that
-    # distance the direction order decides, so labels sit bottom-left of
-    # the node whenever that is as close as anything else.
-    ok   <- which(cost <= min(cost) + 1e-12)
-    ring <- ok[cand[ok, 6] <= min(cand[ok, 6]) + 1e-9]
-    best <- ring[order(cand[ring, 5])][1L]
-    b <- cand[best, 1:4]
+    # Ownership: the spot must be closer to its own node's rug plot, dot or
+    # point than to any other node's (gap between the boxes, in inches).
+    box_dist <- function(o) {
+      dx <- pmax(cb[, 1] - o[2], o[1] - cb[, 2], 0) / ux
+      dy <- pmax(cb[, 3] - o[4], o[3] - cb[, 4], 0) / uy
+      sqrt(dx^2 + dy^2)
+    }
+    me    <- match(nd, int_ids)
+    d_own <- box_dist(if (is.na(me)) c(x, x, y, y) else occ_box[me, ])
+    oth <- which(int_ids != nd &
+                   occ_box[, 2] >= x - span_x & occ_box[, 1] <= x + span_x &
+                   occ_box[, 4] >= y - span_y & occ_box[, 3] <= y + span_y)
+    d_oth <- rep(Inf, nrow(cb))
+    for (o in oth) d_oth <- pmin(d_oth, box_dist(occ_box[o, ]))
+    owned <- d_own < d_oth
+
+    # Score of each spot: its distance from the node (in label heights)
+    # plus a penalty for leaving the usual place. Bottom-left costs
+    # nothing, so a label first slides a little further out bottom-left
+    # before it flips to another side; that keeps the tree easy to read.
+    dir_pen <- c(bottomleft = 0, topleft = 1, bottomright = 1, topright = 1.5,
+                 below = 0.6, above = 1.5, right = 1.5)[rownames(dirs)]
+    score <- cand[, 6] / h_in + dir_pen[cand[, 5]]
+
+    # 1. Free and owned: the lowest score (ties: direction order).
+    # 2. Otherwise owned, never on another label: the least covered.
+    # 3. Otherwise under the branch, just left of the node ("under").
+    pick <- function(k) k[order(score[k], cand[k, 5])][1L]
+    ok  <- if (under) integer(0) else which(cost <= 1e-12 & owned)
+    ok2 <- if (under) integer(0) else which(owned & lab_c <= 1e-12)
+    best <- if (length(ok)) {
+      pick(ok)
+    } else if (length(ok2)) {
+      pick(ok2[cost[ok2] <= min(cost[ok2]) + 1e-12])
+    } else {
+      NA_integer_
+    }
+    b <- if (is.na(best)) {
+      # The "under" spot: under the branch, just left of the node.
+      cand[which(cand[, 5] == 1 & cand[, 6] == 0)[1L], 1:4]
+    } else {
+      cand[best, 1:4]
+    }
     placed[i, ] <- b
     graphics::text(mean(b[1:2]), mean(b[3:4]), txt[i], cex = cex, col = col,
                    family = "sans")
@@ -1321,15 +1388,17 @@ rug_boxes <- function(ids, last_pp, n_cols, n_rows, cell_w, cell_h,
 #' @param tree A phylo object.
 #' @param use_bl Logical. Use branch lengths (phylogram) or not (cladogram).
 #' @param root_edge Logical. Is a root edge drawn?
+#' @param node_depth 1 or 2, as ape's `node.depth` (cladograms only).
 #' @return Numeric vector of length Ntip.
 #' @noRd
-tip_depths <- function(tree, use_bl = TRUE, root_edge = FALSE) {
+tip_depths <- function(tree, use_bl = TRUE, root_edge = FALSE,
+                       node_depth = 1) {
   n <- ape::Ntip(tree)
   if (use_bl) {
     d <- ape::node.depth.edgelength(tree)[seq_len(n)]
     if (root_edge && !is.null(tree$root.edge)) d <- d + tree$root.edge
   } else {
-    nd <- ape::node.depth(tree)
+    nd <- ape::node.depth(tree, method = node_depth)
     d  <- (max(nd) - nd)[seq_len(n)]
   }
   d

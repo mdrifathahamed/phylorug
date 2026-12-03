@@ -227,3 +227,34 @@ test_that("support_label_pos accepts \"auto\" and \"under\" only", {
   expect_error(plot_phylorug(bb, pal_npm(), support_label_pos = "topleft",
                              file = tmp), "should be one of")
 })
+
+test_that("tight layout also fits an evenly spaced cladogram", {
+  bb <- ape::read.tree(text = "(((A:1,B:1)90:1,C:2)80:1,(D:2,E:2)70:1);")
+  bb$tip.label <- paste0(bb$tip.label, "_a_long_tip_label")
+  tmp <- tempfile(fileext = ".pdf")
+  grDevices::pdf(tmp, width = 8, height = 5)
+  on.exit({ grDevices::dev.off(); unlink(tmp) })
+  plot_phylorug(bb, pal_npm(), legend = FALSE,
+                use.edge.length = FALSE, node.depth = 2)
+  lp    <- get("last_plot.phylo", envir = ape::.PlotPhyloEnv)
+  outer <- min(0.5, max(0.15, 0.025 * 8))
+  pin   <- 8 - 2 * outer
+  k     <- pin / diff(lp$x.lim)
+  end   <- (max(lp$xx[1:5]) - lp$x.lim[1] + lp$label.offset) * k +
+    max(graphics::strwidth(bb$tip.label, "inches", cex = lp$cex, font = 3))
+  expect_lt(pin - end, 0.1)
+  expect_gte(pin - end, 0)
+})
+
+test_that("a cladogram drops the scale bar and its band", {
+  bb <- ape::read.tree(text = "(((A:1,B:1)90:1,C:2)80:1,(D:2,E:2)70:1);")
+  tmp <- tempfile(fileext = ".pdf")
+  grDevices::pdf(tmp, width = 6, height = 5)
+  on.exit({ grDevices::dev.off(); unlink(tmp) })
+  expect_warning(plot_phylorug(bb, pal_npm(), legend = FALSE,
+                               scale_bar = 0.5,
+                               use.edge.length = FALSE, node.depth = 2),
+                 NA)
+  lp <- get("last_plot.phylo", envir = ape::.PlotPhyloEnv)
+  expect_equal(lp$y.lim[1], 0.5)     # no room reserved below the tips
+})

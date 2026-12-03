@@ -167,7 +167,14 @@ labels. Default \code{NULL} auto-scales with tree size.}
 \code{"auto"} (default): each label takes the closest free spot around its
 node, clear of branches, rug plots, dots, tip labels and other labels.
 \code{"under"}: every label under its branch, just left of the node, with
-no collision check (the placement used before phylorug 0.1.1).}
+no collision check (the placement used before phylorug 0.1.1).
+In large trees with very short internal branches, nodes sit almost on
+top of each other, so their rug plots and labels crowd whatever the
+placement. Drawing the backbone as a cladogram with evenly spaced
+nodes (\verb{use.edge.length = FALSE, node.depth = 2}, both passed to
+\code{\link[ape:plot.phylo]{ape::plot.phylo()}}) gives every node its own space; rug plots compare
+clades, so branch lengths are not needed. The scale bar is then left
+out automatically.}
 
 \item{dot_on_high}{Logical. Default \code{TRUE}. \strong{Support mode only.}
 Controls what a dot means there. When \code{TRUE}, a dot is drawn only where
@@ -218,7 +225,8 @@ and text). Default \code{1} keeps the automatic size; \code{2} doubles it.}
 
 \item{scale_bar}{Numeric or \code{NULL} (default). Length of a branch-length
 scale bar in tree units, e.g. \code{0.02}, drawn at the bottom left. \code{NULL}
-draws no scale bar. Ignored for trees without branch lengths.}
+draws no scale bar. Ignored for trees without branch lengths and when
+the tree is drawn as a cladogram (\code{use.edge.length = FALSE}).}
 
 \item{...}{Additional arguments passed to \code{\link[ape:plot.phylo]{ape::plot.phylo()}}, such as
 \code{cex}, \code{edge.width}, \code{font}, \code{label.offset}, or \code{align.tip.label}.
