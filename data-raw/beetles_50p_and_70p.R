@@ -22,9 +22,9 @@
 #   *_ASTRAL_uce.tre               ASTRAL coalescent on UCE gene trees
 #   *_ASTRAL_partition_entropy.tre ASTRAL coalescent on partitioned genes
 #
-# The file biogeo.csv (in beetles_50p/) maps all 316 specimen codes
-# to species names and serves both datasets. Users translate tip
-# labels with translate_tips() using this lookup table.
+# The file biogeo.csv (an identical copy in beetles_50p/ and
+# beetles_70p/) maps all 316 specimen codes to species names. Users
+# translate tip labels with translate_tips() using this lookup table.
 #
 # All trees include two outgroup taxa (NicorbUCE, NicvesUCE) that
 # users must root on and remove before analysis.
@@ -33,7 +33,7 @@
 # are unmodified from the original inference.
 #
 # A prototype version of phylorug was used in the source study itself
-# to generate the rug plots in Montanaro, Lopes et al. (2026).
+# to generate the rug plots in Montanaro et al. (2026).
 #
 # Source
 #   Montanaro, G., Lopes, F., Gunter, N.L., Scholtz, C., Davis, A.L.,

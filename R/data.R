@@ -1,12 +1,12 @@
 #' Sample beetle phylogenies (15-taxon subset)
 #'
 #' A named list (the same structure returned by [read_trees()]) of five
-#' phylogenetic trees from a dung beetle phylogenomic study, Montanaro,
-#' Lopes et al. (2026), pruned to 15 taxa for compact demonstration of
-#' the `phylorug` workflow. The trees are already rooted, outgroup-removed, and
-#' tip labels translated from museum codes to species names. Users can select a
-#' backbone tree and comparison trees, then pass them directly to
-#' [check_taxa()], [node_presence_matrix()] and [plot_phylorug()].
+#' phylogenetic trees from a dung beetle phylogenomic study, Montanaro et al. (2026),
+#' pruned to 15 taxa for compact demonstration of the `phylorug` workflow. The
+#' trees are already rooted, outgroup-removed, and tip labels translated from
+#' museum codes to species names. Users can select a backbone tree and
+#' comparison trees, then pass them directly to [check_taxa()],
+#' [node_presence_matrix()] and [plot_phylorug()].
 #'
 #' The five trees represent independent phylogenomic analyses of the same
 #' set of taxa using different inference methods and data types:

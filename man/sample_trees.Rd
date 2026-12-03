@@ -21,12 +21,12 @@ sample_trees
 }
 \description{
 A named list (the same structure returned by \code{\link[=read_trees]{read_trees()}}) of five
-phylogenetic trees from a dung beetle phylogenomic study, Montanaro,
-Lopes et al. (2026), pruned to 15 taxa for compact demonstration of
-the \code{phylorug} workflow. The trees are already rooted, outgroup-removed, and
-tip labels translated from museum codes to species names. Users can select a
-backbone tree and comparison trees, then pass them directly to
-\code{\link[=check_taxa]{check_taxa()}}, \code{\link[=node_presence_matrix]{node_presence_matrix()}} and \code{\link[=plot_phylorug]{plot_phylorug()}}.
+phylogenetic trees from a dung beetle phylogenomic study, Montanaro et al. (2026),
+pruned to 15 taxa for compact demonstration of the \code{phylorug} workflow. The
+trees are already rooted, outgroup-removed, and tip labels translated from
+museum codes to species names. Users can select a backbone tree and
+comparison trees, then pass them directly to \code{\link[=check_taxa]{check_taxa()}},
+\code{\link[=node_presence_matrix]{node_presence_matrix()}} and \code{\link[=plot_phylorug]{plot_phylorug()}}.
 }
 \details{
 The five trees represent independent phylogenomic analyses of the same
