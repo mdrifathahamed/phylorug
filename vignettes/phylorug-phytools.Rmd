@@ -17,8 +17,13 @@ knitr::opts_chunk$set(
   collapse   = TRUE,
   comment    = "#>",
   fig.width  = 8,
-  fig.height = 8
+  fig.height = 8,
+  dpi        = 96,
+  dev.args   = list(bg = "white"),
+  fig.ext    = NULL
 )
+hi_dpi  <- if (identical(Sys.getenv("IN_PKGDOWN"), "true")) 150 else 120
+vec_dev <- if (requireNamespace("svglite", quietly = TRUE)) "svglite" else "png"
 has_phytools <- requireNamespace("phytools", quietly = TRUE)
 ```
 
@@ -76,7 +81,7 @@ clade from its tips. Here we colour the five-species clade that contains
 `STL10302Laevis` and `STL10298Muell`). Its rug plot shows that neither
 ASTRAL analysis recovers this clade. The other arguments are those of
 the beetle figure in the main tutorial.
-```{r colour-clade, fig.height = 16, fig.width = 15, fig.dpi = 300}
+```{r colour-clade, fig.height = 16, fig.width = 15, dev = vec_dev, fig.dpi = hi_dpi}
 node  <- getMRCA(backbone, c("STL10302Laevis", "STL10298Muell"))
 clade <- extract.clade(backbone, node)
 cols  <- rep("black", nrow(backbone$edge))
@@ -111,7 +116,7 @@ every plot, so the plotted tree must be the backbone used in
 
 ### ape
 
-```{r ape-layer,fig.height = 16, fig.width = 15, fig.dpi = 200}
+```{r ape-layer, fig.height = 16, fig.width = 15, fig.dpi = hi_dpi}
 plot.phylo(backbone, edge.color = cols, edge.width = 2, cex = 0.6,
            y.lim = c(0, Ntip(backbone) + 8))      # room for the legends
 add_rug_plots(npm, backbone, palette = "classic", cell_scale = 0.6, legend_cex = 2,
@@ -120,7 +125,7 @@ add_rug_plots(npm, backbone, palette = "classic", cell_scale = 0.6, legend_cex =
 
 ### phytools: plotTree()
 
-```{r plottree, eval = has_phytools,fig.height = 16, fig.width = 15, fig.dpi = 200}
+```{r plottree, eval = has_phytools, fig.height = 16, fig.width = 15, fig.dpi = hi_dpi}
 library(phytools)
 
 plotTree(backbone, fsize = 0.6, ftype = "i", lwd = 2,
@@ -135,7 +140,7 @@ add_rug_plots(npm, backbone, palette = "okabe_ito", cell_scale = 0.6, legend_cex
 keeps the backbone's node numbers, so the rug plots land on the right
 nodes.
 
-```{r simmap, eval = has_phytools, fig.height = 16, fig.width = 15, fig.dpi = 300}
+```{r simmap, eval = has_phytools, fig.height = 16, fig.width = 15, dev = vec_dev, fig.dpi = hi_dpi}
 painted <- paintSubTree(backbone, node = node, state = "B", anc.state = "A")
 
 plotSimmap(painted, colors = c(A = "grey30", B = "darkorange"),
@@ -152,7 +157,7 @@ recolours the map with the "Spectral" palette from base R
 (`hcl.colors()`), reversed so that it runs from blue (low) through
 yellow to red (high); the grey rug plots stay readable on top of it.
 
-```{r contmap, eval = has_phytools, fig.height = 16, fig.width = 18, fig.dpi = 300}
+```{r contmap, eval = has_phytools, fig.height = 16, fig.width = 18, dev = vec_dev, fig.dpi = hi_dpi}
 set.seed(1)
 trait <- fastBM(backbone)
 cmap  <- contMap(backbone, trait, plot = FALSE)

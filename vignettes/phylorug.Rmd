@@ -15,15 +15,16 @@ editor_options:
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
-  collapse   = TRUE,
-  comment    = "#>",
-  fig.width  = 8,
-  fig.height = 8,
-  dpi        = 96
+  collapse = TRUE,
+  comment  = "#>",
+  fig.width  = 7,
+  fig.height = 5,
+  dpi      = 96,
+  dev.args = list(bg = "white"),
+  fig.ext  = NULL
 )
-hi_dpi  <- if (identical(Sys.getenv("IN_PKGDOWN"), "true")) 300 else 150
+hi_dpi  <- if (identical(Sys.getenv("IN_PKGDOWN"), "true")) 150 else 120
 vec_dev <- if (requireNamespace("svglite", quietly = TRUE)) "svglite" else "png"
-has_phytools <- requireNamespace("phytools", quietly = TRUE)
 ```
 
 # What problem does phylorug solve?
