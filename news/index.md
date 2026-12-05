@@ -2,6 +2,8 @@
 
 ## phylorug 0.2.0
 
+CRAN release: 2026-12-04
+
 ### Breaking changes
 
 - `dot_on_very_high` is renamed to `dot_on_high`, because support now
